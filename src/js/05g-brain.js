@@ -84,7 +84,8 @@ function brainTick() {
   talkTick();
   if (!BRAIN.on || !started || BRAIN.busy) return;
   const d = gameDay();
-  if (BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tries = 0; BRAIN.retryT = 0; brainNewDay(); }
+  if (BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tries = 0; BRAIN.retryT = 0; DIRECTOR.tries = 0; DIRECTOR.retryT = 0; brainNewDay(); directorMorning(); }
+  directorTick(); if (BRAIN.busy) return;
   if (BRAIN.day === d || BRAIN.tries >= 2 || T < BRAIN.retryT) return;
   if (tod().name === 'night') return;      // plans are made for the day ahead, not at night
   brainAsk();
@@ -139,4 +140,63 @@ function brainNewDay() {
     const p = c.planNext; c.planNext = null;
     c.plan = p && p.with && !p.with.hidden ? [p] : null;
   }
+}
+
+// ---------- the world director: once a day, in the evening, a smarter model reads the day ----------
+// It writes the evening news, starts rumours (they go into animals' memories, so tomorrow's
+// plans follow them), picks events from the game's own list for tomorrow morning and asks
+// the towns a question to think about. Every id and name is checked again here.
+const DIRECTOR = { day: 0, busy: false, tries: 0, retryT: 0, pending: [], last: null, stats: { asked: 0, ok: 0, fail: 0, news: 0, rumors: 0, incidents: 0 } };
+const INC_ABOUT = { harvest: 'тёплое солнце: урожай зерна вдвое больше', pests: 'гусеницы на огороде: урожай меньше', fishrun: 'косяк рыбы у берега: улов вдвое',
+  trader: 'торговый корабль привозит то, чего нет', party: 'праздник для грустного городка', treasure: 'кто-то находит клад для общего склада', storm: 'буря на севере' };
+function directorState() {
+  const d = gameDay(), towns = {};
+  for (const R of REGS) {
+    const home = homesOf(R);
+    towns[R] = { name: REG[R].name, mood: Math.round(townMood(R) * 100) / 100,
+      store: Object.fromEntries(Object.keys(RES).map(k => [RES[k].ru, Math.round(STORE[R][k])])),
+      short: Object.keys(RES).filter(k => STORE[R][k] < RES[k].target * .4).map(k => RES[k].ru),
+      events: STORY.filter(e => e.day === d && e.R === R).slice(-10).map(e => e.text),
+      sad: home.filter(c => mood(c)[0] === '😟').map(c => c.name),
+      quarrels: [...new Set(home.filter(c => c.makeUpWith).map(c => [c.name, c.makeUpWith.name].sort().join(' и ')))],
+      names: home.filter(c => !c.hidden).map(c => c.name),
+      incidents: INCIDENTS.filter(i => INC_ABOUT[i.id] && i.w(R) > 0).map(i => i.id) };
+  }
+  return { day: d, lang: LANG, towns, catalog: INC_ABOUT };
+}
+async function directorAsk() {
+  DIRECTOR.busy = true; DIRECTOR.tries++; DIRECTOR.stats.asked++;
+  const day = gameDay(); let res = null;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 150000);
+    const r = await fetch('api/brain', { method: 'POST', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'director', data: directorState() }) });
+    clearTimeout(to); res = r.ok ? await r.json() : null;
+  } catch (e) { res = null; }
+  DIRECTOR.busy = false; DIRECTOR.last = res;
+  if (!res || res.error) { DIRECTOR.stats.fail++; DIRECTOR.retryT = T + 60; if (res && res.error === 'limit') DIRECTOR.tries = 9; return; }
+  if (gameDay() !== day) return;
+  DIRECTOR.day = day; DIRECTOR.stats.ok++;
+  for (const n of res.news || []) { chronicle(n.ic, n.text, n.town); DIRECTOR.stats.news++; }
+  const byName = new Map(chars.map(c => [c.name, c]));
+  for (const r of res.rumors || []) for (const n of r.to) {
+    const c = byName.get(n); if (!c || c.homeReg !== r.town) continue;
+    rememberText(c, '🗣️', `Слух: ${r.text}`); DIRECTOR.stats.rumors++;
+  }
+  if (res.question) chronicle('❓', res.question.text, res.question.town);
+  DIRECTOR.pending = (res.incidents || []).slice(0, 2);   // they happen tomorrow morning
+}
+// morning: the director's events for today (if they still make sense)
+function directorMorning() {
+  const list = DIRECTOR.pending; DIRECTOR.pending = [];
+  for (const x of list) {
+    const inc = INCIDENTS.find(i => i.id === x.id);
+    if (!inc || !REGS.includes(x.town) || !(inc.w(x.town) > 0)) continue;
+    try { if (inc.run(x.town) !== false) { lastInc = inc.id; DIRECTOR.stats.incidents++; storyT = Math.max(storyT, 150); } } catch (e) { reportErr(e); }
+  }
+}
+function directorTick() {
+  if (DIRECTOR.busy || DIRECTOR.day === gameDay() || DIRECTOR.tries >= 2 || T < DIRECTOR.retryT) return;
+  if (tod().name !== 'evening') return;
+  directorAsk();
 }

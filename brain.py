@@ -18,8 +18,8 @@ import json, os, re, time, urllib.request, urllib.error
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONF_FILE = os.path.join(ROOT, 'data', 'brain.json')
 DEFAULTS = {'api_key': '', 'base_url': 'https://api.fireworks.ai/inference/v1',
-            'fast_model': 'accounts/fireworks/models/hy4-flash', 'smart_model': '',
-            'reasoning_effort': 'none', 'daily_calls_per_account': 300, 'timeout': 25}
+            'fast_model': 'accounts/fireworks/models/hy4-flash', 'smart_model': 'accounts/fireworks/models/deepseek-v4p1-flash',
+            'reasoning_effort': 'none', 'smart_reasoning_effort': 'low', 'daily_calls_per_account': 300, 'timeout': 25, 'smart_timeout': 90}
 WHEN = ('morning', 'day', 'evening')
 LANG_NAMES = {'ru': 'русский', 'en': 'English', 'kk': 'қазақ тілі', 'es': 'español', 'zh': '简体中文'}
 
@@ -69,25 +69,29 @@ def _json(text):
     return None
 
 
-def _chat(model, prompt, max_tokens):
+def _chat(model, prompt, max_tokens, smart=False):
     """One request, one retry on 429/5xx/timeout. Returns (dict, error)."""
     c = conf()
+    effort = c['smart_reasoning_effort'] if smart else c['reasoning_effort']
+    timeout = float(c['smart_timeout'] if smart else c['timeout'])
     if not c['api_key']:
         return None, 'off'
     body = {'model': model, 'max_tokens': max_tokens, 'temperature': 0.8,
             'response_format': {'type': 'json_object'},
             'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt}]}
-    if c['reasoning_effort']:
-        body['reasoning_effort'] = c['reasoning_effort']
+    if effort:
+        body['reasoning_effort'] = effort
     err = None
     for attempt in range(2):
         req = urllib.request.Request(c['base_url'].rstrip('/') + '/chat/completions', data=json.dumps(body).encode(),
                                      headers={'Authorization': 'Bearer ' + c['api_key'], 'Content-Type': 'application/json'})
         try:
-            with urllib.request.urlopen(req, timeout=float(c['timeout'])) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 j = json.loads(r.read())
             text = j['choices'][0]['message'].get('content') or ''
             d = _json(text)
+            if not isinstance(d, dict):
+                print('brain: bad json, finish', j['choices'][0].get('finish_reason'), j.get('usage', {}).get('completion_tokens'), repr(text[:200]), flush=True)
             return (d, None) if isinstance(d, dict) else (None, 'bad json')   # a broken answer is not retried
         except urllib.error.HTTPError as e:
             detail = e.read()[:300].decode('utf-8', 'replace')
@@ -201,3 +205,59 @@ def meet(d):
     if not lines:
         return None, 'no lines'
     return {'lines': lines, 'mem': mem, 'rel': rel, 'promise': promise, 'news': _s(res.get('news'), 140)}, None
+
+
+TOWNS = ('N', 'S', 'M')
+
+
+def director(d):
+    """Evening: the world director reads the day in all towns and sets up tomorrow. Returns (result, error)."""
+    c = conf()
+    towns, names, allowed = {}, {}, {}
+    for R, t in (d.get('towns') or {}).items():
+        if R not in TOWNS or not isinstance(t, dict):
+            continue
+        names[R] = {_s(n, 20) for n in (t.get('names') or [])[:40]}
+        allowed[R] = {_s(i, 20) for i in (t.get('incidents') or [])[:12]}
+        towns[R] = {'name': _s(t.get('name'), 30), 'mood': round(float(t.get('mood') or 0), 2),
+                    'store': {_s(k, 12): int(v) for k, v in (t.get('store') or {}).items() if isinstance(v, (int, float))},
+                    'short_of': [_s(x, 20) for x in (t.get('short') or [])[:6]],
+                    'today': [_s(x, 120) for x in (t.get('events') or [])[:10]],
+                    'sad': [_s(x, 20) for x in (t.get('sad') or [])[:6]],
+                    'quarrels': [_s(x, 50) for x in (t.get('quarrels') or [])[:4]],
+                    'townsfolk': sorted(names[R]), 'possible_incidents': sorted(allowed[R])}
+    if not towns:
+        return None, 'empty'
+    catalog = {_s(k, 20): _s(v, 120) for k, v in (d.get('catalog') or {}).items()}
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    data = {'day': int(d.get('day') or 1), 'towns': towns, 'incident_catalog': catalog}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              "\n\nТы — добрый режиссёр мира. Вечер. Прочитай, как прошёл день в городках (N, S, M), и подготовь завтрашний день, "
+              "чтобы жизнь была интересной и связной: помогай городку, где чего-то не хватает или грустно, давай поводы подружиться и помириться, "
+              "связывай городки между собой.\n"
+              "news — 1–3 новости вечера (town, ic — один эмодзи, text до 15 слов): не пересказывай today, а скажи, что это значит для городка или чего ждать завтра. "
+              "rumors — 1–3 слуха: town, to — 1–3 имени из townsfolk этого городка, text до 12 слов; слух должен подталкивать к делу на завтра. "
+              "incidents — 0–2 события из possible_incidents этого городка (id, town), только если они к месту. "
+              "question — один интересный вопрос, над которым задумаются жители (town, text до 12 слов), или null.\n"
+              'Формат: {"news":[{"town":"N","ic":"🌟","text":"..."}],"rumors":[{"town":"N","to":["Имя"],"text":"..."}],'
+              '"incidents":[{"id":"fishrun","town":"N"}],"question":{"town":"M","text":"..."}}\n'
+              f"Язык всех текстов: {lang}.")
+    res, err = _chat(c['smart_model'] or c['fast_model'], prompt, 4000, smart=bool(c['smart_model']))
+    if not res:
+        return None, err
+    town_ok = lambda x: isinstance(x, dict) and x.get('town') in towns
+    news = [{'town': x['town'], 'ic': _s(x.get('ic'), 4) or '🌟', 'text': _s(x.get('text'), 140)}
+            for x in (res.get('news') or [])[:3] if town_ok(x) and _s(x.get('text'), 140)]
+    rumors = []
+    for x in (res.get('rumors') or [])[:3]:
+        if town_ok(x) and _s(x.get('text'), 120):
+            to = [_s(n, 20) for n in (x.get('to') or [])[:3] if _s(n, 20) in names[x['town']]]
+            if to:
+                rumors.append({'town': x['town'], 'to': to, 'text': _s(x.get('text'), 120)})
+    incidents = [{'id': x['id'], 'town': x['town']} for x in (res.get('incidents') or [])[:2]
+                 if town_ok(x) and x.get('id') in allowed[x['town']]]
+    q = res.get('question')
+    question = {'town': q['town'], 'text': _s(q.get('text'), 120)} if town_ok(q) and _s(q.get('text'), 120) else None
+    if not (news or rumors or incidents or question):
+        return None, 'nothing valid'
+    return {'news': news, 'rumors': rumors, 'incidents': incidents, 'question': question}, None

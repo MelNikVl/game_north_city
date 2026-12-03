@@ -10,7 +10,10 @@ import glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CYR = re.compile('[а-яА-ЯёЁ]')
 TAG = re.compile(r'<[^>]*>')
-SKIP = {'з'}                 # a keyboard key (pause on Russian layout), not a word
+SKIP = {'з',
+        # sent only to the AI, never shown (05g-brain.js INC_ABOUT)
+        'тёплое солнце: урожай зерна вдвое больше', 'гусеницы на огороде: урожай меньше', 'косяк рыбы у берега: улов вдвое',
+        'торговый корабль привозит то, чего нет', 'праздник для грустного городка', 'кто-то находит клад для общего склада', 'буря на севере'}                 # a keyboard key (pause on Russian layout), not a word
 EXTRA = ['Сохранения']       # shown on its own when a template's parts are empty
 
 

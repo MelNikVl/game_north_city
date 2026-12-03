@@ -234,12 +234,12 @@ class H(BaseHTTPRequestHandler):
             if not aid:
                 return self.send(401, {'error': 'login'})
             b = self.body() or {}
-            if not isinstance(b, dict) or b.get('kind') not in ('plan', 'meet') or not isinstance(b.get('data'), dict):
+            if not isinstance(b, dict) or b.get('kind') not in ('plan', 'meet', 'director') or not isinstance(b.get('data'), dict):
                 raise ValueError('bad brain request')
             lim = A.LIM.setdefault('brain_acc', A.Limiter(int(brain.conf()['daily_calls_per_account']), 86400))
             if aid != 'admin' and not lim.hit(aid):
                 return self.send(200, {'error': 'limit'})
-            res, err = (brain.plan if b['kind'] == 'plan' else brain.meet)(b['data'])
+            res, err = {'plan': brain.plan, 'meet': brain.meet, 'director': brain.director}[b['kind']](b['data'])
             return self.send(200, res if res else {'error': err})
         # ---- players and saves: only with an account, each account sees only its own
         if not aid:
