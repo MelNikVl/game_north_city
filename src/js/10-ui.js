@@ -125,6 +125,7 @@ function setMode(m) {
 document.getElementById('hintX').onclick = () => setMode(null);
 const pointers = new Map(); let dragMoved = 0, pinchD = 0, lastX = 0, lastY = 0;
 cv.addEventListener('pointerdown', e => {
+  if (e.button === 2) return;   // right click opens the helper menu (contextmenu below)
   cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   dragMoved = 0; lastX = e.clientX; lastY = e.clientY; cv.classList.add('drag'); hideMenu();
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
@@ -150,6 +151,31 @@ function endPointer(e) {
 }
 cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0015)); }, { passive: false });
+// right click on something broken (or any place with a job): pick who goes, idle ones first
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault(); if (cinemaView) return;
+  const wx = cam.x + e.clientX / cam.s, wy = cam.y + e.clientY / cam.s;
+  const br = FIX.filter(f => f.state === 'broken' && !f.who).map(f => [f, Math.min(dist(f.x, f.y, wx, wy), dist(f.x, f.y - 120, wx, wy))]).sort((a, b) => a[1] - b[1])[0];
+  if (br && br[1] < 260) return helperMenu(e, `${FIXK[br[0].kind].icon} Кто починит?`, ACT.repair, br[0], regionOf(br[0].x));
+  const b = bldAt(wx, wy), job = b && b.acts && b.acts().find(x => x[2] && typeof x[2] === 'object' && x[2].run);
+  if (job) return helperMenu(e, `${job[0]} ${job[1]}`, job[2], job[3], regionOf(b.x));
+  news('Нажми правой кнопкой на то, что сломалось, — и выбери, кто пойдёт чинить');
+});
+function helperMenu(e, title, act, tg, R) {
+  const L = chars.filter(c => !c.hidden && !c.trip && !c.sleeping && rg(c) === R && !(act.region && typeof act.region === 'string' && act.region !== R))
+    .map(c => [c, isFree(c) && canInterrupt(c) ? 0 : 1, dist(c.x, c.y, tg && tg.x != null ? tg.x : c.x, tg && tg.y != null ? tg.y : c.y)])
+    .sort((a, b) => a[1] - b[1] || a[2] - b[2]).slice(0, 8);
+  menu.innerHTML = `<div class="mt"></div>`; menu.querySelector('.mt').textContent = title;
+  if (!L.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Никого нет рядом'; menu.appendChild(d); }
+  for (const [c, busy] of L) {
+    const b = document.createElement('button'); b.className = 'act who';
+    b.innerHTML = `<b></b> <small></small>`; b.querySelector('b').textContent = c.name; b.querySelector('small').textContent = busy ? actLabel(c) : '😴 ничего не делает';
+    b.onclick = () => { hideMenu(); giveOrder(c, act, tg); select({ kind: 'char', o: c }); };
+    menu.appendChild(b);
+  }
+  menu.style.top = Math.max(12, Math.min(e.clientY, innerHeight - 420)) + 'px'; menu.style.right = Math.max(12, innerWidth - e.clientX - 230) + 'px'; menu.style.display = 'block';
+}
+document.addEventListener('pointerdown', e => { if (menu.style.display === 'block' && !menu.contains(e.target) && !(e.target.closest && e.target.closest('#tr'))) hideMenu(); });
 function charAt(wx, wy) {
   let best = null, bd = 70 / Math.min(1, cam.s);
   for (const c of chars) {
@@ -315,7 +341,10 @@ function cardFor(f) {
   if (f.kind === 'char') {
     const c = f.o;
     card.innerHTML = `<div class="head"><span class="dot" style="background:${c.scarf}"></span>${c.name} <small>${c.spec.ru}<span class="where"></span></small><button class="x">✕</button></div>
-      <div class="traits">Характер: ${traitsText(c)}</div><div class="status"></div><div class="life"></div><div class="talk"></div><div class="acts"></div>`;
+      <div class="status"></div><div class="traits">Характер: ${traitsText(c)}</div><div class="brief"></div>
+      <details class="fold" data-fold="more"><summary>Подробнее: настроение, память</summary><div class="life"></div><div class="talk"></div></details>
+      <details class="fold" data-fold="acts"><summary>Дать задание</summary><div class="acts"></div></details>`;
+    card.querySelectorAll('details.fold').forEach(d => { d.open = store.get('fold_' + d.dataset.fold, false); d.ontoggle = () => store.set('fold_' + d.dataset.fold, d.open); });
     setupTalk(card.querySelector('.talk'), c);
     const acts = card.querySelector('.acts');
     for (const [gname, keys] of ORDER_GROUPS) {
@@ -359,8 +388,23 @@ function updateLife(el, c) {
   const fr = bestFriends(c).map(([o, v]) => `${o.name} ${v > .6 ? '💞' : v > .35 ? '💛' : '🤝'}`).join(', ') || 'пока ищет друзей';
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   const mem = c.mem.slice(-3).reverse().map(m => `<div>${esc(m.ic)} ${esc(m.text)} <small>день ${m.day}</small></div>`).join('') || '<div><small>пока ничего</small></div>';
-  const html = `<div class="mood">Настроение: ${mi} ${mt}</div><div class="needs">${bars}</div><div class="friends">Друзья: ${fr}</div><div class="mem"><b>Помнит:</b>${mem}</div>`;
+  const html = `<div class="mood">Настроение: ${mi} ${mt}</div><div class="needs">${bars}</div><div class="mem"><b>Помнит:</b>${mem}</div>`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; }
+  const br = el.closest('#card') && el.closest('#card').querySelector('.brief');
+  if (br) { const b = `<div class="friends">Друзья: ${fr}</div><div class="plans"><span>Дальше:</span> ${planText(c).map(it => it.map(p => `<span>${esc(p)}</span>`).join(' ')).join(' · ')}</div>`; if (br._h !== b) { br.innerHTML = b; br._h = b; } }
+}
+// what the animal is going to do next: the AI plan or a promise, otherwise what it wants most, and bedtime
+const WHEN_RU = { morning: 'утром', day: 'днём', evening: 'вечером', night: 'ночью' };
+const WANT_RU = { food: '🍎 поесть', energy: '⚡ отдохнуть', social: '💬 поболтать с друзьями', fun: '🎈 поиграть', work: '🛠️ поработать' };
+function planText(c) {
+  const L = [];   // each item is a few pieces, every piece translated on its own
+  if (c.order) L.push([`${c.order.act.icon} ${c.order.act.short}`, '(ты попросил)']);
+  for (const s of c.plan || []) if (s.state === 'wait' && L.length < 3) L.push([WHEN_RU[s.when] || '', `${s.act.icon} ${s.act.short}`, ...(s.with ? ['—', s.with.name] : [])].filter(Boolean));
+  if (c.planNext && c.planNext.with) L.push(['завтра в гости к', c.planNext.with.name]);
+  if (L.length < 2 && c.needs) { const k = NEEDS.map(([k]) => k).sort((a, b) => c.needs[a] - c.needs[b])[0]; if (c.needs[k] < .6) L.push(['хочет', WANT_RU[k]]); }
+  if (c.sleeping) L.push(['проснётся утром']);
+  else if (typeof bedHour === 'function') { const h = (bedHour(c) + .4) % 24; L.push(['спать ляжет около', `${Math.floor(h)}:${String(Math.floor(h % 1 * 6) * 10).padStart(2, '0')}`]); }
+  return L;
 }
 function updateCard() {
   if (!follow) return;

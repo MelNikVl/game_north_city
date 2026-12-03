@@ -190,7 +190,7 @@ ACT.plane = { label: '✈️ летит на самолёте', icon: '✈️', 
     c.hidden = false; c.x = 6960; c.y = 1125; c.pose = 'stand';
   }
 } };
-ACT.para = { label: '🪂 прыгает с парашютом', icon: '🪂', short: 'Парашют', w: .8, interruptible: false, at: c => rg(c) === 'N' ? [8600, 1100] : [17300, 1150], can: c => !dropPlane.res && !(rg(c) === 'N' && weather().bad), *run(c) {
+ACT.para = { label: '🪂 прыгает с парашютом', icon: '🪂', short: 'Парашют', w: .8, interruptible: false, at: c => rg(c) === 'N' ? [8600, 1100] : [17300, 1150], can: c => rg(c) !== 'M' && !dropPlane.res && !weather(rg(c)).bad, *run(c) {   // the mountains have no drop plane
   dropPlane.res = true; const R = rg(c);
   try {
     if (R === 'N') yield* walkTo(c, 8650, 1110); else yield* walkTo(c, 17350, 1150); c.hidden = true; yield* wait(1.5);

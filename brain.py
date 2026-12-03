@@ -207,6 +207,35 @@ def meet(d):
     return {'lines': lines, 'mem': mem, 'rel': rel, 'promise': promise, 'news': _s(res.get('news'), 140)}, None
 
 
+def party(d):
+    """A birthday party: guests take turns with wishes and kind little stories about the birthday animal. Returns (result, error)."""
+    c = conf()
+    h = d.get('host') if isinstance(d.get('host'), dict) else {}
+    host = {'name': _s(h.get('name'), 20), 'species': _s(h.get('species'), 20), 'traits': [_s(t, 20) for t in (h.get('traits') or [])[:3]],
+            'memories': [_s(m, 80) for m in (h.get('mem') or [])[-6:]], 'friends': [_s(f, 20) for f in (h.get('friends') or [])[:4]]}
+    guests = [_s(g, 20) for g in (d.get('guests') or [])[:8] if _s(g, 20) and _s(g, 20) != host['name']]
+    if not host['name'] or not guests:
+        return None, 'empty'
+    names = set(guests) | {host['name']}
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    data = {'town': _s(d.get('town'), 30), 'birthday': host, 'guests': guests}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              "\n\nДень рождения в детской игре (дети 6–9 лет). Гости по очереди поздравляют именинника: "
+              "каждый гость — одно пожелание, связанное с характером или памятью именинника, а двое-трое ещё рассказывают "
+              "смешную добрую историю про него (придуманную, но похожую на правду, с опорой на memories). "
+              "Именинник иногда отвечает. 6–10 реплик, каждая до 14 слов, без грубостей.\n"
+              'Формат: {"lines":[{"who":"Имя","say":"..."}]}\n'
+              f"Язык всех текстов: {lang}.")
+    res, err = _chat(c['fast_model'], prompt, 900)
+    if not res:
+        return None, err
+    lines = [{'who': ln['who'], 'say': _s(ln.get('say'), 110)} for ln in (res.get('lines') or [])[:10]
+             if isinstance(ln, dict) and ln.get('who') in names and _s(ln.get('say'), 110)]
+    if not lines:
+        return None, 'no lines'
+    return {'lines': lines}, None
+
+
 TOWNS = ('N', 'S', 'M')
 
 

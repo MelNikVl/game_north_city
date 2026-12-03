@@ -25,6 +25,8 @@ function riverVia(x0, y0, x1, y1) {
 }
 const RIVSTAT = { detour: 0 };
 function* walkTo(c, x, y, mul = 1) {
+  // towns are separated by the sea: nobody walks to another town (they take the train)
+  if (!c.hidden && !c.inside && regionOf(x) !== regionOf(c.x)) { RIVSTAT.blocked = (RIVSTAT.blocked || 0) + 1; return; }
   if (c.x > 24000 && x > 24000 && !c.inside) { const via = riverVia(c.x, c.y, x, y); if (via) for (const p of via) yield* walkRaw(c, p[0], p[1], mul); }
   yield* walkRaw(c, x, y, mul);
 }
