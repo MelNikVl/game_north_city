@@ -14,7 +14,7 @@ const STATS = {};
 const ACH = [
   ['fix5', '🔧', 'Мастер на все руки', 'Починить 5 любых вещей', 'fix', 5], ['paint5', '🎨', 'Маляры', 'Перекрасить 5 домиков', 'paint', 5],
   ['power3', '⚡', 'Электрик', 'Починить свет 3 раза', 'power', 3], ['car3', '🚗', 'Автомеханик', 'Починить 3 машины', 'cars', 3],
-  ['plane2', '🛩️', 'Авиамеханик', 'Починить самолёт 2 раза', 'planes', 2], ['wood3', '🪚', 'Плотник', 'Починить 3 деревянных дома', 'wood', 3],
+  ['plane2', '🛩️', 'Авиамеханик', 'Починить самолёт 2 раза', 'planes', 2], ['bridge1', '🌉', 'Мостостроители', 'Построить мост через речку', 'bridge', 1], ['wood3', '🪚', 'Плотник', 'Починить 3 деревянных дома', 'wood', 3],
   ['igloo3', '🧊', 'Строитель иглу', 'Построить 3 снежных дома', 'igloo', 3], ['log1', '🪵', 'Новоселье', 'Построить деревянный дом', 'logbuilt', 1],
   ['hut1', '🌲', 'Лесной домик', 'Построить шалаш', 'hut', 1], ['flow10', '🌷', 'Садовник', 'Посадить 10 цветов', 'flowers', 10],
   ['tree5', '🎄', 'Лесничий', 'Посадить 5 деревьев', 'trees', 5], ['mush20', '🍄', 'Грибник', 'Собрать 20 грибов', 'mush', 20],
@@ -111,7 +111,7 @@ function update() {
     if (c.grade) { c.grade.t -= DT; if (c.grade.t <= 0) c.grade = null; }
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {

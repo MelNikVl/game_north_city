@@ -13,6 +13,12 @@ const REG = {
   M: { x0: 24000, x1: 32000, cx: 28000, cy: 2600, ic: '⛰️', name: 'Горный городок', short: 'Горы', to: 'в горы', at: 'в горах', next: 'N' } };
 const mY = x => 1310 - 980 * Math.exp(-Math.pow((x - 30500) / 720, 2));
 const ROAD_M = 2990, SEA_M = 4600;
+// the mountain river: from a spring at the foot of the mountain down to the sea (between the house rows)
+const RIV = { x: 29000, y0: 1480, y1: SEA_M + 30, w: 62 };
+const riverX = y => RIV.x + 70 * Math.sin((y - 1500) / 380);
+const inRiver = (x, y, pad = 0) => y > RIV.y0 - pad && y < RIV.y1 && Math.abs(x - riverX(Math.min(y, RIV.y1))) < RIV.w + pad;
+// places to cross it: the road bridge always; footbridges once they are built (05h-bridge.js)
+const CROSS = [{ y: ROAD_M, road: true }];
 const inGap = x => (x > NX1 - 60 && x < SX0 + 60) || (x > SX1 - 60 && x < MX0 + 60);
 const rg = c => regionOf(c.x);
 let dpr = 1, VW = 0, VH = 0, DT = 0, T = 0;
@@ -213,7 +219,9 @@ const ZONES = [[3700, 1250, 5300, 1480], [2600, 2250, 3950, 2560], [5050, 2280, 
   [3650, 3980, 5300, 4620], [6000, 2800, 7700, 3400], [6300, 2400, 8500, 2560], [6000, 4400, 7600, 4560], [2400, 1400, 2900, 2200]];
 const ZONES_S = [[11500, 2280, 18500, 2700], [11600, 3250, 18500, 3450], [11600, 3600, 14600, 3760], [12000, 1250, 15500, 1640], [16000, 1300, 18500, 1700], [19300, 2150, 21900, 2450], [19300, 2900, 21900, 3150], [19300, 3600, 21900, 3760]];
 const ZONES_M = [[24300, 1300, 28400, 1600], [24300, 2300, 30600, 2600], [24300, 3060, 30500, 3200], [24300, 3460, 31800, 3620], [24300, 4170, 31800, 4480]];
-function randSpot(R = 'N') { const z = pick(R === 'S' ? ZONES_S : R === 'M' ? ZONES_M : ZONES); return [rnd(z[0], z[2]), rnd(z[1], z[3])]; }
+function randSpot(R = 'N') {
+  for (let i = 0; ; i++) { const z = pick(R === 'S' ? ZONES_S : R === 'M' ? ZONES_M : ZONES), p = [rnd(z[0], z[2]), rnd(z[1], z[3])]; if (R !== 'M' || i > 8 || !inRiver(p[0], p[1], 90)) return p; }
+}
 function spotNear(c) { const R = rg(c); let best = null, bd = 1e9; for (let i = 0; i < 3; i++) { const p = randSpot(R), d = dist(p[0], p[1], c.x, c.y); if (d < bd) { bd = d; best = p; } } return best; }
 
 // ---------- new places ----------

@@ -50,6 +50,9 @@ for (const R of REGS) addB({ x: DOCKS[R].x - 40, y: DOCKS[R].y + 120, w: 360, h:
 for (const R in CAMPFIRES) addB({ x: CAMPFIRES[R].x, y: CAMPFIRES[R].y + 80, w: 520, h: 260, name: '🔥 Костровая поляна' + RU(R), info: () => ev.type === 'campfire' && evRegion() === R ? `Горит костёр! У огня: ${ev.fire.sit.length}` : 'Сюда собираются вечером рассказывать истории', acts: () => [['🔥', 'Устроить вечер у костра', 'campfire:' + R]] });
 addB({ x: OBS.x, y: OBS.y + 20, w: 260, h: 300, name: '🔭 Обсерватория', info: () => SUN.dark > .3 ? 'Сейчас видно звёзды!' : 'Звёзды видно вечером и ночью', acts: () => [['🔭', 'Смотреть на звёзды', ACT.stars]] });
 addB({ x: 29700, y: 1350, w: 1900, h: 1100, name: '🏔️ Гора и тропа', info: () => `Ходили на вершину: ${STATS.summit || 0} раз`, acts: () => [['🥾', 'Пойти в поход', ACT.hike]] });
+addB({ x: RIV.x, y: RIV.y1, w: 320, h: RIV.y1 - RIV.y0 + 80, name: '🏞️ Горная речка', info: () => { const s = bridgeSite(), n = BRIDGES.filter(b => b.state === 'built').length;
+  return `Пешеходных мостов: ${n} из ${BRIDGES.length}` + (s ? `\nСтроят мост: ${s.planks}/${BRIDGE_N} 🪵\nСтроят: ${who(s.spots)}\nБрёвна в городе: ${STORE.M.wood}` : n < BRIDGES.length ? '\nБез моста соседям приходится ходить в обход' : '\nВсе мосты построены!'); },
+  acts: () => bridgeSite() ? [['🔨', 'Кто будет строить мост?', ACT.bridge, bridgeSite()]] : bridgeFree() ? [['🌉', 'Начать строить мост', 'project', 'bridge']] : [] });
 addB({ x: 28000, y: 4400, w: 7600, h: 1300, name: '🌲 Горный лес', info: () => `Ягодных кустов с ягодами: ${BERRIES.filter(b => b.on).length}\nГрибов: ${MUSH.filter(m => m.on && m.x > 23000).length}`, acts: () => [['🫐', 'Собирать ягоды', ACT.berries], ['🍄', 'По грибы', ACT.mushroom], ['🌳', 'Сажать деревья', ACT.trees]] });
 addB({ x: STAD_S.x, y: STAD_S.y + 200, w: 900, h: 500, name: '⚽ Пляжный футбол', info: () => `Счёт ${STAD_S.score[0]} : ${STAD_S.score[1]}\nИграют: ${who([...STAD_S.team[0], ...STAD_S.team[1]])}`, acts: () => [['⚽', 'Играть в футбол', ACT.football]] });
 addB({ x: BASK.x, y: BASK.y + 100, w: 640, h: 400, name: '🏀 Баскетбол', info: () => `Счёт ${BASK.score[0]} : ${BASK.score[1]}\nИграют: ${who([...BASK.sides[0], ...BASK.sides[1]])}`, acts: () => [['🏀', 'Играть в баскетбол', ACT.basket]] });
@@ -81,6 +84,8 @@ function tasks() {
   if (ev.prep) L.push({ ic: '🎀', text: `Подготовить праздник «${EVENTS[ev.prep.type].ru}» (${ev.prep.n}/${ev.prep.need})`, act: ACT.prepare, at: FEST });
   const lg = LOGHOUSES.find(g => g.state === 'site');
   if (lg) L.push({ ic: '🪵', text: `Построить деревянный дом (${lg.logs + lg.boards}/${LOG_N + BOARD_N})`, act: ACT.logs, tg: lg, at: lg });
+  const bs = bridgeSite();
+  if (bs) L.push({ ic: '🌉', text: `Построить мост через речку (${bs.planks}/${BRIDGE_N})`, act: ACT.bridge, tg: bs, at: { x: riverX(bs.y), y: bs.y } });
   if (town.mail >= 3 && !chars.some(c => c.act === ACT.mail)) L.push({ ic: '✉️', text: `Разнести письма (${town.mail})`, act: ACT.mail, at: SHOP.post });
   for (const h of houses) if (h.painter) { L.push({ ic: '🎨', text: h.painter === h.owner ? `${h.painter.name} красит свой домик` : `${h.painter.name} красит домик ${h.owner.name}`, act: ACT.paint, tg: null, at: h }); break; }
   const ns = SHOPS.find(s => !s.seller.who);
@@ -295,6 +300,7 @@ function cardFor(f) {
         if (a === 'cinema') setCinema(true);
         else if (typeof a === 'string' && EVENTS[a.split(':')[0]]) { const [e, R] = a.split(':'); startEvent(e, null, R); }
         else if (a === 'bday') startEvent('birthday', tg);
+        else if (a === 'project') { projectStart(tg); select(f); }
         else if (a === 'callhome') { giveOrder(tg, ACT.home); select({ kind: 'char', o: tg }); }
         else setMode({ type: 'assign', act: a, tg, text: `${ic} ${label}` });
       };
@@ -372,6 +378,7 @@ function mkMini(R) {
   if (R === 'M') {
     m.fillStyle = '#a9d88a'; m.fillRect(23000, 0, 9000, H); m.fillStyle = '#cfe6f2'; m.fillRect(23000, 0, 9000, HOR); m.fillStyle = '#5f9fc8'; m.fillRect(23000, HOR, 1000, H); m.fillRect(24000, SEA_M, 8000, H);
     m.fillStyle = '#b8b2aa'; m.beginPath(); m.moveTo(28500, 1330); for (let x = 28500; x <= W; x += 50) m.lineTo(x, mY(x)); m.lineTo(W, 1330); m.fill();
+    m.strokeStyle = '#5f9fc8'; m.lineWidth = 130; m.lineCap = 'round'; m.beginPath(); for (let y = RIV.y0; y <= RIV.y1; y += 60) y === RIV.y0 ? m.moveTo(riverX(y), y) : m.lineTo(riverX(y), y); m.stroke();
     m.fillStyle = '#4f9e5a'; for (const t of TREES) if (t.x > 23000) { m.beginPath(); m.arc(t.x, t.y - 40, 45, 0, 7); m.fill(); }
     m.fillStyle = '#c9d2dc'; m.fillRect(24300, ROAD_M - 50, 7600, 100); m.fillStyle = '#c3ccd6'; m.fillRect(M_AIR.x0, M_AIR.y - 40, M_AIR.x1 - M_AIR.x0, 80);
     for (const sh of SHOPS) if (sh.region === 'M') { m.fillStyle = sh.roof; m.fillRect(sh.x - sh.w / 2, sh.y - 200, sh.w, 200); }

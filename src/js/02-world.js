@@ -119,6 +119,8 @@ TREES.push(...[[2050, 1450], [6000, 1300], [6300, 2000], [3950, 1350], [5100, 13
 const treeOkM = (x, y) => {
   if (x < 24200 || x > 31900 || y > SEA_M - 60) return false;
   if (x > 28500 && y < mY(x) + 120) return false;
+  if (inRiver(x, y, 130) || (y < RIV.y0 && Math.abs(x - RIV.x) < 140)) return false;   // keep the river banks clear
+  if ([2200, 3790].some(by => Math.abs(y - by) < 170) && Math.abs(x - RIV.x) < 430) return false;   // and the footbridge places (05h-bridge.js)
   const BL = [[24400, 1250, 26400, 1760], [25350, 1000, 25650, 3000], [26950, 1850, 28250, 2420], [26300, 1000, 28700, 1180], [24400, 2480, 27500, 2830], [29150, 1950, 29850, 2400], [28100, 1450, 28800, 1800],
     [30700, 2050, 31700, 2420], [29800, 1500, 31600, 1880], [24300, ROAD_M - 90, 31900, ROAD_M + 90], [30600, 3020, 31950, 3200]];
   if (BL.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) return false;

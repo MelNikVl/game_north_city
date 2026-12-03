@@ -2,7 +2,33 @@
 // coroutine helpers
 // =====================================================================
 function* wait(sec) { let t = 0; while (t < sec) { t += DT; yield; } }
+// the river in the mountain town can only be crossed on a bridge or walked around above the spring
+const riverSide = (x, y) => y < RIV.y0 - 30 ? 0 : Math.sign(x - riverX(Math.min(y, RIV.y1)));
+function riverHit(x0, y0, x1, y1) {   // does a straight walk get wet?
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 40);
+  for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (inRiver(x, y, 10) && !CROSS.some(k => Math.abs(y - k.y) < (k.road ? 44 : 30))) return true; }
+  return false;
+}
+function riverVia(x0, y0, x1, y1) {
+  if (Math.max(x0, x1) < RIV.x - 200 || Math.min(x0, x1) > RIV.x + 200) return null;   // both on one side, far from the water
+  if (x0 < 24000 || x1 < 24000 || !riverHit(x0, y0, x1, y1)) return null;
+  let s0 = riverSide(x0, y0), s1 = riverSide(x1, y1); if (!s0) s0 = -s1; if (!s1) s1 = -s0; if (!s0) return null;
+  let best = null, bd = 1e12;
+  for (const k of CROSS) {
+    const rx = riverX(k.y), a = [rx + s0 * 115, k.y], b = [rx - s0 * 115, k.y];
+    const d = dist(x0, y0, a[0], a[1]) + 230 + dist(b[0], b[1], x1, y1); if (d < bd) { bd = d; best = [a, b]; }
+  }
+  const top = RIV.y0 - 90, a = [RIV.x + s0 * 160, top], b = [RIV.x - s0 * 160, top];   // around the spring
+  const d = dist(x0, y0, a[0], a[1]) + 320 + dist(b[0], b[1], x1, y1); if (d < bd) { bd = d; best = [a, b]; }
+  RIVSTAT.detour += bd - dist(x0, y0, x1, y1);
+  return best;
+}
+const RIVSTAT = { detour: 0 };
 function* walkTo(c, x, y, mul = 1) {
+  if (c.x > 24000 && x > 24000 && !c.inside) { const via = riverVia(c.x, c.y, x, y); if (via) for (const p of via) yield* walkRaw(c, p[0], p[1], mul); }
+  yield* walkRaw(c, x, y, mul);
+}
+function* walkRaw(c, x, y, mul = 1) {
   c.pose = 'walk';
   while (true) {
     const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy), sp = c.speed * mul * DT;

@@ -161,8 +161,9 @@ function directorState() {
       quarrels: [...new Set(home.filter(c => c.makeUpWith).map(c => [c.name, c.makeUpWith.name].sort().join(' и ')))],
       names: home.filter(c => !c.hidden).map(c => c.name),
       incidents: INCIDENTS.filter(i => INC_ABOUT[i.id] && i.w(R) > 0).map(i => i.id) };
+    Object.assign(towns[R], projectInfo(R));   // big town jobs (05h-bridge.js)
   }
-  return { day: d, lang: LANG, towns, catalog: INC_ABOUT };
+  return { day: d, lang: LANG, towns, catalog: INC_ABOUT, project_catalog: PROJ_ABOUT };
 }
 async function directorAsk() {
   DIRECTOR.busy = true; DIRECTOR.tries++; DIRECTOR.stats.asked++;
@@ -184,6 +185,7 @@ async function directorAsk() {
     rememberText(c, '🗣️', `Слух: ${r.text}`); DIRECTOR.stats.rumors++;
   }
   if (res.question) chronicle('❓', res.question.text, res.question.town);
+  if (res.project) projectStart(res.project.id, res.project.why);
   DIRECTOR.pending = (res.incidents || []).slice(0, 2);   // they happen tomorrow morning
 }
 // morning: the director's events for today (if they still make sense)

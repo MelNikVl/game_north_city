@@ -213,12 +213,13 @@ TOWNS = ('N', 'S', 'M')
 def director(d):
     """Evening: the world director reads the day in all towns and sets up tomorrow. Returns (result, error)."""
     c = conf()
-    towns, names, allowed = {}, {}, {}
+    towns, names, allowed, projects = {}, {}, {}, {}
     for R, t in (d.get('towns') or {}).items():
         if R not in TOWNS or not isinstance(t, dict):
             continue
         names[R] = {_s(n, 20) for n in (t.get('names') or [])[:40]}
         allowed[R] = {_s(i, 20) for i in (t.get('incidents') or [])[:12]}
+        projects[R] = {_s(i, 20) for i in (t.get('projects') or [])[:4]}
         towns[R] = {'name': _s(t.get('name'), 30), 'mood': round(float(t.get('mood') or 0), 2),
                     'store': {_s(k, 12): int(v) for k, v in (t.get('store') or {}).items() if isinstance(v, (int, float))},
                     'short_of': [_s(x, 20) for x in (t.get('short') or [])[:6]],
@@ -226,11 +227,20 @@ def director(d):
                     'sad': [_s(x, 20) for x in (t.get('sad') or [])[:6]],
                     'quarrels': [_s(x, 50) for x in (t.get('quarrels') or [])[:4]],
                     'townsfolk': sorted(names[R]), 'possible_incidents': sorted(allowed[R])}
+        if projects[R]:
+            towns[R]['possible_projects'] = sorted(projects[R])
+        if t.get('building'):
+            towns[R]['building_now'] = _s(t.get('building'), 80)
+        if t.get('note'):
+            towns[R]['note'] = _s(t.get('note'), 160)
     if not towns:
         return None, 'empty'
     catalog = {_s(k, 20): _s(v, 120) for k, v in (d.get('catalog') or {}).items()}
+    pcat = {_s(k, 20): _s(v, 160) for k, v in (d.get('project_catalog') or {}).items()}
     lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
     data = {'day': int(d.get('day') or 1), 'towns': towns, 'incident_catalog': catalog}
+    if pcat:
+        data['project_catalog'] = pcat
     prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
               "\n\nТы — добрый режиссёр мира. Вечер. Прочитай, как прошёл день в городках (N, S, M), и подготовь завтрашний день, "
               "чтобы жизнь была интересной и связной: помогай городку, где чего-то не хватает или грустно, давай поводы подружиться и помириться, "
@@ -239,10 +249,12 @@ def director(d):
               "rumors — 1–3 слуха: town, to — 1–3 имени из townsfolk этого городка, text до 12 слов; слух должен подталкивать к делу на завтра. "
               "incidents — 0–2 события из possible_incidents этого городка (id, town), только если они к месту. "
               "question — один интересный вопрос, над которым задумаются жители (town, text до 12 слов), или null.\n"
+              "project — большое общее дело из possible_projects городка (id, town, why — до 15 слов, почему жители за него берутся), "
+              "только если оно правда нужно (посмотри note), иначе null. Если в городке building_now — можно подбодрить строителей в news.\n"
               'Формат: {"news":[{"town":"N","ic":"🌟","text":"..."}],"rumors":[{"town":"N","to":["Имя"],"text":"..."}],'
-              '"incidents":[{"id":"fishrun","town":"N"}],"question":{"town":"M","text":"..."}}\n'
+              '"incidents":[{"id":"fishrun","town":"N"}],"question":{"town":"M","text":"..."},"project":{"id":"bridge","town":"M","why":"..."}}\n'
               f"Язык всех текстов: {lang}.")
-    res, err = _chat(c['smart_model'] or c['fast_model'], prompt, 4000, smart=bool(c['smart_model']))
+    res, err = _chat(c['smart_model'] or c['fast_model'], prompt, 8000, smart=bool(c['smart_model']))
     if not res:
         return None, err
     town_ok = lambda x: isinstance(x, dict) and x.get('town') in towns
@@ -258,6 +270,9 @@ def director(d):
                  if town_ok(x) and x.get('id') in allowed[x['town']]]
     q = res.get('question')
     question = {'town': q['town'], 'text': _s(q.get('text'), 120)} if town_ok(q) and _s(q.get('text'), 120) else None
-    if not (news or rumors or incidents or question):
+    pr = res.get('project')
+    project = ({'id': pr['id'], 'town': pr['town'], 'why': _s(pr.get('why'), 140)}
+               if town_ok(pr) and pr.get('id') in projects.get(pr['town'], ()) else None)
+    if not (news or rumors or incidents or question or project):
         return None, 'nothing valid'
-    return {'news': news, 'rumors': rumors, 'incidents': incidents, 'question': question}, None
+    return {'news': news, 'rumors': rumors, 'incidents': incidents, 'question': question, 'project': project}, None

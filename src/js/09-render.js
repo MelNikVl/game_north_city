@@ -214,8 +214,10 @@ function drawMountainGround(v) {
   const [fx, fy] = PLACES.M.fest;
   ctx.beginPath(); ctx.ellipse(fx, fy, 540, 235, 0, 0, Math.PI * 2); ctx.fillStyle = '#e7e0cf'; ctx.fill(); ctx.strokeStyle = '#c9bea4'; ctx.lineWidth = 5; ctx.stroke();
   for (let r = .3; r < 1; r += .2) { ctx.beginPath(); ctx.ellipse(fx, fy, 540 * r, 235 * r, 0, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(201,190,164,.6)'; ctx.lineWidth = 2; ctx.stroke(); }
+  if (x0 < RIV.x + 400 && x1 > RIV.x - 400) drawRiver();   // 05h-bridge.js
   rr(25450, 1010, 100, 1990, 30, 'rgba(230,220,195,.85)', null);
   ctx.lineCap = 'round'; ctx.strokeStyle = '#9aa8b8'; ctx.lineWidth = 104; ctx.beginPath(); ctx.moveTo(24300, ROAD_M); ctx.lineTo(31900, ROAD_M); ctx.stroke(); ctx.strokeStyle = '#c9d2dc'; ctx.lineWidth = 96; ctx.stroke(); ctx.setLineDash([40, 40]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
+  if (x0 < RIV.x + 400 && x1 > RIV.x - 400) { drawRoadBridge(); drawBridges(); }
   rr(30660, 3060, 1240, 110, 12, '#d5dde6', '#fff', 3); text('P', 30620, 3115, 40, '#4d96ff');
   rr(M_AIR.x0, M_AIR.y - 30, M_AIR.x1 - M_AIR.x0, 64, 12, '#c3ccd6', INK, 2);
   for (let x = M_AIR.x0 + 40; x < M_AIR.x1 - 40; x += 80) rr(x, M_AIR.y - 2, 40, 7, 3, '#fff', null);
