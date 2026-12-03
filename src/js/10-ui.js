@@ -198,6 +198,7 @@ function bldAt(wx, wy) {
 }
 function clickAt(sx, sy) {
   if (cinemaView) return;
+  if (helpClick(sx, sy)) return;
   const wx = cam.x + sx / cam.s, wy = cam.y + sy / cam.s;
   if (mode && mode.type === 'goto') {
     const c = mode.c;
@@ -281,11 +282,12 @@ function renderFeed() {
   el.innerHTML = L.map((f, k) => { const go = f.spot || f.cs.length ? ' go' : '';
     return f.kind === 'talk'
       ? `<div class="fe talk${go}" data-fk="${k}"><small>${REG[f.R].ic} ${esc(f.clock)}</small><b>${f.cs[0] && f.cs[0].name === f.who ? `<a class="fl" data-ci="0">${esc(tl(f.who))}</a>` : esc(tl(f.who))}:</b> ${esc(tl(f.text))}</div>`
-      : `<div class="fe${go}" data-fk="${k}"><small>${REG[f.R].ic} ${esc(f.clock)}</small>${feedHTML(f)}</div>`; }).join('') || '<div class="empty">Пока тихо…</div>';
+      : `<div class="fe${go}" data-fk="${k}"><small>${REG[f.R].ic} ${esc(f.clock)}</small>${feedHTML(f)}${f.btn ? `<button class="fbtn" data-fb>${esc(tl(f.btn.label))}</button>` : ''}</div>`; }).join('') || '<div class="empty">Пока тихо…</div>';
 }
 let FEED_SHOWN = [];
 document.getElementById('feed').addEventListener('click', e => {
   const row = e.target.closest('[data-fk]'); if (!row) return; const f = FEED_SHOWN[+row.dataset.fk]; if (!f) return;
+  if (e.target.closest('[data-fb]') && f.btn) { f.btn.fn(); return; }
   const a = e.target.closest('[data-ci]'); feedGo(f, a ? +a.dataset.ci : null);
 });
 setInterval(renderFeed, 700);

@@ -209,7 +209,7 @@ function wireAcc(root) {
 const noSave = Q.has('auto') && !Q.has('save');
 function snapshot() {
   return {
-    v: 3, clockT, wx: WX.key, wxT: WX.t, wxS: SWX.key, wxM: MWX.key, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
+    v: 3, cast: 2, clockT, wx: WX.key, wxT: WX.t, wxS: SWX.key, wxM: MWX.key, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
     chars: chars.map(c => { let x = c.x, y = c.y; if (c.trip) { const g = c.trip.veh.gate(c.hidden ? c.trip.to : c.trip.from); x = g[0]; y = g[1] + 12; } else if (c.inside) { x = c.inside.door.x; y = c.inside.door.y + 14; } if (x > NX1 - 50 && x < SX0 + 50) { const g = TRAIN.gate(c.homeReg); x = g[0]; y = g[1] + 12; } return [Math.round(x), Math.round(y)]; }),
     igloos: igloos.map(g => [g.state === 'melting' ? 'built' : g.state, g.blocks, g.pile]), huts: huts.map(h => [h.state, h.sticks, h.branches]),
     logs: LOGHOUSES.map(l => [l.state, l.logs, l.boards]), bridges: BRIDGES.map(b => [b.state, b.planks]), paths: pathSave(), fix: FIX.map(f => [f.id, f.state === 'fixing' ? 'broken' : f.state, f.stage]), roofs: houses.map(h => h.roof),
@@ -218,7 +218,7 @@ function snapshot() {
     beds: BEDS.map(b => b.f.map(f => [f.dx, f.col, f.kind, Math.round(f.life)])),
     trees: TREES.filter(t => t.planted).map(t => [t.x, t.y, t.s, t.g]), palms: PALMS.filter(t => t.planted).map(t => [t.x, t.y, t.s, t.g]),
     mush: MUSH.map(m => m.on ? 1 : 0), shells: SHELLS.map(m => m.on ? 1 : 0), score: STAD.score,
-    settle: SETTLEMENTS, story: STORY, mods: MODS, store: STORE, econ: ECON, born: BORN, sites: OBJS.filter(o => o.kind === 'site').map(o => [o.x, o.y, o.prog]),
+    settle: SETTLEMENTS, story: STORY, hang: hangSave(), mods: MODS, store: STORE, econ: ECON, born: BORN, sites: OBJS.filter(o => o.kind === 'site').map(o => [o.x, o.y, o.prog]),
     life: chars.map(c => ({ n: NEEDS.map(([k]) => Math.round(c.needs[k] * 100) / 100), r: Object.fromEntries(Object.entries(c.rel).filter(([, v]) => v >= .02).map(([id, v]) => [id, Math.round(v * 100) / 100])), m: c.mem })),
   };
 }
@@ -234,9 +234,23 @@ async function saveGame(manual, slot = 'auto', name) {
   } catch (e) { if (manual) toast('Не получилось сохранить 😢 ' + e.message, 3.5); return false; }
   finally { saving = false; }
 }
+// saves made when every town had a different number of animals: drop the animals who left
+// and shift everything that is stored by animal or house number
+function castMigrate(s) {
+  if (s.cast === 2) return;
+  const N = CAST_ALL.length, nw = []; let k = 0;
+  for (let i = 0; i < N; i++) nw[i] = RETIRED.has(CAST_ALL[i][1]) ? -1 : k++;
+  const idx = i => i < N ? nw[i] : i - (N - CAST.length);
+  const drop = a => Array.isArray(a) ? a.filter((_, i) => idx(i) >= 0) : a;
+  for (const key of ['chars', 'life', 'roofs', 'mail', 'beds']) s[key] = drop(s[key]);
+  for (const L of s.life || []) if (L && L.r) { const r = {}; for (const [id, v] of Object.entries(L.r)) { const j = idx(+id); if (j >= 0) r[j] = v; } L.r = r; }
+  s.fix = (s.fix || []).filter(e => !/^wood/.test(e[0]));   // roof numbers moved: start with whole roofs
+  s.cast = 2;
+}
 function loadGame(s) {
   if (!s || s.v !== 3) return false;
   try {
+    castMigrate(s);
     for (const c of chars) if (c.task) interrupt(c);
     for (const c of chars) { c.order = null; c.invite = null; }
     // newcomers and building sites first, so that per-animal data below lines up by index
@@ -272,6 +286,7 @@ function loadGame(s) {
     for (const [x, y, sc, g] of s.palms || []) PALMS.push({ x, y, s: sc, ph: rnd(0, 6), g, planted: true });
     (s.mush || []).forEach((on, i) => { if (MUSH[i]) MUSH[i].on = !!on; }); (s.shells || []).forEach((on, i) => { if (SHELLS[i]) SHELLS[i].on = !!on; });
     if (s.score) STAD.score = s.score;
+    hangLoad(s.hang);
     updateSun(); updatePanel(true); return true;
   } catch (e) { console.error(e); return false; }
 }

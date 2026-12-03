@@ -32,7 +32,7 @@ const TRAITS = {
   shy:      { ic: '🙈', ru: 'стеснительный', w: { phone: 2.5, home: 2, fish: 2, chess: 1.5 }, lines: ['Ой…', 'Привет… (тихо)', 'Я немножко стесняюсь'] },
   sweet:    { ic: '🍰', ru: 'сладкоежка', w: { cafe: 3, icecream: 4, shop: 2 }, lines: ['Хочу пирожное!', 'Мороженка!', 'Ням-ням!'] },
 };
-const CAST = [['penguin', 'Пип', 'cheerful curious'], ['penguin', 'Ляля', 'pretty kind'], ['penguin', 'Тоша', 'smart shy'], ['penguin', 'Кузя', 'naughty sporty'], ['penguin', 'Пуговка', 'sweet kind'],
+const CAST_ALL = [['penguin', 'Пип', 'cheerful curious'], ['penguin', 'Ляля', 'pretty kind'], ['penguin', 'Тоша', 'smart shy'], ['penguin', 'Кузя', 'naughty sporty'], ['penguin', 'Пуговка', 'sweet kind'],
   ['seal', 'Тюля', 'lazy sweet'], ['seal', 'Буля', 'helper worker'], ['seal', 'Ластик', 'naughty free'], ['seal', 'Мира', 'pretty smart'], ['seal', 'Шлёп', 'cheerful lazy'],
   ['bear', 'Умка', 'helper kind'], ['bear', 'Потап', 'worker willful'], ['bear', 'Снежка', 'pretty sporty'], ['bear', 'Бублик', 'sweet cheerful'], ['bear', 'Мишутка', 'willful naughty'],
   ['deer', 'Олли', 'free curious'], ['deer', 'Веточка', 'helper smart'], ['deer', 'Рогалик', 'sporty free'], ['deer', 'Звёздочка', 'pretty cheerful'], ['deer', 'Копытце', 'worker shy'],
@@ -46,6 +46,9 @@ const CAST = [['penguin', 'Пип', 'cheerful curious'], ['penguin', 'Ляля',
   ['hedgehog', 'Колючка', 'helper kind'], ['hedgehog', 'Ёжка', 'shy sweet'], ['hedgehog', 'Пых', 'lazy cheerful'], ['hedgehog', 'Иголочка', 'worker pretty'],
   ['owl', 'Ухти', 'smart shy'], ['owl', 'Совушка', 'smart kind'], ['owl', 'Филя', 'curious lazy'], ['owl', 'Луняша', 'pretty free'],
   ['beaver', 'Бобрик', 'worker helper'], ['beaver', 'Зубастик', 'sporty naughty'], ['beaver', 'Чурбачок', 'helper cheerful'], ['beaver', 'Брёвнышко', 'worker sweet']];
+// 15 animals in every town. These ones left (older saves are converted on load: see castMigrate)
+const RETIRED = new Set(['Пуговка', 'Ластик', 'Шлёп', 'Мишутка', 'Копытце', 'Бананчик', 'Кругляш', 'Тофу', 'Финик', 'Шнурок', 'Брёвнышко']);
+const CAST = CAST_ALL.filter(r => !RETIRED.has(r[1]));
 const ROOFS = ['#e06a5a', '#4d96ff', '#6bcb77', '#b983ff', '#ffb347'];
 const WINS = { panda: { x: -85, y: -115, w: 46, h: 42 }, camel: { x: -72, y: -96, w: 40, h: 34 }, snake: { x: -82, y: -106, w: 42, h: 38 }, fox: { x: -84, y: -118, w: 44, h: 40 }, hedgehog: { x: -84, y: -102, w: 44, h: 40 }, owl: { x: -28, y: -238, w: 56, h: 50 }, beaver: { x: -84, y: -96, w: 44, h: 38 }, penguin: { x: -80, y: -110, w: 50, h: 46 }, bear: { x: -92, y: -100, w: 46, h: 40 }, deer: { x: -24, y: -150, w: 48, h: 40 }, seal: { x: -78, y: -98, w: 44, h: 44 },
   monkey: { x: -82, y: -270, w: 50, h: 44 }, turtle: { x: -92, y: -150, w: 46, h: 42 } };

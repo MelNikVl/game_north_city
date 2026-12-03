@@ -34,8 +34,9 @@ const FILMS = [
     { sub: 'Дома, со снегом и друзьями — лучше всего!', d: (w, h, t) => { fSky(w, h, '#8ecdf0', '#d8f0fb'); fGround(w, h, h * .75); fSnowman(w * .5, h * .88, 1); ACTORS.pip.pose = 'dance'; drawChar(ACTORS.pip, w * .3, h * .88, .9); drawChar(ACTORS.bear, w * .72, h * .88, .9); for (let i = 0; i < 25; i++) el(wrapX(i * 73 + Math.sin(T + i) * 10, w), wrapX(i * 41 + t * 30, h), 2, 2, '#fff', null); text('КОНЕЦ', w / 2, h * .15, 22, '#4d96ff'); } },
   ] },
 ];
-const SCENE_LEN = 6.5, TITLE_LEN = 3;
+const SCENE_LEN = 7, TITLE_LEN = 3.5;
 function filmAt(time) {
+  if (ev.mfilm) { const len = TITLE_LEN + ev.mfilm.scenes.length * SCENE_LEN; if (time < len) return { film: ev.mfilm, t: time }; time -= len; }
   let f = ev.film % FILMS.length, t = time;
   for (let guard = 0; guard < 20; guard++) {
     const film = FILMS[f], len = TITLE_LEN + film.scenes.length * SCENE_LEN;
@@ -51,12 +52,12 @@ function drawFilm(w, h, time) {
 function drawFilm1(w, h, film, t) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
   const sc = w / 408; ctx.scale(sc, sc); const ww = w / sc, hh = h / sc;
-  if (t < TITLE_LEN) { fSky(ww, hh, '#2d3550', '#4a5680'); star5(ww / 2, hh * .28, 22, '#ffd93d'); text(film.title, ww / 2, hh * .55, 28, '#ffd93d'); text('мультфильм', ww / 2, hh * .72, 14, '#fff', 700); }
+  if (t < TITLE_LEN) { fSky(ww, hh, '#2d3550', '#4a5680'); star5(ww / 2, hh * .28, 22, '#ffd93d'); text(film.ai ? film.title : tl(film.title), ww / 2, hh * .55, film.title.length > 22 ? 20 : 28, '#ffd93d'); if (film.ai) text('✨ придумал ИИ', ww / 2, hh * .86, 11, '#c9d3ff', 700); text('мультфильм', ww / 2, hh * .72, 14, '#fff', 700); }
   else {
     const k = Math.min(film.scenes.length - 1, Math.floor((t - TITLE_LEN) / SCENE_LEN)), st = (t - TITLE_LEN) - k * SCENE_LEN, sc2 = film.scenes[k];
     sc2.d(ww, hh, st);
-    ctx.font = '800 15px Nunito, sans-serif'; const tw = ctx.measureText(sc2.sub).width + 20;
-    rr(ww / 2 - tw / 2, hh - 32, tw, 24, 8, 'rgba(0,0,0,.55)', null); text(sc2.sub, ww / 2, hh - 20, 15, '#fff', 800);
+    ctx.font = '800 15px Nunito, sans-serif'; const sub = film.ai ? sc2.sub : tl(sc2.sub), tw = Math.min(ww - 8, ctx.measureText(sub).width + 20);
+    rr(ww / 2 - tw / 2, hh - 32, tw, 24, 8, 'rgba(0,0,0,.55)', null); text(sub, ww / 2, hh - 20, ctx.measureText(sub).width + 20 > ww - 8 ? 12 : 15, '#fff', 800);
     if (st < .4) { ctx.fillStyle = `rgba(0,0,0,${1 - st / .4})`; ctx.fillRect(0, 0, ww, hh); }
   }
   ctx.restore();
@@ -342,8 +343,9 @@ function render() {
   for (const V of VOTES) { add(V.booth.x, V.booth.y + 12, () => drawVote(V)); add(V.box.x, V.box.y, () => drawBallotBox(V)); }
   for (const B of BOOTHS) add(B.x, B.y, () => drawBooth(B));
   for (const P of PIERS) add(P.x, P.y, () => drawPier(P), 300); add(boat.x, boat.y, drawBoat, 300);
+  for (const f of EXTRA_DRAW) f(add);
   const pf = ev.prep ? ev.prep.n / ev.prep.need : 1, pty = ev.prep ? ev.prep.type : ev.type;
-  if (pty === 'movie') for (const s of SEATS.slice(0, Math.round(SEATS.length * pf))) add(s.x, s.y - 1, () => drawBench(s));
+  if (pty === 'movie') for (const s of SEATS.slice(0, Math.round(SEATS.length * pf))) add(s.x, s.y + 6, () => drawCinemaChair(s));
   if (pty === 'fest') add(FEST.x, FEST.y - 4, () => drawMaslenitsa(pf), 500);
   else if (pty === 'newyear' || pty === 'fair') add(FEST.x, FEST.y, () => drawNewYearTree(pf), 300);
   if (ev.type && ev.type !== 'birthday' && BUNT[ev.type]) add(FEST.x, FEST.y - 330, drawBunting, 700);
@@ -411,7 +413,7 @@ function render() {
     for (const b of [...HOTELS, ...LOGHOUSES]) for (const r of b.rooms) if (r.who && r.who.inside === b && !r.who.sleeping && powerOk(b.x)) glow(b.x + r.rx, b.y + r.ry - 30, 80, `rgba(255,210,120,${.55 * a})`);
     for (const s of SHOPS) if (powerOk(s.x) && !isNight()) glow(s.x - 40, s.y - 90, 170, `rgba(255,220,140,${.3 * a})`);
     for (const st of [STN_N, STN_S, STN_M]) glow(st.x, st.y - 70, 220, `rgba(255,220,140,${.3 * a})`);
-    if (ev.type === 'campfire') { const P = CAMPFIRES[evRegion()]; if (P) glow(P.x, P.y - 40, 420, `rgba(255,170,80,${.7 * a + .15})`); }
+    for (const R in CAMPFIRES) if (fireLit(R)) { const P = CAMPFIRES[R]; glow(P.x, P.y - 40, 460, `rgba(255,170,80,${.7 * a + .15})`); }
     glow(OBS.x, OBS.y - 60, 160, `rgba(180,200,255,${.4 * a})`);
     glow(TRAIN.x, TRAIN.y - 50, 300, `rgba(255,220,140,${.25 * a})`);
     for (const B of SCHOOLS) glow(B.x - 30, B.y - 110, 200, `rgba(255,220,140,${.35 * a})`); for (const B of OFFICES) glow(B.x, B.y - 200, 220, `rgba(255,220,140,${.3 * a})`); for (const CAFE of CAFES) glow(CAFE.x, CAFE.y - 90, 260, `rgba(255,200,120,${.45 * a})`);
@@ -502,11 +504,10 @@ function render() {
 }
 function drawCinemaView() {
   ctx.fillStyle = 'rgba(10,14,30,.88)'; ctx.fillRect(0, 0, VW, VH);
-  const w = Math.min(VW * .86, (VH - 140) / .54, 1100), h = w * .54, x = (VW - w) / 2, y = (VH - h) / 2;
+  const w = Math.min(VW * .96, (VH - 96) / .54), h = w * .54, x = (VW - w) / 2, y = (VH - h) / 2 + 8;
   rr(x - 10, y - 10, w + 20, h + 20, 14, '#2d3550', '#ffd93d', 4);
-  if (ev.type === 'movie' && ev.time > 2) { ctx.save(); ctx.translate(x, y); drawFilm(w, h, ev.time - 2); ctx.restore(); }
-  else { rr(x, y, w, h, 8, '#1d2a5c', null); text(ev.type === 'movie' ? 'Скоро начнётся…' : 'Сейчас кино не идёт. Нажми на экран кинотеатра → «Включить кино»', VW / 2, VH / 2, 24, '#fff'); }
-  if (ev.type === 'movie') text(`🍿 Зрителей: ${SEATS.filter(s => s.who).length}`, VW / 2, y + h + 34, 20, '#fff');
-  text('🍿 Кино на площади', VW / 2, y - 34, 24, '#ffd93d');
+  if (ev.type === 'movie' && ev.time > FILM_START) { ctx.save(); ctx.translate(x, y); drawFilm(w, h, ev.time - FILM_START); ctx.restore(); }
+  else { rr(x, y, w, h, 8, '#1d2a5c', null); text(ev.type === 'movie' ? (ev.mfilm && ev.mfilm.ai ? '✨ ИИ придумал новый мультик!' : 'Скоро начнётся…') : 'Сейчас кино не идёт. Нажми на экран кинотеатра → «Включить кино»', VW / 2, VH / 2 - 10, 26, '#fff'); if (ev.type === 'movie') text(String(Math.max(1, Math.ceil(FILM_START - ev.time))), VW / 2, VH / 2 + 50, 48, '#ffd93d'); }
+  text(ev.type === 'movie' ? `🍿 Кино на площади · Зрителей: ${SEATS.filter(s => s.who).length}` : '🍿 Кино на площади', VW / 2, y - 22, 20, '#ffd93d');
 }
 

@@ -265,7 +265,9 @@ SHOPS.push(...[
   { id: 'post_m', name: 'Почта', sign: 'ПОЧТА', x: 26200, y: 2780, w: 360, wall: '#dbe8ff', roof: '#4d96ff', item: 'mailbag', icon: '✉️' },
   { id: 'autos_m', name: 'Автосалон', sign: 'АВТОСАЛОН', x: 27150, y: 2780, w: 600, wall: '#edf2f7', roof: '#6bcb77', item: 'keys', icon: '🚘' }].map(s => {
     s.type = s.id.replace('_m', ''); s.region = 'M'; s.kind = 'shop'; s.door = { x: s.x + s.w / 2 - 60, y: s.y + 6 }; s.seller = { x: -s.w / 2 + 70, y: -40, who: null }; s.slots = [{ x: -s.w / 2 + 150, y: -38, who: null }, { x: -s.w / 2 + 215, y: -38, who: null }]; return s; }));
-const CAMPFIRES = { N: { x: 2250, y: 1520 }, M: { x: 28450, y: 1660 } };
+const CAMPFIRES = { N: { x: 2250, y: 1520 }, S: { x: 19200, y: 3900 }, M: { x: 28450, y: 1660 } };
+// later modules add their own things to draw: f(add) is called from render() with its add(x, y, draw, pad)
+const EXTRA_DRAW = [];
 const OBS = { x: 31400, y: 1118 };
 const SHOP = Object.fromEntries(SHOPS.map(s => [s.id, s]));
 function mkHotel(id, name, x, y, cols, floors, col, roof, region) {

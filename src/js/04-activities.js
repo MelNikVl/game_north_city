@@ -369,6 +369,7 @@ ACT.trip = { label: '🧳 едет в гости в другой город', ic
       say(c, friend ? `Поеду в гости к ${friend.name}!` : `Поеду ${REG[to].to}!`, 3);
     } else say(c, 'Пора домой!');
     yield* travel(c, to);
+    if (c.makeUpWith && rg(c.makeUpWith) === rg(c) && !c.makeUpWith.trip) { const o = c.makeUpWith; c.dir = o.x > c.x ? 1 : -1; yield* walkTo(c, o.x - 60 * c.dir, o.y + 4); makeUp(c, o); yield* wait(2); }
     if (friend && rg(c) === to && rg(friend) === to && ACT.visit.can(c, friend)) yield* ACT.visit.run(c, friend);
     else if (rg(c) !== c.homeReg) { c.pose = 'wave'; yield* wait(1.5); }
   } };
@@ -390,18 +391,20 @@ ACT.visit = { label: '🫖 идёт в гости', icon: '🫖', short: 'В г�
       if (f.inside !== h) { say(c, 'Никого нет дома…'); yield* wait(2); return; }
       say(f, pick(['Заходи!', 'Привет! Проходи!', 'Ура, гости!']));
       if (c.prop === 'flowers') { say(c, 'Это тебе! 💐', 2.2); yield* wait(1.8); say(f, 'Ой, спасибо!'); }
+      if (c.giftLabel) { say(c, `Это тебе: ${c.giftLabel}!`, 3); yield* wait(2.4); say(f, pick(['Ой, как здорово! Спасибо!', 'Это как раз то, что мне хотелось!', 'Ура! Какой подарок!'])); befriend(c, f, .15); c.giftLabel = null; }
       const [wx, wy] = houseWin(h); enterB(c, h, wx + 10, wy); c.prop = 'cup'; c.goingTo = null; c.visitTo = f;
       brainMeet(c, f);   // the AI may write their talk (05g-brain.js)
       yield* chatter(c, rnd(18, 26), ['Вкусный чай!', 'С вареньем!', 'Как дела?', 'Ещё чашечку?', 'Расскажи новости!'], .06);
       stat('tea'); befriend(c, f, .12); makeUp(c, f); say(c, 'Спасибо за чай!');
-    } finally { if (h.guest === c) h.guest = null; c.visitTo = null; c.goingTo = null; if (c.inside === h) leaveB(c); c.prop = null; }
+      if (f.inside === h && Math.random() < .75) { leaveB(c); c.prop = null; yield* visitExtra(c, f, h); }
+    } finally { if (h.guest === c) h.guest = null; h.out = null; c.visitTo = null; c.goingTo = null; c.climb = 0; if (c.inside === h) leaveB(c); c.prop = null; }
   } };
 ACT.host = { label: '🫖 принимает гостей', icon: '🫖', auto: false, can: () => true, *run(c, guest) {
   try {
     say(c, 'Ой, ко мне гости!');
     yield* walkTo(c, c.home.door.x, c.home.door.y, 1.4); enterB(c, c.home, ...houseWin(c.home)); c.prop = 'cup';
-    let t = 0; while (c.home.guest === guest && t < 60) { t += DT; if (!c.bubble && Math.random() < DT * .05) say(c, pick(['Угощайся!', 'Вот пряники!', 'Хорошо, что зашёл!'])); yield; }
-  } finally { c.prop = null; leaveB(c); }
+    let t = 0; while (c.home.guest === guest && t < 60 + (c.home.out ? 120 : 0)) { t += DT; if (c.home.out) { if (c.inside) leaveB(c); yield; continue; } if (!c.bubble && Math.random() < DT * .05) say(c, pick(['Угощайся!', 'Вот пряники!', 'Хорошо, что зашёл!'])); yield; }
+  } finally { c.prop = null; c.climb = 0; c.pose = 'stand'; c.home.out = null; leaveB(c); }
 } };
 // ---------- shops & post ----------
 function* buyAt(c, s) {
@@ -963,7 +966,7 @@ ACT.paint = { label: '🎨 красит домик', icon: '🎨', short: 'Кр�
   at: c => [c.home.x, c.home.y],
   *run(c, tg) {
     const h = (tg && tg.kind === 'house' && !tg.painter) ? tg : paintTarget(c); if (!h) return;
-    const from = h.roof, [to, ru] = pick(PAINTS.filter(p => p[0] !== from)); h.painter = c; c.paintH = h;
+    const from = h.roof, want = PAINTS.find(p => p[0] === h.wantCol), [to, ru] = want || pick(PAINTS.filter(p => p[0] !== from)); h.wantCol = null; h.painter = c; c.paintH = h;
     try {
       c.prop = 'can'; say(c, h.owner === c ? `Покрашу свой домик в ${ru}!` : `Покрашу домик ${h.owner.name} в ${ru}!`);
       yield* walkTo(c, h.x + 150, h.y + 36); c.dir = -1; h.paintTo = to; h.paintP = 0;
@@ -978,13 +981,13 @@ for (const k of ['igloo', 'hut', 'plane', 'sled', 'skate', 'snowman', 'snowball'
 
 // ---------- events (holidays) ----------
 const EVENTS = {
-  movie:    { regions: ['N', 'S', 'M'], ru: 'Кино', icon: '🎬', dur: 95, start: '🎬 На площади начинается кино! Все идут смотреть.', end: '🎬 Кино закончилось.', prep: '🎬 Вечером кино! Надо расставить скамейки — кто поможет?' },
+  movie:    { regions: ['N', 'S', 'M'], ru: 'Кино', icon: '🎬', dur: 120, start: '🎬 На площади начинается кино! Все идут смотреть.', end: '🎬 Кино закончилось.', prep: '🎬 Вечером кино! Надо расставить скамейки — кто поможет?' },
   fest:     { regions: ['N', 'M'], ru: 'Масленица', icon: '🥞', dur: 80, start: '🥞 Масленица на площади! Блины, хоровод и веселье!', end: '🥞 Масленица закончилась.', prep: '🥞 Скоро Масленица! Надо украсить площадь лентами — кто поможет?' },
   fair:     { regions: ['N', 'M'], ru: 'Новогодняя ярмарка', icon: '🎪', dur: 120, start: '🎪 Новогодняя ярмарка на площади! Пряники, шарфы, игрушки на ёлку и горячее какао!', end: '🎪 Ярмарка закрывается. До новых встреч!' },
   newyear:  { regions: ['N', 'S', 'M'], ru: 'Новый год', icon: '🎄', dur: 90, start: '🎄 Скоро Новый год! Все к ёлке на площадь!', end: '🎄 Праздник закончился. С Новым годом!', prep: '🎄 Скоро Новый год! Надо нарядить ёлку — кто поможет?' },
   birthday: { ru: 'День рождения', icon: '🎂', dur: 75, start: '', end: '' },
   carnival: { ru: 'Карнавал', icon: '🎭', dur: 100, start: '🎭 Карнавал! Маски, перья, барабаны — все на парад!', end: '🎭 Карнавал закончился. Было так весело!', regions: ['S'] },
-  campfire: { ru: 'Вечер у костра', icon: '🔥', dur: 95, start: '🔥 Все собираются у костра — рассказывать истории!', end: '🔥 Костёр догорел. Спокойной ночи!', regions: ['N', 'M'] },
+  campfire: { ru: 'Вечер у костра', icon: '🔥', dur: 95, start: '🔥 Все собираются у костра — рассказывать истории!', end: '🔥 Костёр догорел. Спокойной ночи!', regions: ['N', 'S', 'M'] },
   surfcup:  { ru: 'Сёрфинг', icon: '🏄', dur: 90, start: '🏄 Соревнования по сёрфингу! Кто лучше прокатится на волне?', end: '🏄 Соревнования по сёрфингу закончились!', regions: ['S'] },
   snorkel:  { ru: 'Снорклинг', icon: '🤿', dur: 90, start: '🤿 Соревнования по снорклингу! Кто найдёт больше сокровищ под водой?', end: '🤿 Снорклинг закончился!', regions: ['S'] },
   volleycup:{ ru: 'Турнир по волейболу', icon: '🏐', dur: 120, start: '🏐 Турнир по пляжному волейболу! Команды, на площадку!', end: '🏐 Турнир закончился!', regions: ['S'] },
@@ -1142,7 +1145,7 @@ ACT.sports = { label: '🏅 на соревнованиях', icon: '🏅', even
 function viewRegionSafe() { try { return regionOf(cam.x + VW / cam.s / 2); } catch (e) { return 'N'; } }
 function startPrep(type, R) {
   R = R || (Math.random() < .5 ? 'N' : 'S'); if (weather(R).bad || ev.type || ev.prep) return false;
-  setEventPlace(R); ev.prep = { type, n: 0, need: 8, t: 80, region: R }; news((R === 'S' ? '🌴 В летнем городе: ' : '') + EVENTS[type].prep);
+  setEventPlace(R); ev.prep = { type, n: 0, need: 8, t: 80, region: R }; if (type === 'movie') filmAsk(R); news((R === 'S' ? '🌴 В летнем городе: ' : '') + EVENTS[type].prep);
   invite(ACT.prepare, SUPPLY, R, [], 3, ['helper', 'kind', 'worker']);
   return true;
 }
@@ -1152,7 +1155,7 @@ function startEvent(type, who, R) {
   if (weather(R).bad && type !== 'birthday') { news('Сейчас непогода — праздник потом!'); return; }
   if (ev.type) endEvent();
   ev.prep = null; ev.region = R; if (type !== 'birthday') setEventPlace(R);
-  ev.type = type; ev.time = 0; ev.t = EVENTS[type].dur; ev.gifts = 0; ev.guests = []; ev.film = Math.floor(Math.random() * FILMS.length); ev.cd = 0;
+  ev.type = type; ev.time = 0; ev.t = EVENTS[type].dur; ev.gifts = 0; ev.guests = []; ev.film = Math.floor(Math.random() * FILMS.length); ev.cd = 0; ev.mfilm = type === 'movie' ? filmFor(R || 'N') : null;
   if (type === 'sports') ev.race = { racers: [], phase: 'gather', t: 0, finish: [], ck: -1 };
   ev.cont = (type === 'surfcup' || type === 'snorkel' || type === 'volleycup') ? { kind: type, players: [], phase: 'gather', t: 0, score: new Map(), done: 0, rank: [], pod: CONT_POD[type] } : null;
   ev.fire = type === 'campfire' ? { sit: [], teller: null, story: null, line: 0, t: 3 } : null;

@@ -19,6 +19,7 @@ for (const s of SUNBEDS) addB({ x: s.x, y: s.y + 20, w: 150, h: 90, small: true,
 
 // what a building button does (shared with the card)
 function bldAction(f, ic, label, a, tg) {
+  if (typeof a === 'function') return a();
   if (a === 'cinema') return watchMovie(f.o.R || viewRegion());
   if (a === 'endmovie') { if (ev.type === 'movie') endEvent(); return; }
   if (typeof a === 'string' && EVENTS[a.split(':')[0]]) { const [e, R] = a.split(':'); startEvent(e, null, R); return; }
@@ -54,6 +55,8 @@ function showCard(f, allActs) {
 function orderIt(c, act, tg) { giveOrder(c, act, tg); focusOn({ kind: 'char', o: c }); }
 function charItems(c) {
   const f = { kind: 'char', o: c }, L = []; CUR_R = rg(c);   // its own town's time
+  if (c.ask) L.push({ ic: '🙋', label: 'Помочь', fn: () => { closeRing(); openHelp(c); } });
+  if (c.makeUpWith) L.push({ ic: '🤝', label: 'Помирить', sub: () => makeUpStage(c) });
   for (const a of favActs(c).filter(a => a.can(c)).slice(0, 5)) L.push({ ic: a.icon, label: a.short, fn: () => orderIt(c, a) });
   if (rg(c) === c.homeReg) L.push({ ic: '🏠', label: 'Домой', fn: () => orderIt(c, ACT.home) });
   if (isNight() || lateHour()) L.push({ ic: '😴', label: 'Спать', fn: () => orderIt(c, ACT.sleep) });
@@ -61,7 +64,18 @@ function charItems(c) {
   L.push({ ic: '👉', label: 'Иди сюда', fn: () => { closeRing(); setMode({ type: 'goto', c }); } });
   L.push({ ic: '📋', label: 'Все дела', fn: () => showCard(f, true) });
   L.push({ ic: 'ℹ️', label: 'Подробнее', fn: () => showCard(f) });
-  return { title: `${c.name}: что делать?`, items: L };
+  return { title: `${c.name}: что делать?`, items: L, status: () => charStatus(c) };
+}
+// under the ring: what the animal is doing now and what comes next
+function charStatus(c) {
+  CUR_R = rg(c);
+  let next = (planText(c).find(p => !/^спать ляжет|^проснётся/.test(p[0])) || null);
+  if (!next && !c.sleeping) {
+    const b = routineBlock(), i = ROUTINE.indexOf(b), nb = ROUTINE[(i + 1) % ROUTINE.length], h = nb[0] % 24, j = favJob(c);
+    next = [`${Math.floor(h)}:${h % 1 ? '30' : '00'}`, nb[3] === 'работа' || nb[3] === 'дела' ? `${j.icon} ${j.short}` : nb[3] === 'тихий вечер' ? '🌙 тихий вечер, потом спать' : `${nb[2]} ${nb[3]}`];
+  }
+  CUR_R = viewRegionSafe();
+  return [tl('Сейчас: {0}').replace('{0}', tl(actLabel(c))), next ? tl('Потом: {0}').replace('{0}', next.map(tl).join(' ')) : tl('Утром проснётся')];
 }
 function whoItems(act, tg, R, title) {
   const L = helperList(act, tg, R).map(([c, busy]) => ({ who: c, ic: c.name[0], label: c.name, busy, fn: () => orderIt(c, act, tg) }));
@@ -90,6 +104,7 @@ function setRing(st) {
   const x = document.createElement('button'); x.className = 'rx'; x.textContent = RING.back ? '↩' : '✕'; x.title = RING.back ? 'Назад' : 'Закрыть';
   x.onclick = e => { e.stopPropagation(); if (RING.back) { const b = RING.back; RING.back = null; setRing(b); } else closeRing(); };
   ringEl.appendChild(x);
+  if (st.status) { const d = document.createElement('div'); d.className = 'rs'; d.style.marginTop = (rad + 58) + 'px'; ringEl.appendChild(d); RING.st = d; ringStatus(); } else RING.st = null;
   if (!n) { const d = document.createElement('div'); d.className = 'rempty'; d.textContent = st.empty || 'Тут пока нечего делать'; ringEl.appendChild(d); }
   st.items.forEach((it, i) => {
     const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(n, 1), b = document.createElement('button');
@@ -101,6 +116,10 @@ function setRing(st) {
     ringEl.appendChild(b);
   });
   ringEl.style.display = 'block'; ringPlace();
+}
+function ringStatus() {
+  const st = RING.stage; if (!RING.st || !st || !st.status) return;
+  const [a, b] = st.status(); RING.st.innerHTML = '<div>▶ </div><div>⏭ </div>'; RING.st.children[0].append(a); RING.st.children[1].append(b);
 }
 function closeRing() { RING.f = null; RING.stage = null; ringEl.style.display = 'none'; ringEl.innerHTML = ''; }
 // where the ring sits on screen: around the animal (it follows it) or the thing
@@ -115,7 +134,7 @@ function ringPlace() {
   const m = RING.rad + 56, x = clamp(p[0], m, innerWidth - m - 60), y = clamp(p[1], m + 60, innerHeight - m);
   ringEl.style.left = x + 'px'; ringEl.style.top = y + 'px';
 }
-(function ringLoop() { try { ringPlace(); } catch (e) { } requestAnimationFrame(ringLoop); })();
+(function ringLoop() { try { ringPlace(); if (RING.st && (RING.k = (RING.k || 0) + 1) % 40 === 0) ringStatus(); } catch (e) { } requestAnimationFrame(ringLoop); })();
 document.addEventListener('pointerdown', e => { if (RING.f && !ringEl.contains(e.target) && e.target !== cv) closeRing(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRing(); });
 // the animal under the ring (or under the mouse) waits, so it is easy to catch

@@ -30,7 +30,8 @@ const INCIDENTS = [
     const a = pick(L), b = bestFriends(a, 1)[0][0];
     a.rel[b.id] = Math.max(0, relOf(a, b) - .25); b.rel[a.id] = Math.max(0, relOf(b, a) - .25); a.makeUpWith = b; b.makeUpWith = a;
     say(a, 'Хмф!'); say(b, 'Ну и ладно!');
-    chronicle('😤', `${a.name} и ${b.name} поссорились из-за ${pick(['снежка', 'последней булочки', 'места на скамейке', 'мячика', 'кто первый на горку'])}! Отправь кого-нибудь из них в гости — пусть помирятся.`, R); } },
+    chronicle('😤', `${a.name} и ${b.name} поссорились из-за ${pick(['снежка', 'последней булочки', 'места на скамейке', 'мячика', 'кто первый на горку'])}! Нажми «🤝 Помирить» и выбери, как им помириться.`, R);
+    const fe = FEED[FEED.length - 1]; if (fe) fe.btn = { label: '🤝 Помирить', fn: () => { if (a.makeUpWith) { cam.s = Math.max(cam.s, .75); centerOn(a.x, a.y - 60); openRing({ kind: 'char', o: a }, makeUpStage(a)); } } }; } },
   { id: 'party', w: R => townMood(R) < .5 && !ev.type && !ev.prep ? 2.5 : 0, run: R => {
     const type = pick((EVENTS.carnival && R === 'S') ? ['carnival', 'movie'] : ['fest', 'movie', 'campfire'].filter(t => EVENTS[t] && (!EVENTS[t].regions || EVENTS[t].regions.includes(R))));
     if (!type) return false;

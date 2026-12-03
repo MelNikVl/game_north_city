@@ -305,3 +305,69 @@ def director(d):
     if not (news or rumors or incidents or question or project):
         return None, 'nothing valid'
     return {'news': news, 'rumors': rumors, 'incidents': incidents, 'question': question, 'project': project}, None
+
+
+def film(d):
+    """A cartoon for the town cinema, put together from pieces the game can draw. Returns (result, error)."""
+    c = conf()
+    heroes = []
+    for h in (d.get('heroes') or [])[:5]:
+        if isinstance(h, dict) and _s(h.get('name'), 20):
+            heroes.append({'name': _s(h.get('name'), 20), 'species': _s(h.get('species'), 20)})
+    pieces = {k: [x for x in (d.get(k) or [])[:30] if re.fullmatch(r'[a-z]{2,14}', str(x))] for k in ('bgs', 'props', 'acts')}
+    if not heroes or not all(pieces.values()):
+        return None, 'empty'
+    names = {h['name'] for h in heroes}
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    data = {'town': _s(d.get('town'), 30), 'heroes': heroes, 'backgrounds': pieces['bgs'], 'props': pieces['props'], 'actions': pieces['acts']}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              "\n\nПридумай короткий добрый мультфильм для кинотеатра в детской игре (дети 6–9 лет). Главные герои — 1–3 жителя из heroes. "
+              "Нужна понятная история с началом, приключением и хорошим концом (дружба, помощь, находка, праздник). 8–10 сцен. "
+              "Для каждой сцены выбери bg из backgrounds, до 3 героев в cast (who — имя из heroes, act — из actions), до 3 props из props, "
+              "и sub — одну фразу закадрового текста до 12 слов. Пиши в настоящем времени («Пип находит карту»), "
+              "без прошедшего времени у героев: у зверей нет пола. Последняя сцена заканчивается словом «Конец!» на нужном языке. "
+              "Без страшного, грубого и рекламы.\n"
+              'Формат: {"title":"...","scenes":[{"bg":"...","cast":[{"who":"Имя","act":"..."}],"props":["..."],"sub":"..."}]}\n'
+              f"Язык title и sub: {lang}.")
+    res, err = _chat(c['fast_model'], prompt, 1400)
+    if not res:
+        return None, err
+    scenes = []
+    for sc in (res.get('scenes') or [])[:10]:
+        if not isinstance(sc, dict) or not _s(sc.get('sub'), 90):
+            continue
+        cast = [{'who': x['who'], 'act': x.get('act') if x.get('act') in pieces['acts'] else 'wave'}
+                for x in (sc.get('cast') or [])[:3] if isinstance(x, dict) and x.get('who') in names]
+        scenes.append({'bg': sc.get('bg') if sc.get('bg') in pieces['bgs'] else pieces['bgs'][0], 'cast': cast,
+                       'props': [p for p in (sc.get('props') or [])[:3] if p in pieces['props']], 'sub': _s(sc.get('sub'), 90)})
+    if len(scenes) < 5:
+        return None, 'few scenes'
+    return {'title': _s(res.get('title'), 40), 'scenes': scenes}, None
+
+
+def story(d):
+    """Friends sitting together: one tells a short story, then they talk about it. Returns (result, error)."""
+    c = conf()
+    people = [_s(n, 20) for n in (d.get('people') or [])[:8] if _s(n, 20)]
+    teller = _s(d.get('teller'), 20)
+    if teller not in people or len(people) < 2:
+        return None, 'empty'
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    data = {'town': _s(d.get('town'), 30), 'place': _s(d.get('place'), 40), 'teller': teller, 'listeners': [p for p in people if p != teller],
+            'mood': _s(d.get('mood'), 20)}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              "\n\nЗвери из детской игры (дети 6–9 лет) сидят вместе. teller рассказывает короткую добрую сказку или историю "
+              "(5–7 фраз до 14 слов, со смешным или тёплым поворотом). Потом все обсуждают её: 4–6 реплик разных слушателей и teller "
+              "(что понравилось, вопросы, свои похожие случаи), можно предложить подружиться или что-то сделать вместе завтра. "
+              "Пиши в настоящем времени или от первого лица без рода («мне понравилось»), у зверей нет пола.\n"
+              'Формат: {"title":"...","story":["..."],"talk":[{"who":"Имя","say":"..."}]}\n'
+              f"Язык всех текстов: {lang}.")
+    res, err = _chat(c['fast_model'], prompt, 1000)
+    if not res:
+        return None, err
+    st = [_s(x, 120) for x in (res.get('story') or [])[:7] if _s(x, 120)]
+    talk = [{'who': x['who'], 'say': _s(x.get('say'), 110)} for x in (res.get('talk') or [])[:6]
+            if isinstance(x, dict) and x.get('who') in people and _s(x.get('say'), 110)]
+    if len(st) < 3:
+        return None, 'no story'
+    return {'title': _s(res.get('title'), 40), 'story': st, 'talk': talk}, None

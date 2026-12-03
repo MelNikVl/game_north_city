@@ -306,18 +306,26 @@ function drawBerry(b) {
   if (b.on) for (const [x, y] of [[-14, -20], [-4, -34], [8, -24], [16, -12], [-20, -8], [4, -14]]) el(x, y, 4, 4, b.red ? '#e0405a' : '#5a5ac8', INK, .8);
   ctx.restore();
 }
+// is the fire burning: a campfire evening, friends sitting around it, or just an evening
+function fireLit(R) { const h = tod(R).hour; return (ev.type === 'campfire' && evRegion() === R) || (typeof SPOTS !== 'undefined' && SPOTS.some(s => s.type === 'fire' && s.R === R && s.G && !s.G.done)) || (h >= 18.5 && h < 23); }
+function flame(x, y, w, h, col, ph) {
+  const f = Math.sin(T * 9 + ph) * .12 + Math.sin(T * 13.7 + ph * 2) * .08, tip = x + Math.sin(T * 6 + ph) * w * .35;
+  ctx.beginPath(); ctx.moveTo(x - w, y); ctx.bezierCurveTo(x - w * 1.1, y - h * .5, tip - w * .4, y - h * (.75 + f), tip, y - h * (1 + f));
+  ctx.bezierCurveTo(tip + w * .4, y - h * (.75 + f), x + w * 1.1, y - h * .5, x + w, y); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+}
 function drawCampfire(P) {
+  const R = regionOf(P.x), lit = fireLit(R);
   ctx.save(); ctx.translate(P.x, P.y);
-  el(0, 6, 120, 30, 'rgba(120,90,60,.25)', null);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; el(Math.cos(a) * 46, 4 + Math.sin(a) * 16, 12, 9, '#9aa3ad', INK, 1.2); }
-  for (const r of [-.5, .5]) { ctx.save(); ctx.rotate(r); rr(-34, -6, 68, 12, 5, '#8a5a3c', INK, 1.5); ctx.restore(); }
-  const lit = ev.type === 'campfire' && evRegion() === regionOf(P.x);
+  el(0, 8, 130, 34, R === 'S' ? 'rgba(160,120,60,.25)' : 'rgba(120,90,60,.25)', null);
+  if (lit) { const g = ctx.createRadialGradient(0, -20, 10, 0, -20, 190); g.addColorStop(0, 'rgba(255,190,90,.45)'); g.addColorStop(1, 'rgba(255,160,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -10, 200, 110, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28; el(Math.cos(a) * 52, 6 + Math.sin(a) * 18, 13, 10, k % 2 ? '#9aa3ad' : '#b4bcc6', INK, 1.2); }
+  for (const r of [-.55, .55, 0]) { ctx.save(); ctx.rotate(r); rr(-38, -7, 76, 13, 6, r ? '#8a5a3c' : '#9b6b43', INK, 1.5); el(-38, -1, 5, 6, '#d9a06e', '#8a5a3c', 1); ctx.restore(); }
   if (lit) {
-    for (let k = 0; k < 3; k++) { const f = Math.sin(T * 9 + k * 2) * 4; poly([[-22 + k * 4, 0], [-6 + k * 6, -60 - f - k * 8], [10 + k * 4, 0]], ['#ff8a3a', '#ffb347', '#ffe27a'][k], null); }
-    for (let k = 0; k < 6; k++) { const p = (T * .8 + k / 6) % 1; el(Math.sin(k * 3 + T) * 20, -50 - p * 110, 2.5, 2.5, `rgba(255,200,80,${1 - p})`, null); }
-  }
+    flame(0, -2, 30, 92, '#ff6a3a', 0); flame(-12, -2, 18, 64, '#ff9a3a', 1.7); flame(14, -2, 18, 70, '#ff9a3a', 3.1); flame(0, -2, 16, 58, '#ffc94a', 4.2); flame(0, -2, 8, 34, '#fff2a8', 5.3);
+    for (let k = 0; k < 10; k++) { const p = (T * .7 + k / 10) % 1; el(Math.sin(k * 3 + T * 2) * (14 + p * 30), -60 - p * 150, 2.6 * (1 - p) + .8, 2.6 * (1 - p) + .8, `rgba(255,${180 + k * 6},80,${1 - p})`, null); }
+  } else { for (let k = 0; k < 3; k++) { const p = (T * .25 + k / 3) % 1; el(Math.sin(T + k) * 8, -10 - p * 90, 10 + p * 16, 7 + p * 10, `rgba(200,200,210,${.35 * (1 - p)})`, null); } el(0, -4, 16, 6, '#c0504a', null); }
   ctx.restore();
-  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + .3; ctx.save(); ctx.translate(P.x + Math.cos(a) * 170, P.y + Math.sin(a) * 60); rr(-38, -10, 76, 14, 6, '#9b6b43', INK, 1.5); el(-38, -3, 6, 7, '#d9a06e', '#8a5a3c', 1); el(38, -3, 6, 7, '#d9a06e', '#8a5a3c', 1); ctx.restore(); }
+  for (const dx of [-260, 260]) { const x = P.x + dx, y = P.y - 30; line(x, y + 40, x, y - 90, '#8a5a3c', 4); rr(x - 10, y - 104, 20, 24, 5, lit ? '#ffe27a' : '#d9d2b0', INK, 1.5); if (lit) el(x, y - 92, 18, 18, `rgba(255,220,120,${.3 + .1 * Math.sin(T * 3 + dx)})`, null); }
 }
 function drawObservatory() {
   const x = OBS.x, y = OBS.y; ctx.save(); ctx.translate(x, y); shadow(0, 3, 90, 10);
@@ -510,13 +518,22 @@ function drawHangar() {
 function drawScreen(R) {
   const [sx, sy] = PLACES[R].screen, on = evRegion() === R && !ev.prep;
   ctx.save(); ctx.translate(sx, sy);
+  ctx.scale(1.35, 1.35);   // a big screen
   line(-215, 0, -215, -260, '#6d4c41', 8); line(215, 0, 215, -260, '#6d4c41', 8);
-  rr(-210, -258, 420, 230, 8, '#fff', INK, 3);
-  if (on && ev.type === 'movie' && ev.time > 2) { ctx.save(); ctx.translate(-204, -252); drawFilm(408, 218, ev.time - 2); ctx.restore(); }
+  rr(-222, -270, 444, 254, 10, '#c0392b', INK, 3); rr(-210, -258, 420, 230, 8, '#fff', INK, 2);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 222, -270); ctx.quadraticCurveTo(s * 190, -150, s * 222, -16); ctx.lineTo(s * 240, -16); ctx.lineTo(s * 240, -270); ctx.closePath(); ctx.fillStyle = '#d6453a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); }
+  if (on && ev.type === 'movie' && ev.time > FILM_START) { ctx.save(); ctx.translate(-204, -252); drawFilm(408, 218, ev.time - FILM_START); ctx.restore(); }
   else if (on && ev.type === 'movie') text('Скоро начнётся…', 0, -145, 26, '#c4d4e3');
   else { text('КИНОТЕАТР', 0, -165, 36, '#c4d4e3'); text('👆 Нажми, чтобы включить кино', 0, -112, 17, '#8fa6bd'); }
-  rr(-90, -300, 180, 36, 12, '#2d3550'); for (let k = 0; k < 9; k++) el(-72 + k * 18, -282, 4, 4, (Math.floor(T * 3) + k) % 2 ? '#ffd93d' : '#ff8a65', null);
+  rr(-110, -312, 220, 40, 12, '#2d3550', INK, 2); text('🍿 КИНО', 0, -292, 18, '#ffd93d'); for (let k = 0; k < 12; k++) el(-100 + k * 18.2, -318, 4, 4, (Math.floor(T * 3) + k) % 2 ? '#ffd93d' : '#ff8a65', null);
   ctx.restore();
+}
+// a soft cinema armchair with a cup holder
+function drawCinemaChair(s) {
+  const red = '#d6453a';
+  rr(s.x - 38, s.y - 46, 76, 34, 12, red, INK, 1.8); rr(s.x - 34, s.y - 18, 68, 16, 7, '#e8665a', INK, 1.5);
+  rr(s.x - 44, s.y - 26, 10, 24, 4, '#a8322a', INK, 1.3); rr(s.x + 34, s.y - 26, 10, 24, 4, '#a8322a', INK, 1.3);
+  rr(s.x + 34, s.y - 33, 10, 8, 3, '#fff', INK, 1); line(s.x - 30, s.y - 2, s.x - 30, s.y + 4, INK, 2); line(s.x + 30, s.y - 2, s.x + 30, s.y + 4, INK, 2);
 }
 function drawBench(s) { rr(s.x - 40, s.y - 10, 80, 8, 3, '#b97f52', INK, 1.5); line(s.x - 30, s.y - 2, s.x - 30, s.y + 4, INK, 2); line(s.x + 30, s.y - 2, s.x + 30, s.y + 4, INK, 2); }
 function drawMaslenitsa(fr = 1) {
@@ -620,7 +637,7 @@ function drawBirthday() {
   }
   ctx.restore();
   ctx.save(); ctx.translate(h.x, h.y);
-  const msg = `С ДНЁМ РОЖДЕНИЯ, ${ev.who.name.toUpperCase()}!`; ctx.font = '900 20px Nunito, sans-serif';
+  const msg = tl('С ДНЁМ РОЖДЕНИЯ, {0}!').replace('{0}', tl(ev.who.name).toUpperCase()); ctx.font = '900 20px Nunito, sans-serif';
   const w = ctx.measureText(msg).width + 40;
   line(-w / 2 - 10, 0, -w / 2 - 10, -300, '#9b6b43', 5); line(w / 2 + 10, 0, w / 2 + 10, -300, '#9b6b43', 5);
   rr(-w / 2, -310, w, 40, 12, '#fff7e6', '#ff8a65', 3); text(msg, 0, -289, 20, '#ff6b6b');

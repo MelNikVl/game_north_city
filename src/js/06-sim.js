@@ -19,7 +19,7 @@ const ACH = [
   ['hut1', '🌲', 'Лесной домик', 'Построить шалаш', 'hut', 1], ['flow10', '🌷', 'Садовник', 'Посадить 10 цветов', 'flowers', 10],
   ['tree5', '🎄', 'Лесничий', 'Посадить 5 деревьев', 'trees', 5], ['mush20', '🍄', 'Грибник', 'Собрать 20 грибов', 'mush', 20],
   ['fish30', '🐟', 'Рыбаки', 'Поймать 30 рыбок', 'fish', 30], ['shell15', '🐚', 'Коллекционер', 'Собрать 15 ракушек', 'shells', 15],
-  ['mail10', '✉️', 'Почтальон', 'Доставить 10 писем', 'mail', 10], ['tea5', '🫖', 'Гостеприимство', '5 чаепитий в гостях', 'tea', 5],
+  ['mail10', '✉️', 'Почтальон', 'Доставить 10 писем', 'mail', 10], ['tea5', '🫖', 'Гостеприимство', '5 чаепитий в гостях', 'tea', 5], ['help5', '💛', 'Добрый друг', 'Помочь жителям 5 раз', 'helped', 5], ['invent3', '🧱', 'Изобретатели', '3 изобретения в клубе', 'invent', 3],
   ['goal10', '⚽', 'Гол!', 'Забить 10 голов', 'goals', 10], ['chess5', '♟️', 'Гроссмейстер', 'Сыграть 5 партий в шахматы', 'chess', 5],
   ['volley10', '🏐', 'Волейболисты', '10 очков в волейболе', 'volley', 10], ['race1', '🏅', 'Чемпион', 'Провести соревнования по бегу', 'races', 1],
   ['bday5', '🎂', 'Именинники', 'Отметить 5 дней рождения', 'bday', 5], ['ny1', '🎆', 'С Новым годом!', 'Встретить Новый год', 'ny', 1],
@@ -113,7 +113,7 @@ function update() {
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
   CUR_R = viewRegionSafe();
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick(); decorTick();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick(); decorTick(); hangTick(); helpTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {

@@ -21,6 +21,13 @@ const PC_KINDS = {
   fix:     { ic: '🔧', text: '{0}: всё работает!', prop: 'wrench', pose: 'wave', deco: 'sparkle' },
   bday:    { ic: '🎂', text: 'С днём рождения, {0}!', hat: 'party', pose: 'dance', deco: 'cake' },
   hut:     { ic: '🛖', text: '{0}: шалаш готов!', pose: 'wave', deco: 'hut' },
+  circle:  { ic: '📖', text: '{0} рассказывает историю', prop: 'book', pose: 'wave', deco: 'sparkle' },
+  lesson:  { ic: '🎨', text: '{0} ведёт урок рисования', prop: 'pointer', pose: 'wave', deco: 'sparkle' },
+  game:    { ic: '🎲', text: '{0}: вот это игра!', pose: 'dance', deco: 'sparkle' },
+  invent:  { ic: '🧱', text: '{0}: новое изобретение!', prop: 'block', pose: 'dance', deco: 'sparkle' },
+  gift:    { ic: '🎁', text: '{0}: поделка своими руками!', prop: 'gift', pose: 'wave', deco: 'sparkle' },
+  treehouse: { ic: '🌳', text: '{0}: домик на дереве!', prop: 'hammer', pose: 'wave', deco: 'pines' },
+  thanks:  { ic: '💛', text: '{0}: спасибо за помощь!', pose: 'wave', deco: 'sparkle' },
 };
 const ALBUM = { cards: [], fresh: 0, nextT: 0, seen: new Set(), per: {} };
 const PC_CAP = { fish: 2, fix: 3 };   // cards a day per town for frequent moments (others: 4)
