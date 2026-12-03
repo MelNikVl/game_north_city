@@ -103,49 +103,62 @@ function updateSun() {
 }
 const WEATHERS = {
   clear:    { ru: 'Ясно', icon: '☀️', snow: 0, rain: 0, wind: .05, cloud: 0, bad: false },
+  hot:      { ru: 'Жарко', icon: '🌞', snow: 0, rain: 0, wind: .05, cloud: 0, bad: false },
+  cloudy:   { ru: 'Облачно', icon: '⛅', snow: 0, rain: 0, wind: .15, cloud: .35, bad: false },
   snow:     { ru: 'Снежок', icon: '🌨️', snow: 1, rain: 0, wind: .15, cloud: .25, bad: false },
   wind:     { ru: 'Ветрено', icon: '💨', snow: .4, rain: 0, wind: .9, cloud: .15, bad: false },
   rain:     { ru: 'Дождик', icon: '🌧️', snow: 0, rain: 1, wind: .25, cloud: .45, bad: false },
   blizzard: { ru: 'Метель!', icon: '🌪️', snow: 3.2, rain: 0, wind: 1.7, cloud: .6, bad: true },
   storm:    { ru: 'Гроза!', icon: '⛈️', snow: 0, rain: 3.2, wind: 1.2, cloud: .75, bad: true },
 };
-const WX = { key: 'snow', t: 70, dir: 1, snow: 1, rain: 0, wind: .15, cloud: .25, flash: 0, wet: 0, nextFlash: 3 };
-const weather = () => WEATHERS[WX.key];
+// every town has its own weather; rain and storms are rare (a storm about once in a few game days)
+const WX_BAG = {
+  N: [['clear', 5], ['snow', 5], ['cloudy', 2], ['wind', 1.5], ['rain', .5], ['blizzard', .35], ['storm', .15]],
+  S: [['hot', 6], ['clear', 3], ['cloudy', 2], ['wind', 1], ['rain', .6], ['storm', .2]],
+  M: [['clear', 5], ['snow', 3], ['cloudy', 2.5], ['wind', 1], ['rain', .5], ['blizzard', .25]],
+};
+const mkWx = key => ({ key, t: rnd(90, 160), dir: 1, snow: WEATHERS[key].snow, rain: 0, wind: WEATHERS[key].wind, cloud: WEATHERS[key].cloud, flash: 0, wet: 0, nextFlash: 3 });
+const WX = mkWx('snow'), SWX = mkWx('hot'), MWX = mkWx('clear');
+WX.t = 70;
+const TWX = { N: WX, S: SWX, M: MWX };
+const weather = (R = 'N') => WEATHERS[TWX[R].key];
 let WIND = 0;
-function setWeather(key, dur) {
-  const was = weather().bad; WX.key = key; WX.t = dur || (WEATHERS[key].bad ? rnd(30, 45) : rnd(70, 130));
-  if (Math.random() < .5) WX.dir *= -1;
+function setWeather(key, dur, R = 'N') {
+  const X = TWX[R], was = WEATHERS[X.key].bad; X.key = key; X.t = dur || (WEATHERS[key].bad ? rnd(30, 45) : rnd(90, 160));
+  if (Math.random() < .5) X.dir *= -1;
   const w = WEATHERS[key];
   if (w.bad) {
-    news(`${w.icon} ${key === 'storm' ? 'Началась гроза' : 'Началась метель'}! Все бегут по домам!`);
-    if (ev.type && evRegion() === 'N') endEvent('Праздник отменили из-за непогоды.');
-    if (ev.prep && ev.prep.region === 'N') { ev.prep = null; }
-    for (const c of chars) if (rg(c) === 'N' && c.task && !c.ordered && c.act && canInterrupt(c) && c.act !== ACT.shelter) interrupt(c);
+    news(`${w.icon} ${key === 'storm' ? 'Началась гроза' : 'Началась метель'}! Все бегут по домам! (${REG[R].name})`, R);
+    if (ev.type && evRegion() === R) endEvent('Праздник отменили из-за непогоды.');
+    if (ev.prep && ev.prep.region === R) { ev.prep = null; }
+    for (const c of chars) if (rg(c) === R && c.task && !c.ordered && c.act && canInterrupt(c) && c.act !== ACT.shelter) interrupt(c);
   } else if (was) {
-    news(`${w.icon} Непогода кончилась — можно снова гулять!`);
-    const wood = FIX.filter(f => f.kind === 'wood' && f.state === 'ok' && regionOf(f.x) === 'N' && canBreak(f));
+    news(`${w.icon} Непогода кончилась — можно снова гулять! (${REG[R].name})`, R);
+    const wood = FIX.filter(f => f.kind === 'wood' && f.state === 'ok' && regionOf(f.x) === R && canBreak(f));
     for (let i = 0; i < 2 && wood.length; i++) { const f = wood.splice(Math.floor(Math.random() * wood.length), 1)[0]; if (Math.random() < .7) breakIt(f, true); }
   }
 }
-const SWX = { snow: 0, rain: 0, wind: .1, cloud: 0 }, MWX = { snow: 0, rain: 0, wind: .1, cloud: 0 };   // summer town weather (always warm)
-function updateWeather() {
-  WX.t -= DT;
-  if (WX.t <= 0) {
-    const bag = ['clear', 'clear', 'clear', 'snow', 'snow', 'snow', 'wind', 'rain', 'rain', 'blizzard', 'storm'];
-    let k = pick(bag); if (weather().bad && WEATHERS[k].bad) k = 'clear';
-    setWeather(k);
-  }
-  const w = weather(), a = Math.min(1, DT * .5);
-  for (const k of ['snow', 'rain', 'wind', 'cloud']) WX[k] = lerp(WX[k], w[k], a);
-  WIND = WX.wind * WX.dir * (1 + .35 * Math.sin(T * .9) + .2 * Math.sin(T * 2.3));
-  WX.wet = clamp(WX.wet + (WX.rain > .3 ? DT * .05 : -DT * .015), 0, 1);
-  WX.flash = Math.max(0, WX.flash - DT * 2.5);
-  if (WX.key === 'storm') { WX.nextFlash -= DT; if (WX.nextFlash <= 0) { WX.flash = 1; WX.nextFlash = rnd(3, 8); if (Math.random() < .12) { const p = pick(POLES); if (p.state === 'ok') breakIt(p); } } }
-  const sr = (WX.key === 'rain' || WX.key === 'storm') ? .5 : 0;
-  SWX.rain = lerp(SWX.rain, sr, a); SWX.cloud = SWX.rain * .5; SWX.wind = .1 + SWX.rain * .3;
-  MWX.snow = WX.snow * .3; MWX.rain = WX.rain * .9 + (WX.key === 'blizzard' ? .6 : 0); MWX.wind = WX.wind * .7; MWX.cloud = WX.cloud * .85;
+function pickWeather(R) {
+  const bag = WX_BAG[R]; let r = Math.random() * bag.reduce((s, x) => s + x[1], 0);
+  for (const [k, w] of bag) { r -= w; if (r <= 0) return k; }
+  return bag[0][0];
 }
-const wxView = () => { const R = regionOf(cam.x + VW / cam.s / 2); return R === 'N' ? WX : R === 'S' ? SWX : MWX; };
+function updateWeather() {
+  const a = Math.min(1, DT * .5);
+  for (const R of REGS) {
+    const X = TWX[R];
+    X.t -= DT;
+    if (X.t <= 0) { let k = pickWeather(R); if (WEATHERS[X.key].bad && WEATHERS[k].bad) k = WX_BAG[R][0][0]; setWeather(k, 0, R); }
+    const w = WEATHERS[X.key];
+    for (const k of ['snow', 'rain', 'wind', 'cloud']) X[k] = lerp(X[k], w[k], a);
+    X.wet = clamp(X.wet + (X.rain > .3 ? DT * .05 : -DT * .015), 0, 1);
+    X.flash = Math.max(0, X.flash - DT * 2.5);
+    if (X.key === 'storm') { X.nextFlash -= DT; if (X.nextFlash <= 0) { X.flash = 1; X.nextFlash = rnd(3, 8); if (R === 'N' && Math.random() < .12) { const p = pick(POLES); if (p.state === 'ok') breakIt(p); } } }
+  }
+  const V = wxView();
+  WIND = V.wind * V.dir * (1 + .35 * Math.sin(T * .9) + .2 * Math.sin(T * 2.3));
+}
+const wxView = () => TWX[regionOf(cam.x + VW / cam.s / 2)];
 
 // =====================================================================
 // world layout

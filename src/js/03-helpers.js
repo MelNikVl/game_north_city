@@ -15,7 +15,14 @@ function* walkTo(c, x, y, mul = 1) {
 }
 function* chatter(c, sec, lines, rate = .06) {
   let t = 0;
-  while (t < sec) { t += DT; if (lines && !c.bubble && Math.random() < DT * rate) say(c, pick(lines)); yield; }
+  while (t < sec) {
+    t += DT;
+    if (lines && !c.bubble && Math.random() < DT * rate) {
+      const ln = pick(lines); say(c, ln);
+      if (c.visitTo && !TALK.q.length && rg(c) === viewRegion()) feedAdd('talk', ln, rg(c), c.name);   // tea talk goes to the feed too
+    }
+    yield;
+  }
 }
 function freeIdx(arr) { const f = []; arr.forEach((s, i) => { if (!s.who) f.push(i); }); return f.length ? pick(f) : -1; }
 function nearest(list, c) { let b = null, bd = 1e12; for (const o of list) { const d = dist(o.x, o.y, c.x, c.y); if (d < bd) { bd = d; b = o; } } return b; }

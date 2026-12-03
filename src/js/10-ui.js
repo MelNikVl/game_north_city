@@ -188,10 +188,27 @@ function togglePanel(id, force) {
   const e = document.getElementById(id); const show = force != null ? force : e.classList.contains('hidden');
   e.classList.toggle('hidden', !show); store.set(id, show);
 }
-for (const id of ['tasksPanel', 'whoPanel', 'mini']) togglePanel(id, store.get(id, id !== 'whoPanel'));
+for (const id of ['tasksPanel', 'whoPanel', 'feedPanel', 'mini']) togglePanel(id, store.get(id, id !== 'whoPanel'));
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => togglePanel(b.dataset.close, false));
 document.getElementById('bTasks').onclick = () => togglePanel('tasksPanel');
 document.getElementById('bWho').onclick = () => togglePanel('whoPanel');
+// ---------- feed: everything that happens, and what the animals say to each other ----------
+const FEED = []; let feedTab = 'all', feedDirty = true;
+function feedAdd(kind, text, R, who) {
+  FEED.push({ kind, text, R: R || viewRegion(), who, day: gameDay(), clock: (document.getElementById('clock').textContent || '').replace(/^\S+\s\S+\s/, '') });
+  if (FEED.length > 150) FEED.shift(); feedDirty = true;
+}
+document.getElementById('bFeed').onclick = () => { togglePanel('feedPanel'); feedDirty = true; };
+document.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { feedTab = b.dataset.ft; document.querySelectorAll('[data-ft]').forEach(x => x.classList.toggle('on', x === b)); feedDirty = true; renderFeed(); });
+function renderFeed() {
+  const el = document.getElementById('feed'); if (!feedDirty || document.getElementById('feedPanel').classList.contains('hidden')) return; feedDirty = false;
+  const VR = viewRegion();
+  const L = FEED.filter(f => feedTab === 'all' || (feedTab === 'talk' ? f.kind === 'talk' : f.R === VR)).slice(-60).reverse();
+  el.innerHTML = L.map(f => f.kind === 'talk'
+    ? `<div class="fe talk"><small>${REG[f.R].ic} ${esc(f.clock)}</small><b>${esc(f.who)}:</b> ${esc(f.text)}</div>`
+    : `<div class="fe"><small>${REG[f.R].ic} ${esc(f.clock)}</small>${esc(f.text)}</div>`).join('') || '<div class="empty">Пока тихо…</div>';
+}
+setInterval(renderFeed, 700);
 document.getElementById('bMap').onclick = () => togglePanel('mini');
 
 // menus
@@ -209,7 +226,7 @@ document.getElementById('bParty').onclick = (e) => showMenu('🎉 Устроит
   ['🏄 Сёрфинг (юг)', () => startEvent('surfcup', null, 'S')], ['🤿 Снорклинг (юг)', () => startEvent('snorkel', null, 'S')], ['🏐 Турнир по волейболу (юг)', () => startEvent('volleycup', null, 'S')],
   ['🎀 Сначала подготовиться', () => { if (!startPrep(pick(['newyear', 'fest', 'movie']), viewRegion())) news(ev.type ? 'Сейчас уже идёт праздник!' : 'Сейчас не получится — непогода.'); }],
   ['✋ Закончить праздник', () => { ev.prep = null; endEvent(); }]], e.currentTarget);
-document.getElementById('bWeather').onclick = (e) => showMenu('⛅ Погода', Object.entries(WEATHERS).map(([k, w]) => [`${w.icon} ${w.ru}`, () => setWeather(k)]), e.currentTarget);
+document.getElementById('bWeather').onclick = (e) => showMenu('⛅ Погода', Object.entries(WEATHERS).filter(([k]) => WX_BAG[viewRegion()].some(x => x[0] === k)).map(([k, w]) => [`${w.icon} ${w.ru}`, () => setWeather(k, 0, viewRegion())]), e.currentTarget);
 document.getElementById('cinX').onclick = () => setCinema(false);
 function setCinema(on) { cinemaView = on; document.getElementById('cinX').style.display = on ? 'grid' : 'none'; }
 
@@ -333,13 +350,11 @@ function updatePanel(force) {
   }
   const tt = SUN.t, hh = Math.floor(tt.hour), mm = Math.floor((tt.hour - hh) * 6) * 10;
   document.getElementById('clock').textContent = `${TOD_RU[tt.name][0]} ${TOD_RU[tt.name][1]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  const w = weather(); document.getElementById('wchip').textContent = `${w.icon} ${w.ru}${Math.abs(WIND) > .6 ? ' 💨' : ''}`;
+  const w = weather(viewRegion()); document.getElementById('wchip').textContent = `${w.icon} ${w.ru}${Math.abs(WIND) > .6 ? ' 💨' : ''}`;
   { const S = STORE[viewRegion()]; document.getElementById('fchip').textContent = `🍲 ${S.meal}  🍞 ${S.bread}  🌾 ${S.grain}  🪵 ${S.wood}  ✉️ ${town.mail}`; document.getElementById('fchip').title = storeText(viewRegion()); }
   document.getElementById('achip').textContent = `🏆 ${ACHS.size}/${ACH.length}`;
   const vr = viewRegion(), nx = REG[vr].next; document.getElementById('bRegion').textContent = REG[nx].ic; document.getElementById('bRegion').title = REG[nx].name;
   const tl = document.querySelector('#tl .title'); if (tl) tl.textContent = REG[vr].ic + ' ' + REG[vr].name;
-  if (vr === 'S') { document.getElementById('wchip').textContent = SWX.rain > .2 ? '🌦️ Тёплый дождик' : '☀️ Жарко'; }
-  if (vr === 'M') { document.getElementById('wchip').textContent = MWX.rain > .4 ? '🌧️ Дождик в горах' : MWX.snow > .25 ? '🌨️ Снежок в горах' : '🌲 Свежо'; }
   updateCard();
 }
 
@@ -347,9 +362,12 @@ function updatePanel(force) {
 // minimap
 // =====================================================================
 const mini = document.getElementById('mini'), mctx = mini.getContext('2d');
-const MINI = { N: [0, 10000], S: [10000, 23000], M: [23000, 32000] }, MSC = R => mini.width / (MINI[R][1] - MINI[R][0]), MS = MSC('N');
+// the world map: all three towns at once, one under another, at the same scale
+const MINI = { N: [0, 10000], S: [10000, 23000], M: [23000, 32000] }, MROWS = ['N', 'S', 'M'];
+const MK = mini.width / 13000, MROW = mini.height / 3, MY0 = 520;   // world y shown from MY0 down
+const MSC = () => MK, mOx = R => (mini.width - (MINI[R][1] - MINI[R][0]) * MK) / 2, mOy = R => MROWS.indexOf(R) * MROW;
 function mkMini(R) {
-  const cv2 = document.createElement('canvas'); cv2.width = mini.width; cv2.height = mini.height;
+  const cv2 = document.createElement('canvas'); cv2.width = Math.ceil((MINI[R][1] - MINI[R][0]) * MK); cv2.height = Math.ceil(H * MK);
   const m = cv2.getContext('2d'); m.fillStyle = '#e8eef4'; m.fillRect(0, 0, cv2.width, cv2.height); m.scale(MSC(R), MSC(R)); m.translate(-MINI[R][0], 0);
   if (R === 'M') {
     m.fillStyle = '#a9d88a'; m.fillRect(23000, 0, 9000, H); m.fillStyle = '#cfe6f2'; m.fillRect(23000, 0, 9000, HOR); m.fillStyle = '#5f9fc8'; m.fillRect(23000, HOR, 1000, H); m.fillRect(24000, SEA_M, 8000, H);
@@ -392,26 +410,41 @@ const miniBg = { N: mkMini('N'), S: mkMini('S'), M: mkMini('M') };
 let miniT = 0;
 function drawMini() {
   miniT -= DT; if (miniT > 0 || mini.classList.contains('hidden')) return; miniT = .2;
-  const R = viewRegion();
-  mctx.drawImage(miniBg[R], 0, 0); mctx.save(); mctx.scale(MSC(R), MSC(R)); mctx.translate(-MINI[R][0], 0);
-  for (const h of houses) { mctx.fillStyle = h.owner.scarf; mctx.fillRect(h.x - 110, h.y - 160, 220, 160); }
-  mctx.fillStyle = '#eaf6ff'; for (const g of igloos) if (g.state !== 'empty') { mctx.beginPath(); mctx.arc(g.x, g.y - 30, 80, Math.PI, 0); mctx.fill(); }
-  mctx.fillStyle = '#b97f52'; for (const L of LOGHOUSES) if (L.state !== 'empty') mctx.fillRect(L.x - 110, L.y - 140, 220, 140);
-  for (const f of FIX) if (f.state !== 'ok') { mctx.fillStyle = '#ff3b3b'; mctx.beginPath(); mctx.arc(f.x, f.y - 50, 110 + Math.sin(T * 6) * 30, 0, 7); mctx.fill(); }
-  mctx.fillStyle = '#e05a47'; mctx.fillRect(TRAIN.x - 430, TRAIN.y - 90, 860, 90);
-  for (const c of chars) {
-    if (c.hidden || (c.inside && c.inside.kind === 'house')) continue;
-    mctx.fillStyle = c.scarf; mctx.strokeStyle = INK; mctx.lineWidth = 25; mctx.beginPath(); mctx.arc(c.x, c.y - 30, c === selObj() ? 120 : 75, 0, 7); mctx.fill(); mctx.stroke();
+  const VR = viewRegion();
+  mctx.fillStyle = '#cfe9f7'; mctx.fillRect(0, 0, mini.width, mini.height);
+  for (const R of MROWS) {
+    const ox = mOx(R), oy = mOy(R), w = (MINI[R][1] - MINI[R][0]) * MK;
+    mctx.save(); mctx.beginPath(); mctx.rect(ox, oy + 2, w, MROW - 4); mctx.clip();
+    mctx.drawImage(miniBg[R], ox, oy - MY0 * MK);
+    mctx.translate(ox, oy); mctx.scale(MK, MK); mctx.translate(-MINI[R][0], -MY0);
+    const inR = x => x >= MINI[R][0] && x < MINI[R][1];
+    for (const h of houses) if (inR(h.x)) { mctx.fillStyle = h.owner.scarf; mctx.fillRect(h.x - 110, h.y - 160, 220, 160); }
+    mctx.fillStyle = '#eaf6ff'; for (const g of igloos) if (g.state !== 'empty') { mctx.beginPath(); mctx.arc(g.x, g.y - 30, 80, Math.PI, 0); mctx.fill(); }
+    mctx.fillStyle = '#b97f52'; for (const L of LOGHOUSES) if (L.state !== 'empty' && inR(L.x)) mctx.fillRect(L.x - 110, L.y - 140, 220, 140);
+    for (const f of FIX) if (f.state !== 'ok' && inR(f.x)) { mctx.fillStyle = '#ff3b3b'; mctx.beginPath(); mctx.arc(f.x, f.y - 50, 140 + Math.sin(T * 6) * 40, 0, 7); mctx.fill(); }
+    mctx.fillStyle = '#e05a47'; mctx.fillRect(TRAIN.x - 430, TRAIN.y - 90, 860, 90);
+    for (const c of chars) {
+      if (c.hidden || (c.inside && c.inside.kind === 'house') || !inR(c.x)) continue;
+      mctx.fillStyle = c.scarf; mctx.strokeStyle = INK; mctx.lineWidth = 30; mctx.beginPath(); mctx.arc(c.x, c.y - 30, c === selObj() ? 160 : 100, 0, 7); mctx.fill(); mctx.stroke();
+    }
+    if (plane.air) { mctx.fillStyle = '#ff8a65'; mctx.fillRect(plane.x - 80, plane.y - 60, 160, 50); }
+    mctx.fillStyle = '#4d96ff'; mctx.fillRect(JET.x - 150, JET.y - 70, 300, 60); mctx.fillStyle = '#e05a47'; mctx.fillRect(SHIP.x - 200, SHIP.y - 100, 400, 110);
+    if (R === VR) { mctx.strokeStyle = '#ff6b3b'; mctx.lineWidth = 60; mctx.strokeRect(cam.x, cam.y, VW / cam.s, VH / cam.s); }
+    mctx.restore();
+    // the town's label: name, weather, a holiday if there is one now
+    const evIc = ev.type && evRegion() === R && EVENTS[ev.type] ? ' ' + (EVENTS[ev.type].icon || '🎉') : '';
+    const label = `${REG[R].ic} ${REG[R].short} ${weather(R).icon}${evIc}`;
+    mctx.font = '900 19px Nunito, sans-serif'; mctx.textAlign = 'left'; mctx.textBaseline = 'middle';
+    const lw = mctx.measureText(label).width + 16;
+    mctx.fillStyle = R === VR ? 'rgba(255,138,101,.95)' : 'rgba(255,255,255,.88)'; mctx.beginPath(); mctx.roundRect(ox + 4, oy + 6, lw, 28, 12); mctx.fill();
+    mctx.fillStyle = R === VR ? '#fff' : INK; mctx.fillText(label, ox + 12, oy + 21);
+    if (R === VR) { mctx.strokeStyle = '#ff8a65'; mctx.lineWidth = 4; mctx.strokeRect(ox + 1, oy + 3, w - 2, MROW - 6); }
   }
-  if (plane.air) { mctx.fillStyle = '#ff8a65'; mctx.fillRect(plane.x - 80, plane.y - 60, 160, 50); }
-  mctx.fillStyle = '#4d96ff'; mctx.fillRect(JET.x - 150, JET.y - 70, 300, 60); mctx.fillStyle = '#e05a47'; mctx.fillRect(SHIP.x - 200, SHIP.y - 100, 400, 110);
-  mctx.strokeStyle = '#ff6b3b'; mctx.lineWidth = 40; mctx.strokeRect(cam.x, cam.y, VW / cam.s, VH / cam.s);
-  mctx.restore();
-  mctx.fillStyle = 'rgba(255,255,255,.85)'; mctx.fillRect(6, 6, 118, 30); mctx.fillStyle = INK; mctx.font = '900 18px Nunito, sans-serif'; mctx.textAlign = 'left'; mctx.textBaseline = 'middle';
-  mctx.fillText(REG[R].ic + ' ' + REG[R].short, 14, 22);
 }
 mini.addEventListener('pointerdown', e => {
-  const r = mini.getBoundingClientRect(), R = viewRegion(), sc = MSC(R) * r.width / mini.width; const x = MINI[R][0] + (e.clientX - r.left) / sc, y = (e.clientY - r.top) / sc;
+  const r = mini.getBoundingClientRect(), px = (e.clientX - r.left) * mini.width / r.width, py = (e.clientY - r.top) * mini.height / r.height;
+  const R = MROWS[Math.max(0, Math.min(2, Math.floor(py / MROW)))];
+  const x = clamp(MINI[R][0] + (px - mOx(R)) / MK, MINI[R][0] + 200, MINI[R][1] - 200), y = MY0 + (py - mOy(R)) / MK;
   follow = null; cardFor(null); centerOn(x, y);
 });
 

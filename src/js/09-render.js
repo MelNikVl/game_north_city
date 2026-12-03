@@ -336,7 +336,10 @@ function render() {
   const pf = ev.prep ? ev.prep.n / ev.prep.need : 1, pty = ev.prep ? ev.prep.type : ev.type;
   if (pty === 'movie') for (const s of SEATS.slice(0, Math.round(SEATS.length * pf))) add(s.x, s.y - 1, () => drawBench(s));
   if (pty === 'fest') add(FEST.x, FEST.y - 4, () => drawMaslenitsa(pf), 500);
-  else if (pty === 'newyear') add(FEST.x, FEST.y, () => drawNewYearTree(pf), 300);
+  else if (pty === 'newyear' || pty === 'fair') add(FEST.x, FEST.y, () => drawNewYearTree(pf), 300);
+  if (ev.type && ev.type !== 'birthday' && BUNT[ev.type]) add(FEST.x, FEST.y - 330, drawBunting, 700);
+  if (CONFETTI.length) add(FEST.x, FEST.y + 2000, drawConfetti, 3000);
+  if (ev.type === 'fair' && ev.fair) for (const st of ev.fair.stalls) add(st.x, st.y, () => drawFairStall(st), 300);
   if (!pty || evRegion() !== 'N' || (ev.prep && ev.prep.region !== 'N')) add(PLACES.N.fest[0], PLACES.N.fest[1], drawBigSnowman);
   if (ev.prep) add(SUPPLY.x, SUPPLY.y, drawCrate);
   for (const s of SHOPS) add(s.x, s.y, () => drawShop(s), 400);
@@ -401,6 +404,7 @@ function render() {
     glow(TRAIN.x, TRAIN.y - 50, 300, `rgba(255,220,140,${.25 * a})`);
     for (const B of SCHOOLS) glow(B.x - 30, B.y - 110, 200, `rgba(255,220,140,${.35 * a})`); for (const B of OFFICES) glow(B.x, B.y - 200, 220, `rgba(255,220,140,${.3 * a})`); for (const CAFE of CAFES) glow(CAFE.x, CAFE.y - 90, 260, `rgba(255,200,120,${.45 * a})`);
     if (ev.type === 'newyear') glow(FEST.x, FEST.y - 200, 380, `rgba(255,230,160,${.5 * a})`);
+    if (ev.type === 'fair' && ev.fair) { glow(FEST.x, FEST.y - 200, 380, `rgba(255,230,160,${.45 * a})`); for (const st of ev.fair.stalls) glow(st.x, st.y - 130, 170, `rgba(255,210,140,${.4 * a})`); }
     if (ev.type === 'movie') glow(SCREEN.x, SCREEN.y - 140, 340, `rgba(180,220,255,${.4 * a})`);
     for (const g of igloos) if (g.state === 'built') glow(g.x + 46, g.y - 10, 70, `rgba(255,210,120,${.4 * a})`);
     ctx.globalCompositeOperation = 'source-over';
@@ -461,10 +465,10 @@ function render() {
 
   // weather (screen space)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const nSnow = Math.floor(Math.min(flakes.length, WV.snow * 110)), slant = WIND * 140 * (WV === WX ? 1 : .3);
+  const nSnow = Math.floor(Math.min(flakes.length, WV.snow * 110)), slant = WIND * 140;
   ctx.fillStyle = 'rgba(255,255,255,.9)';
   for (let i = 0; i < nSnow; i++) {
-    const f = flakes[i]; f.y += f.v * 34 * DT / VH * (1 + WX.snow * .3); f.x += (slant * f.v + Math.sin(T + f.ph) * 10) * DT / VW;
+    const f = flakes[i]; f.y += f.v * 34 * DT / VH * (1 + WV.snow * .3); f.x += (slant * f.v + Math.sin(T + f.ph) * 10) * DT / VW;
     if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } f.x = (f.x % 1 + 1) % 1;
     ctx.beginPath(); ctx.arc(f.x * VW, f.y * VH, f.r, 0, Math.PI * 2); ctx.fill();
   }
@@ -478,7 +482,7 @@ function render() {
     }
     ctx.stroke();
   }
-  if (WX.flash > 0 && WV === WX) { ctx.fillStyle = `rgba(255,255,255,${WX.flash * .55})`; ctx.fillRect(0, 0, VW, VH); }
+  if (WV.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${WV.flash * .55})`; ctx.fillRect(0, 0, VW, VH); }
   if (cinemaView) drawCinemaView();
 }
 function drawCinemaView() {

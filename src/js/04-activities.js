@@ -34,7 +34,7 @@ ACT.shelter = { label: '🏃 прячется от непогоды', icon: '�
     say(c, pick(['Бежим домой!', 'Брр, холодно!', 'Ой, какая погода!', 'Скорее домой!']));
     const sp = lodgeSpot(c) || { b: HOTELS[0], x: HOTELS[0].door.x, y: HOTELS[0].door.y - 30 };
     yield* goInside(c, sp, 1.7);
-    while (weather().bad && rg(c) === 'N') yield;
+    while (weather(rg(c)).bad) yield;
     say(c, 'Ура, кончилось!'); yield* wait(1);
   } finally { leaveLodge(c); }
 } };
@@ -980,6 +980,7 @@ for (const k of ['igloo', 'hut', 'plane', 'sled', 'skate', 'snowman', 'snowball'
 const EVENTS = {
   movie:    { regions: ['N', 'S', 'M'], ru: 'Кино', icon: '🎬', dur: 95, start: '🎬 На площади начинается кино! Все идут смотреть.', end: '🎬 Кино закончилось.', prep: '🎬 Вечером кино! Надо расставить скамейки — кто поможет?' },
   fest:     { regions: ['N', 'M'], ru: 'Масленица', icon: '🥞', dur: 80, start: '🥞 Масленица на площади! Блины, хоровод и веселье!', end: '🥞 Масленица закончилась.', prep: '🥞 Скоро Масленица! Надо украсить площадь лентами — кто поможет?' },
+  fair:     { regions: ['N', 'M'], ru: 'Новогодняя ярмарка', icon: '🎪', dur: 120, start: '🎪 Новогодняя ярмарка на площади! Пряники, шарфы, игрушки на ёлку и горячее какао!', end: '🎪 Ярмарка закрывается. До новых встреч!' },
   newyear:  { regions: ['N', 'S', 'M'], ru: 'Новый год', icon: '🎄', dur: 90, start: '🎄 Скоро Новый год! Все к ёлке на площадь!', end: '🎄 Праздник закончился. С Новым годом!', prep: '🎄 Скоро Новый год! Надо нарядить ёлку — кто поможет?' },
   birthday: { ru: 'День рождения', icon: '🎂', dur: 75, start: '', end: '' },
   carnival: { ru: 'Карнавал', icon: '🎭', dur: 100, start: '🎭 Карнавал! Маски, перья, барабаны — все на парад!', end: '🎭 Карнавал закончился. Было так весело!', regions: ['S'] },
@@ -1027,6 +1028,54 @@ ACT.fest = { label: '🥞 празднует Масленицу', icon: '🥞', 
     yield* circleDance(c, 'fest', ['Блины!', 'Весна идёт!', 'Ура!', 'Хоровод!', 'Ой, вкусно!']);
     say(c, 'Ура-а-а!'); yield* wait(1.5);
   } finally { c.prop = null; c.pose = 'stand'; }
+} };
+// ---------- New Year fair: a few animals sell at the stalls, the others walk around and buy ----------
+const FAIR_GOODS = [
+  { k: 'ginger', ic: '🍪', ru: 'Пряники', one: 'пряник', prop: 'ginger', store: 'bread', call: ['Пряники! Свежие пряники!', 'Медовые, с глазурью!', 'Пряник — к чаю!'] },
+  { k: 'scarf', ic: '🧣', ru: 'Шарфы', one: 'шарфик', prop: null, call: ['Тёплые шарфы!', 'Вязаные, полосатые!', 'Шарф — и мороз не страшен!'] },
+  { k: 'toys', ic: '🎄', ru: 'Игрушки на ёлку', one: 'шарик на ёлку', prop: 'ornament', call: ['Шарики на ёлку!', 'Звёздочки, сосульки!', 'Самые блестящие!'] },
+  { k: 'cocoa', ic: '☕', ru: 'Горячее какао', one: 'какао', prop: 'mug', store: 'meal', call: ['Горячее какао!', 'С зефирками!', 'Согрейтесь!'] },
+];
+const FAIR_AT = [[-450, 235], [-150, 255], [150, 255], [450, 235]];
+function fairStalls() { return ev.fair ? ev.fair.stalls : []; }
+ACT.fair = { label: '🎪 на новогодней ярмарке', icon: '🎪', event: 'fair', can: c => ev.type === 'fair' && rg(c) === evRegion(),
+  labelFn: c => c.stall ? `🎪 продаёт: ${c.stall.g.ru.toLowerCase()}` : '🎪 гуляет по ярмарке', *run(c) {
+  const F = ev.fair; if (!F) return;
+  const free = F.stalls.find(s => !s.who);
+  try {
+    if (free && (has(c, 'helper') || has(c, 'smart') || has(c, 'kind') || Math.random() < .45)) {
+      // seller: stands behind the counter and calls out to the buyers
+      free.who = c; c.stall = free;
+      yield* walkTo(c, free.x, free.y - 48); c.dir = 1; c.hat = 'santa';
+      while (ev.type === 'fair' && ev.fair === F) {
+        c.x = free.x; c.y = free.y - 48; c.needs.work = Math.min(1, c.needs.work + DT * .01);
+        if (!c.bubble && Math.random() < DT * .08) say(c, pick(free.g.call));
+        yield;
+      }
+    } else {
+      // buyer: two or three stalls, then a walk round the tree
+      c.hat = Math.random() < .5 ? 'santa' : c.hat;
+      for (let n = 0, N = 2 + (Math.random() < .5 ? 1 : 0); n < N && ev.type === 'fair'; n++) {
+        const open = F.stalls.filter(s => s.who && s.who !== c && s.q < 2); if (!open.length) { yield* wait(2); continue; }
+        const st = pick(open); st.q++;
+        try {
+          yield* walkTo(c, st.x + rnd(-45, 45), st.y + 60); c.dir = st.x > c.x ? 1 : -1;
+          if (ev.type !== 'fair' || !st.who) continue;
+          const g = st.g, R = evRegion();
+          if (g.store && STORE[R][g.store] <= 0) { say(st.who, 'Ой, всё раскупили!'); yield* wait(1.5); continue; }
+          say(c, `Мне ${g.one}, пожалуйста!`); yield* wait(1.6);
+          say(st.who, pick(['Пожалуйста! С праздником!', 'Держи! С Новым годом!', 'Угощайся!'])); yield* wait(1.2);
+          if (g.store) STORE[R][g.store]--;
+          F.sold[g.k] = (F.sold[g.k] || 0) + 1; st.sold++; F.buyers.add(c.name);
+          if (g.k === 'scarf') { c.scarf = pick(SCARF.filter(x => x !== c.scarf)); say(c, 'Какой красивый шарф!'); }
+          else { c.prop = g.prop; if (g.k === 'ginger' || g.k === 'cocoa') c.needs.food = Math.min(1, c.needs.food + .25); }
+          c.needs.fun = Math.min(1, c.needs.fun + .2); stat('fair');
+          yield* wait(1.5);
+        } finally { st.q = Math.max(0, st.q - 1); }
+      }
+      if (ev.type === 'fair') yield* circleDance(c, 'fair', ['Какая ярмарка!', 'Вкусно!', 'С наступающим!', 'Смотри, что я купил!', 'Ура, праздник!']);
+    }
+  } finally { if (c.stall) { c.stall.who = null; c.stall = null; } c.prop = null; c.hat = null; c.pose = 'stand'; }
 } };
 ACT.newyear = { label: '🎄 встречает Новый год', icon: '🎄', event: 'newyear', can: c => ev.type === 'newyear' && rg(c) === evRegion(), *run(c) {
   try {
@@ -1092,7 +1141,7 @@ ACT.sports = { label: '🏅 на соревнованиях', icon: '🏅', even
   } };
 function viewRegionSafe() { try { return regionOf(cam.x + VW / cam.s / 2); } catch (e) { return 'N'; } }
 function startPrep(type, R) {
-  R = R || (Math.random() < .5 ? 'N' : 'S'); if ((R === 'N' && weather().bad) || ev.type || ev.prep) return false;
+  R = R || (Math.random() < .5 ? 'N' : 'S'); if (weather(R).bad || ev.type || ev.prep) return false;
   setEventPlace(R); ev.prep = { type, n: 0, need: 8, t: 80, region: R }; news((R === 'S' ? '🌴 В летнем городе: ' : '') + EVENTS[type].prep);
   invite(ACT.prepare, SUPPLY, R, [], 3, ['helper', 'kind', 'worker']);
   return true;
@@ -1100,7 +1149,7 @@ function startPrep(type, R) {
 function startEvent(type, who, R) {
   const RS = EVENTS[type].regions; if (RS && !RS.includes(R)) R = RS.includes(viewRegionSafe()) ? viewRegionSafe() : pick(RS);
   R = R || (ev.prep && ev.prep.region) || (Math.random() < .5 ? 'N' : 'S');
-  if (R === 'N' && weather().bad && type !== 'birthday') { news('Сейчас непогода — праздник потом!'); return; }
+  if (weather(R).bad && type !== 'birthday') { news('Сейчас непогода — праздник потом!'); return; }
   if (ev.type) endEvent();
   ev.prep = null; ev.region = R; if (type !== 'birthday') setEventPlace(R);
   ev.type = type; ev.time = 0; ev.t = EVENTS[type].dur; ev.gifts = 0; ev.guests = []; ev.film = Math.floor(Math.random() * FILMS.length); ev.cd = 0;
@@ -1108,6 +1157,7 @@ function startEvent(type, who, R) {
   ev.cont = (type === 'surfcup' || type === 'snorkel' || type === 'volleycup') ? { kind: type, players: [], phase: 'gather', t: 0, score: new Map(), done: 0, rank: [], pod: CONT_POD[type] } : null;
   ev.fire = type === 'campfire' ? { sit: [], teller: null, story: null, line: 0, t: 3 } : null;
   ev.carn = type === 'carnival' ? { n: 0 } : null;
+  ev.fair = type === 'fair' ? { stalls: FAIR_GOODS.map((g, i) => ({ g, x: FEST.x + FAIR_AT[i][0], y: FEST.y + FAIR_AT[i][1], who: null, q: 0, sold: 0 })), sold: {}, buyers: new Set() } : null;
   if (type === 'volleycup') for (const p of [...COURTS[1].sides[0], ...COURTS[1].sides[1]]) if (canInterrupt(p)) interrupt(p);
   if (type === 'birthday') {
     let host = who;
@@ -1116,6 +1166,7 @@ function startEvent(type, who, R) {
     ev.who = host || pick(chars.filter(o => rg(o) === o.homeReg)) || chars[0];
     news(`🎂 Сегодня день рождения у ${ev.who.name}! Все идут поздравлять!`);
   } else { news((R === 'S' ? '🌴 В летнем городе: ' : '') + EVENTS[type].start); if (type === 'newyear') stat('ny'); }
+  if (type !== 'birthday') confettiBurst(FEST.x, FEST.y, BUNT[type] || SCARF);
   R = evRegion();
   for (const c of chars) {
     if (rg(c) !== R) continue;
@@ -1128,6 +1179,11 @@ function endEvent(msg) {
   if (!ev.type) return;
   if (msg) news(msg);
   else if (ev.type === 'birthday') { news(`🎂 ${ev.who.name} задувает свечи! Спасибо всем за подарки (${ev.gifts})!`); stat('bday'); }
+  else if (ev.type === 'fair' && ev.fair) {
+    const F = ev.fair, parts = FAIR_GOODS.filter(g => F.sold[g.k]).map(g => `${g.ic} ${F.sold[g.k]}`), best = F.stalls.slice().sort((a, b) => b.sold - a.sold)[0];
+    chronicle('🎪', parts.length ? `Ярмарка закрылась! Продали: ${parts.join(', ')}. Покупателей: ${F.buyers.size}.${best && best.sold ? ` Больше всех продали ${best.g.ru.toLowerCase()}!` : ''}` : 'Ярмарка закрылась. В этот раз покупателей было мало.', evRegion());
+    ev.fair = null;
+  }
   else { news(EVENTS[ev.type].end); if (ev.type === 'movie') stat('movie'); }
   ev.type = null; ev.t = rnd(100, 160);
 }
@@ -1139,10 +1195,10 @@ function updateEvent() {
     return;
   }
   if (!ev.type) {
-    if (ev.t <= 0 && !weather().bad) {
+    if (ev.t <= 0) {
       if (ev.forced) { startEvent(ev.forced); ev.forced = null; return; }
-      const night = isNight() || SUN.t.name === 'evening', type = night ? pick(['movie', 'newyear', 'campfire', 'campfire', 'carnival']) : pick(['movie', 'fest', 'birthday', 'birthday', 'newyear', 'sports', 'carnival', 'surfcup', 'snorkel', 'volleycup', 'campfire']);
-      const RS = (EVENTS[type].regions || REGS).filter(r => !(r === 'N' && weather().bad)); if (!RS.length) { ev.t = 20; return; }
+      const night = isNight() || SUN.t.name === 'evening', type = night ? pick(['movie', 'newyear', 'campfire', 'campfire', 'carnival', 'fair']) : pick(['movie', 'fest', 'fair', 'fair', 'birthday', 'birthday', 'newyear', 'sports', 'carnival', 'surfcup', 'snorkel', 'volleycup', 'campfire']);
+      const RS = (EVENTS[type].regions || REGS).filter(r => !weather(r).bad); if (!RS.length) { ev.t = 20; return; }
       const R = pick(RS);
       if ((type === 'movie' || type === 'fest' || type === 'newyear') && Math.random() < .7) startPrep(type, R); else startEvent(type, null, R);
     }

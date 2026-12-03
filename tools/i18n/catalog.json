@@ -68,6 +68,14 @@
 "file": "01-core.js"
 },
 {
+"ru": "Жарко",
+"file": "01-core.js"
+},
+{
+"ru": "Облачно",
+"file": "01-core.js"
+},
+{
 "ru": "Снежок",
 "file": "01-core.js"
 },
@@ -96,7 +104,7 @@
 "file": "01-core.js"
 },
 {
-"ru": "{0} {1}! Все бегут по домам!",
+"ru": "{0} {1}! Все бегут по домам! ({2})",
 "file": "01-core.js"
 },
 {
@@ -104,7 +112,7 @@
 "file": "01-core.js"
 },
 {
-"ru": "{0} Непогода кончилась — можно снова гулять!",
+"ru": "{0} Непогода кончилась — можно снова гулять! ({1})",
 "file": "01-core.js"
 },
 {
@@ -2896,6 +2904,18 @@
 "file": "04-activities.js"
 },
 {
+"ru": "Новогодняя ярмарка",
+"file": "04-activities.js"
+},
+{
+"ru": "🎪 Новогодняя ярмарка на площади! Пряники, шарфы, игрушки на ёлку и горячее какао!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎪 Ярмарка закрывается. До новых встреч!",
+"file": "04-activities.js"
+},
+{
 "ru": "Новый год",
 "file": "04-activities.js"
 },
@@ -3032,6 +3052,130 @@
 "file": "04-activities.js"
 },
 {
+"ru": "Пряники",
+"file": "04-activities.js"
+},
+{
+"ru": "пряник",
+"file": "04-activities.js"
+},
+{
+"ru": "Пряники! Свежие пряники!",
+"file": "04-activities.js"
+},
+{
+"ru": "Медовые, с глазурью!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пряник — к чаю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шарфы",
+"file": "04-activities.js"
+},
+{
+"ru": "шарфик",
+"file": "04-activities.js"
+},
+{
+"ru": "Тёплые шарфы!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вязаные, полосатые!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шарф — и мороз не страшен!",
+"file": "04-activities.js"
+},
+{
+"ru": "Игрушки на ёлку",
+"file": "04-activities.js"
+},
+{
+"ru": "шарик на ёлку",
+"file": "04-activities.js"
+},
+{
+"ru": "Шарики на ёлку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Звёздочки, сосульки!",
+"file": "04-activities.js"
+},
+{
+"ru": "Самые блестящие!",
+"file": "04-activities.js"
+},
+{
+"ru": "Горячее какао",
+"file": "04-activities.js"
+},
+{
+"ru": "какао",
+"file": "04-activities.js"
+},
+{
+"ru": "С зефирками!",
+"file": "04-activities.js"
+},
+{
+"ru": "Согрейтесь!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎪 на новогодней ярмарке",
+"file": "04-activities.js"
+},
+{
+"ru": "🎪 продаёт: {0}",
+"file": "04-activities.js"
+},
+{
+"ru": "🎪 гуляет по ярмарке",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, всё раскупили!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мне {0}, пожалуйста!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пожалуйста! С праздником!",
+"file": "04-activities.js"
+},
+{
+"ru": "Держи! С Новым годом!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какой красивый шарф!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какая ярмарка!",
+"file": "04-activities.js"
+},
+{
+"ru": "С наступающим!",
+"file": "04-activities.js"
+},
+{
+"ru": "Смотри, что я купил!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, праздник!",
+"file": "04-activities.js"
+},
+{
 "ru": "🎄 встречает Новый год",
 "file": "04-activities.js"
 },
@@ -3077,10 +3221,6 @@
 },
 {
 "ru": "Шарики!",
-"file": "04-activities.js"
-},
-{
-"ru": "Ура, праздник!",
 "file": "04-activities.js"
 },
 {
@@ -3137,6 +3277,18 @@
 },
 {
 "ru": "🎂 {0} задувает свечи! Спасибо всем за подарки ({1})!",
+"file": "04-activities.js"
+},
+{
+"ru": "Больше всех продали {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ярмарка закрылась! Продали: {0}. Покупателей: {1}.{2}",
+"file": "04-activities.js"
+},
+{
+"ru": "Ярмарка закрылась. В этот раз покупателей было мало.",
 "file": "04-activities.js"
 },
 {
@@ -5464,6 +5616,10 @@
 "file": "10-ui.js"
 },
 {
+"ru": "Пока тихо…",
+"file": "10-ui.js"
+},
+{
 "ru": "🎉 Устроить праздник",
 "file": "10-ui.js"
 },
@@ -5657,26 +5813,6 @@
 },
 {
 "ru": "Кто?",
-"file": "10-ui.js"
-},
-{
-"ru": "🌦️ Тёплый дождик",
-"file": "10-ui.js"
-},
-{
-"ru": "☀️ Жарко",
-"file": "10-ui.js"
-},
-{
-"ru": "🌧️ Дождик в горах",
-"file": "10-ui.js"
-},
-{
-"ru": "🌨️ Снежок в горах",
-"file": "10-ui.js"
-},
-{
-"ru": "🌲 Свежо",
 "file": "10-ui.js"
 },
 {
@@ -6064,6 +6200,22 @@
 "file": "index.template.html"
 },
 {
+"ru": "📜 Что происходит",
+"file": "index.template.html"
+},
+{
+"ru": "Всё",
+"file": "index.template.html"
+},
+{
+"ru": "💬 Разговоры",
+"file": "index.template.html"
+},
+{
+"ru": "📍 Этот город",
+"file": "index.template.html"
+},
+{
 "ru": "👀 Кто что делает",
 "file": "index.template.html"
 },
@@ -6109,6 +6261,10 @@
 },
 {
 "ru": "Кто что делает",
+"file": "index.template.html"
+},
+{
+"ru": "Что происходит",
 "file": "index.template.html"
 },
 {

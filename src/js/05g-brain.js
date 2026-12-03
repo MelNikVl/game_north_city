@@ -20,7 +20,7 @@ function brainState() {
     .map(a => ({ k: a.key, n: a.short }));
   const short = Object.keys(RES).filter(k => STORE[R][k] < RES[k].target * .4).map(k => RES[k].ru);
   return {
-    town: REG[R].name, day: gameDay(), weather: weather().ru, lang: LANG,
+    town: REG[R].name, day: gameDay(), weather: weather(R).ru, lang: LANG,
     store: Object.fromEntries(Object.keys(RES).map(k => [RES[k].ru, Math.round(STORE[R][k])])), short,
     news: STORY.filter(e => e.R === R || !e.R).slice(-6).map(e => e.text),
     acts, townsfolk: chars.filter(c => c.homeReg === R && !c.hidden).map(c => c.name),
@@ -131,7 +131,7 @@ function talkTick() {
   for (let i = TALK.q.length - 1; i >= 0; i--) {
     const x = TALK.q[i]; if (T < x.at) continue;
     TALK.q.splice(i, 1);
-    if (T - x.at < 20 && !x.c.sleeping) say(x.c, x.text, 3.2);
+    if (T - x.at < 20 && !x.c.sleeping) { say(x.c, x.text, 3.2); feedAdd('talk', x.text, rg(x.c), x.c.name); }
   }
 }
 // a promise made yesterday becomes the first step of today's plan

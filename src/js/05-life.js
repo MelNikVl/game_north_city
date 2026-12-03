@@ -100,7 +100,7 @@ function needMul(c, a) {
 const regionOk = (a, c) => { const r = typeof a.region === 'function' ? a.region(c) : a.region; return !r || r === rg(c); };
 function chooseActivity(c) {
   const R = rg(c);
-  if (R === 'N' && weather().bad) return ACT.shelter;
+  if (weather(R).bad) return ACT.shelter;
   if (ev.type && evRegion() === R) {
     const keen = c.wantEvent || (ev.type === 'birthday' && c === ev.who) || Math.random() < (has(c, 'cheerful') ? .7 : has(c, 'shy') ? .15 : .35);
     if (keen) { c.wantEvent = false; const a = ACT[ev.type]; if (a.can(c)) return a; }

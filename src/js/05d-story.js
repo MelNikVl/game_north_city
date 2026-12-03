@@ -9,7 +9,7 @@ const STORY = [];                               // chronicle: { day, ic, text }
 let storyT = 120, lastInc = null;
 function chronicle(ic, text, R) {
   STORY.push({ day: gameDay(), ic, text, R }); if (STORY.length > 60) STORY.shift();
-  news(`${ic} ${text}`);
+  news(`${ic} ${text}`, R);
 }
 function prodMul(R, k) { const m = MODS[R] && MODS[R][k]; if (!m) return 1; if (clockT > m.until) { delete MODS[R][k]; return 1; } return m.mul; }
 // fractional production is rounded randomly, so ×1.5 really gives 50% more on average
@@ -40,8 +40,8 @@ const INCIDENTS = [
     const [ic, what, k, n] = pick([['🧺', 'целая корзинка грибов', 'mush', 6], ['🎁', 'посылка с хлебом', 'bread', 8], ['🪵', 'куча брёвен после бури', 'wood', 6], ['🍯', 'горшочек мёда', 'meal', 5]]);
     addRes(R, k, n); c.needs.fun = 1; say(c, 'Смотрите, какая находка!', 4);
     chronicle(ic, `Вот это находка — ${what}! ${c.name} сразу отдаёт всё в общий склад (+${n} ${RES[k].ic}).`, R); } },
-  { id: 'storm', w: R => R === 'N' && !weather().bad && WX.key !== 'blizzard' ? .5 : 0, run: R => {
-    setWeather(pick(['blizzard', 'storm']), rnd(30, 45)); chronicle('🌪️', 'На севере начинается буря! Все прячутся по домам.', R); } },
+  { id: 'storm', w: R => R === 'N' && !weather().bad && WX.key !== 'blizzard' ? .15 : 0, run: R => {
+    setWeather(pick(['blizzard', 'storm']), rnd(30, 45), 'N'); chronicle('🌪️', 'На севере начинается буря! Все прячутся по домам.', R); } },
 ];
 function storyTick() {
   storyT -= DT; if (storyT > 0) return; storyT = rnd(90, 160);

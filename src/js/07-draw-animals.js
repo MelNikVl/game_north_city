@@ -161,6 +161,7 @@ function drawHand(c) {
     case 'cup': rr(hx - 2, hy - 10, 12, 10, 3, '#fff', INK, 1.2); el(hx + 12, hy - 6, 3, 3, null, INK, 1.2); { const p = (T * .8) % 1; el(hx + 4, hy - 14 - p * 10, 2.5, 3, `rgba(255,255,255,${1 - p})`, null); } break;
     case 'icecream': poly([[hx - 2, hy - 14], [hx + 10, hy - 14], [hx + 4, hy + 2]], '#e8b878', INK, 1.2); el(hx + 4, hy - 17, 6, 5, '#ff8fab', INK, 1.2); el(hx + 4, hy - 23, 5, 4, '#fff3d6', INK, 1.2); break;
     case 'medal': line(tx - 6, ty + 14, tx + 2, ty + 26, '#4d96ff', 2.5); line(tx + 10, ty + 14, tx + 2, ty + 26, '#ff6b6b', 2.5); el(tx + 2, ty + 30, 6, 6, ['#ffd93d', '#d7dde4', '#e0a060'][(c.medal || 1) - 1], INK, 1.3); break;
+    case 'ginger': ctx.save(); ctx.translate(hx + 5, hy - 10); el(0, -7, 5, 5, '#c98a4b', INK, 1.1); rr(-5, -3, 10, 11, 4, '#c98a4b', INK, 1.1); line(-8, 0, 8, 0, '#c98a4b', 3.5); line(-3, 2, 3, 2, '#fff', 1.2); el(-1.8, -8, .9, .9, '#fff', null); el(1.8, -8, .9, .9, '#fff', null); ctx.restore(); break;
     case 'ornament': el(hx + 4, hy - 8, 7, 7, '#ff6b6b', INK, 1.2); rr(hx + 1, hy - 17, 6, 3, 1, '#ffd93d', null); el(hx + 2, hy - 10, 2, 2, '#fff', null); break;
     case 'ribbon': ctx.beginPath(); ctx.moveTo(hx, hy - 10); for (let k = 1; k < 6; k++) ctx.lineTo(hx + k * 6, hy - 10 + Math.sin(T * 6 + k) * 5); ctx.strokeStyle = SCARF[Math.floor(c.seed * 3) % 10]; ctx.lineWidth = 4; ctx.stroke(); break;
     case 'bench': rr(hx - 18, hy - 12, 40, 7, 3, '#b97f52', INK, 1.2); line(hx - 12, hy - 5, hx - 12, hy + 2, INK, 1.5); line(hx + 16, hy - 5, hx + 16, hy + 2, INK, 1.5); break;

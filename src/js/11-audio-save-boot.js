@@ -2,7 +2,7 @@
 // news
 // =====================================================================
 const newsEl = document.getElementById('news'); let newsTimer = null;
-function news(t) { newsEl.textContent = t; newsEl.classList.add('show'); clearTimeout(newsTimer); newsTimer = setTimeout(() => newsEl.classList.remove('show'), 6500); }
+function news(t, R) { if (typeof feedAdd === 'function') feedAdd('news', t, R); newsEl.textContent = t; newsEl.classList.add('show'); clearTimeout(newsTimer); newsTimer = setTimeout(() => newsEl.classList.remove('show'), 6500); }
 
 // =====================================================================
 // music
@@ -207,7 +207,7 @@ function wireAcc(root) {
 const noSave = Q.has('auto') && !Q.has('save');
 function snapshot() {
   return {
-    v: 3, clockT, wx: WX.key, wxT: WX.t, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
+    v: 3, clockT, wx: WX.key, wxT: WX.t, wxS: SWX.key, wxM: MWX.key, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
     chars: chars.map(c => { let x = c.x, y = c.y; if (c.trip) { const g = c.trip.veh.gate(c.hidden ? c.trip.to : c.trip.from); x = g[0]; y = g[1] + 12; } else if (c.inside) { x = c.inside.door.x; y = c.inside.door.y + 14; } if (x > NX1 - 50 && x < SX0 + 50) { const g = TRAIN.gate(c.homeReg); x = g[0]; y = g[1] + 12; } return [Math.round(x), Math.round(y)]; }),
     igloos: igloos.map(g => [g.state === 'melting' ? 'built' : g.state, g.blocks, g.pile]), huts: huts.map(h => [h.state, h.sticks, h.branches]),
     logs: LOGHOUSES.map(l => [l.state, l.logs, l.boards]), fix: FIX.map(f => [f.id, f.state === 'fixing' ? 'broken' : f.state, f.stage]), roofs: houses.map(h => h.roof),
@@ -241,7 +241,7 @@ function loadGame(s) {
     (s.born || []).forEach(([sp, name, tr, x, y], i) => { if (CAST.length + i >= chars.length && SPEC[sp] && typeof name === 'string' && isFinite(x) && isFinite(y)) newResident(regionOf(x), x, y, sp, name.slice(0, 20), String(tr).split(' ').filter(t => TRAITS[t]).join(' ') || 'kind'); });
     for (const [x, y, p] of s.sites || []) if (isFinite(x) && isFinite(y) && !slotUsed(x, y)) startSite(regionOf(x), x, y, clamp(+p || 0, 0, HOUSE_WOOD - 1));
     ev.type = null; ev.prep = null; ev.t = 40;
-    clockT = s.clockT; setWeather(WEATHERS[s.wx] ? s.wx : 'clear', s.wxT); Object.assign(town, s.town);
+    clockT = s.clockT; setWeather(WEATHERS[s.wx] ? s.wx : 'clear', s.wxT); if (WEATHERS[s.wxS]) setWeather(s.wxS, 0, 'S'); if (WEATHERS[s.wxM]) setWeather(s.wxM, 0, 'M'); Object.assign(town, s.town);
     Object.assign(STATS, s.stats || {}); for (const id of s.ach || []) ACHS.add(id);
     if (s.v4) for (const [col, R] of s.cars || []) addCar(col, R); else for (const col of s.cars || []) addCar(col, 'N');
     (s.roofs || []).forEach((r, i) => { if (houses[i] && /^#[0-9a-f]{6}$/i.test(r)) houses[i].roof = r; });

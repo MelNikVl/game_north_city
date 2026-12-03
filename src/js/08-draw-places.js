@@ -539,6 +539,59 @@ function drawMaslenitsa(fr = 1) {
   rr(-50, -70, 100, 22, 8, '#fff'); text('БЛИНЫ', 0, -59, 14, '#e06a5a');
   ctx.restore();
 }
+// holiday bunting over the square: flags in the holiday's colours, a banner, lights in the evening
+const BUNT = { newyear: ['#e63946', '#2a9d8f', '#ffd93d'], fair: ['#ff6b6b', '#fff', '#4d96ff', '#6bcb77'], fest: ['#ffd93d', '#ffb347', '#ff6b6b'],
+  movie: ['#4d96ff', '#b983ff', '#fff'], carnival: ['#ff6b6b', '#ffb347', '#ffd93d', '#6bcb77', '#4d96ff', '#b983ff'], campfire: ['#ffb347', '#e76f51', '#ffd93d'],
+  sports: ['#ff6b6b', '#fff', '#4d96ff'], surfcup: ['#34c3c9', '#fff', '#ffd93d'], snorkel: ['#34c3c9', '#4d96ff', '#fff'], volleycup: ['#ffd93d', '#ff6b6b', '#fff'] };
+function drawBunting() {
+  const type = ev.type, cols = BUNT[type] || SCARF, E = EVENTS[type]; if (!E) return;
+  ctx.save(); ctx.translate(FEST.x, FEST.y);
+  const x0 = -620, x1 = 620, y0 = -330, sag = 80, n = 30, night = SUN.dark > .2;
+  for (const X of [x0, x1]) { rr(X - 7, y0, 14, -y0 + 10, 4, '#a8744a', INK, 2); el(X, y0 - 4, 11, 11, cols[0], INK, 1.5); }
+  const Y = x => y0 + 10 + sag * (1 - Math.pow(x / x1, 2));
+  ctx.beginPath(); for (let x = x0; x <= x1; x += 20) ctx.lineTo(x, Y(x)); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const x = x0 + 22 + i * (x1 - x0 - 44) / (n - 1), y = Y(x), sw = Math.sin(T * 2 + i) * 2.5;
+    poly([[x - 15, y], [x + 15, y], [x + sw, y + 32]], cols[i % cols.length], INK, 1.4);
+    if (night) el(x, y + 2, 4, 4, (Math.floor(T * 2.5) + i) % 3 ? '#fff3b0' : '#ffd0e0', null);
+  }
+  const label = `${E.icon} ${E.ru}`; ctx.font = '900 30px Nunito, sans-serif'; const w = ctx.measureText(label).width + 50;
+  const bx = x0 + w / 2 - 30; rr(bx - w / 2, y0 - 84, w, 54, 18, '#fffaf0', INK, 2.5); rr(bx - w / 2 + 6, y0 - 78, w - 12, 42, 14, null, cols[0], 3); text(label, bx, y0 - 57, 30);
+  ctx.restore();
+}
+// confetti when a holiday starts
+const CONFETTI = [];
+function confettiBurst(x, y, cols) {
+  for (let i = 0; i < 140; i++) CONFETTI.push({ x: x + rnd(-500, 500), y: y - rnd(200, 600), vx: rnd(-60, 60), vy: rnd(-260, -60), r: rnd(0, 6), vr: rnd(-8, 8), c: pick(cols), t: rnd(3, 5) });
+}
+function drawConfetti() {
+  for (let i = CONFETTI.length - 1; i >= 0; i--) {
+    const p = CONFETTI[i]; p.t -= DT; if (p.t <= 0) { CONFETTI.splice(i, 1); continue; }
+    p.vy += 280 * DT; p.vy = Math.min(p.vy, 140); p.x += (p.vx + Math.sin(T * 3 + i) * 30) * DT; p.y += p.vy * DT; p.r += p.vr * DT;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.min(1, p.t); ctx.fillStyle = p.c; ctx.fillRect(-6, -3, 12, 6); ctx.restore();
+  }
+}
+// a fair stall: striped awning, a sign, goods on the counter, little lights
+function drawFairStall(st) {
+  const g = st.g, cols = { ginger: '#ff6b6b', scarf: '#4d96ff', toys: '#6bcb77', cocoa: '#b983ff' }, col = cols[g.k] || '#ff6b6b';
+  ctx.save(); ctx.translate(st.x, st.y);
+  shadow(0, 4, 120, 16);
+  rr(-112, -150, 10, 150, 3, '#a8744a', INK, 2); rr(102, -150, 10, 150, 3, '#a8744a', INK, 2);
+  rr(-120, -38, 240, 38, 8, '#c98a5a', INK, 2); rr(-126, -44, 252, 12, 6, '#e8b27a', INK, 2);
+  for (let k = 0; k < 4; k++) { const x = k < 2 ? -100 + k * 34 : 66 + (k - 2) * 34; ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.ic, x, -58); }
+  // awning with scallops
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-135, -150); ctx.lineTo(-105, -200); ctx.lineTo(105, -200); ctx.lineTo(135, -150); ctx.closePath(); ctx.clip();
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#fff' : col; ctx.fillRect(-135 + k * 45, -200, 45, 50); }
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-135, -150); ctx.lineTo(-105, -200); ctx.lineTo(105, -200); ctx.lineTo(135, -150); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(-112.5 + k * 45, -150, 22.5, 0, Math.PI); ctx.fillStyle = k % 2 ? '#fff' : col; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke(); }
+  // sign
+  rr(-80, -246, 160, 40, 12, '#fff8e8', INK, 2); text(`${g.ic} ${g.ru}`, 0, -226, g.ru.length > 10 ? 15 : 18);
+  // lights along the awning
+  for (let k = 0; k < 9; k++) { const on = (Math.floor(T * 3) + k) % 3 !== 0; el(-120 + k * 30, -128 + Math.sin(k) * 3, 4, 4, on ? SCARF[k % SCARF.length] : '#ddd', null); }
+  if (st.sold) { rr(-22, -30, 44, 22, 8, '#fff', INK, 1.5); text(String(st.sold), 0, -19, 13); }
+  ctx.restore();
+}
 function drawNewYearTree(fr = 1) {
   ctx.save(); ctx.translate(FEST.x, FEST.y);
   shadow(0, 4, 110, 18);
