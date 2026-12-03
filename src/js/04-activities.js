@@ -55,7 +55,7 @@ ACT.repair = { label: '🔧 чинит', icon: '🔧', short: 'Чинить', w:
         while (f.prog < 1) { f.prog += DT / st.d; yield; }
         c.climb = 0;
       }
-      f.state = 'ok'; f.stage = 0; f.prog = 0; f.shine = 3; c.pose = 'wave'; c.prop = null; town.fixed++; stat('fix'); stat(K.stat);
+      f.state = 'ok'; f.stage = 0; f.prog = 0; f.shine = 3; c.pose = 'wave'; c.prop = null; town.fixed++; stat('fix'); postcard(c, 'fix'); stat(K.stat);
       say(c, K.done); yield* wait(2.2);
     } finally { f.who = null; c.fixing = null; c.climb = 0; if (f.state === 'fixing') f.state = 'broken'; c.prop = null; c.hat = null; c.pose = 'stand'; }
   } };
@@ -93,7 +93,7 @@ ACT.igloo = { label: '🧊 строит снежный дом', icon: '🧊', sh
           if (s.blocks < IG_N) { s.blocks++; s.pop = T; }
           c.prop = null; c.pose = 'stand';
           if (!c.bubble && Math.random() < .3) say(c, pick(['Ещё блок!', 'Ровненько!', 'Тяжёлый!', 'Сюда!']));
-          if (s.blocks >= IG_N && s.state === 'site') { s.state = 'built'; s.builtAt = T; s.flag = pick(SCARF); town.built++; stat('igloo'); news('🧊 Новый снежный дом построен! Ура строителям!'); }
+          if (s.blocks >= IG_N && s.state === 'site') { s.state = 'built'; s.builtAt = T; s.flag = pick(SCARF); town.built++; stat('igloo'); postcard(c, 'igloo'); news('🧊 Новый снежный дом построен! Ура строителям!'); }
           t += 3;
         } else if (!s.cutter || s.cutter === c) {
           s.cutter = c; yield* walkTo(c, s.x + 185, s.y + 55); c.dir = -1; c.prop = 'saw'; c.pose = 'work';
@@ -128,7 +128,7 @@ ACT.hut = { label: '🌲 строит шалаш', icon: '🛖', short: 'Стр�
         if (needSticks && s.sticks < HUT_N) s.sticks++; else if (!needSticks && s.branches < HUT_B) s.branches++;
         c.prop = null; c.pose = 'stand';
         if (!c.bubble && Math.random() < .3) say(c, pick(s.style === 'spruce' ? ['Палочка сюда!', 'Ещё веточку!', 'Крепко!', 'Красиво!'] : s.style === 'palm' ? ['Пальмовый лист!', 'Будет тенёк!', 'Красота!'] : ['Бамбук!', 'Крепкий бамбук!', 'Ровненько!']));
-        if (s.sticks >= HUT_N && s.branches >= HUT_B && s.state === 'site') { s.state = 'built'; s.builtAt = T; stat('hut'); news(s.style === 'spruce' ? '🌲 В лесу построили шалаш!' : s.style === 'palm' ? '🛖 На пляже построили хижину из пальмовых листьев!' : '🎋 Построили бамбуковую хижину!'); }
+        if (s.sticks >= HUT_N && s.branches >= HUT_B && s.state === 'site') { s.state = 'built'; s.builtAt = T; stat('hut'); postcard(c, 'hut'); news(s.style === 'spruce' ? '🌲 В лесу построили шалаш!' : s.style === 'palm' ? '🛖 На пляже построили хижину из пальмовых листьев!' : '🎋 Построили бамбуковую хижину!'); }
         t += 4;
       }
       if (s.state === 'built') { c.pose = 'wave'; say(c, 'Шалаш готов!'); yield* wait(2.5); }
@@ -281,7 +281,7 @@ ACT.fish = { label: '🎣 рыбачит', icon: '🎣', short: 'Рыбалка'
       const n = 2 + Math.floor(rnd(0, 2));
       for (let k = 0; k < n; k++) {
         say(c, 'Ныряю!'); yield* wait(.8); c.hidden = true; h.splash = 1; yield* wait(rnd(2.5, 4));
-        c.hidden = false; h.splash = 1; c.prop = 'fish'; town.fish++; addRes(rg(c), 'fish'); stat('fish'); say(c, pick(['Поймал!', 'Рыбка!', 'Вот это да!'])); c.pose = 'wave'; yield* wait(2);
+        c.hidden = false; h.splash = 1; c.prop = 'fish'; town.fish++; addRes(rg(c), 'fish'); stat('fish'); postcard(c, 'fish'); say(c, pick(['Поймал!', 'Рыбка!', 'Вот это да!'])); c.pose = 'wave'; yield* wait(2);
         c.prop = null; c.pose = 'stand';
       }
     } else {
@@ -289,7 +289,7 @@ ACT.fish = { label: '🎣 рыбачит', icon: '🎣', short: 'Рыбалка'
       let t = 0, next = rnd(4, 8); const dur = c.ordered ? 30 : rnd(20, 32);
       while (t < dur) {
         t += DT; next -= DT;
-        if (next <= 0) { next = rnd(5, 9); h.jump = 1; town.fish++; addRes(rg(c), 'fish'); stat('fish'); c.bucket++; say(c, pick(['Поймал!', 'Ого, какая!', 'Клюёт!', 'Рыбка!', 'Ещё одна!'])); }
+        if (next <= 0) { next = rnd(5, 9); h.jump = 1; town.fish++; addRes(rg(c), 'fish'); stat('fish'); postcard(c, 'fish'); c.bucket++; say(c, pick(['Поймал!', 'Ого, какая!', 'Клюёт!', 'Рыбка!', 'Ещё одна!'])); }
         yield;
       }
     }
@@ -324,7 +324,7 @@ ACT.snowman = { label: '☃️ лепит снеговика', icon: '☃️', s
         c.x = x + Math.cos(a) * 62; c.y = y + 8 + Math.sin(a) * 18; c.dir = -Math.sin(a) > 0 ? 1 : -1; c.pose = 'walk'; c.anim += DT; yield;
       }
     }
-    sm.stage = 3; stat('snowman'); c.x = x - 62; c.y = y + 8; c.dir = 1; c.pose = 'wave'; say(c, lines[3]); yield* wait(2.5);
+    sm.stage = 3; stat('snowman'); postcard(c, 'snowman'); c.x = x - 62; c.y = y + 8; c.dir = 1; c.pose = 'wave'; say(c, lines[3]); yield* wait(2.5);
   } finally { if (sm) { sm.builder = null; if (sm.stage < 1) { const i = snowmen.indexOf(sm); if (i >= 0) snowmen.splice(i, 1); } } c.pose = 'stand'; }
 } };
 const snowballs = [];
@@ -689,7 +689,7 @@ ACT.sandcastle = { label: '🏰 строит замок из песка', icon: 
     if (castles.length >= 10) { const i = castles.findIndex(s => !s.builder); if (i >= 0) castles.splice(i, 1); }
     sm = { x, y, stage: 0, flag: c.scarf, by: c.name, builder: c }; castles.push(sm); c.pose = 'work';
     for (let st = 0; st < 3; st++) { say(c, ['Насыпаю песок!', 'Строю башенку!', 'Ещё одна башня!'][st]); while (sm.stage < st + 1) { sm.stage = Math.min(st + 1, sm.stage + DT / 4); yield; } }
-    sm.stage = 3; c.prop = null; c.pose = 'wave'; say(c, 'Мой замок готов!'); stat('sand'); yield* wait(2.5);
+    sm.stage = 3; c.prop = null; c.pose = 'wave'; say(c, 'Мой замок готов!'); stat('sand'); postcard(c, 'castle'); yield* wait(2.5);
   } finally { if (sm) { sm.builder = null; if (sm.stage < 1) { const i = castles.indexOf(sm); if (i >= 0) castles.splice(i, 1); } } c.prop = null; c.pose = 'stand'; }
 } };
 ACT.icecream = { label: '🍦 ест мороженое', icon: '🍦', short: 'Мороженое', w: 1, region: 'S', at: () => [KIOSK.x, KIOSK.y], can: () => true, *run(c) {
@@ -835,7 +835,7 @@ ACT.hike = { label: '🥾 идёт в поход на вершину', icon: '�
   try {
     c.prop = 'backpack'; yield* walkTo(c, 28800, mY(28800) + 16); say(c, 'Вперёд, на вершину!');
     for (let x = 28800; x < 30470;) { x += c.speed * .5 * DT; c.x = x; c.y = mY(x) + 16; c.dir = 1; c.pose = 'walk'; if (!c.bubble && Math.random() < DT * .06) say(c, pick(['Уф, высоко!', 'Какой вид!', 'Ещё чуть-чуть!', 'Вижу облака!'])); yield; }
-    c.pose = 'wave'; say(c, 'Я на вершине! Ура!', 3); stat('summit'); yield* wait(3.5);
+    c.pose = 'wave'; say(c, 'Я на вершине! Ура!', 3); stat('summit'); postcard(c, 'summit'); yield* wait(3.5);
     for (let x = 30470; x > 28800;) { x -= c.speed * .8 * DT; c.x = x; c.y = mY(x) + 16; c.dir = -1; c.pose = 'walk'; yield; }
   } finally { c.prop = null; c.pose = 'stand'; }
 } };
@@ -969,7 +969,7 @@ ACT.paint = { label: '🎨 красит домик', icon: '🎨', short: 'Кр�
       yield* walkTo(c, h.x + 150, h.y + 36); c.dir = -1; h.paintTo = to; h.paintP = 0;
       c.prop = 'brush'; c.pose = 'work'; c.climb = (h.sp === 'monkey' || h.sp === 'owl') ? 150 : 70;
       while (h.paintP < 1) { h.paintP = Math.min(1, h.paintP + DT / 10); h.roof = mix(from, to, h.paintP); if (!c.bubble && Math.random() < DT * .15) say(c, pick(['Вжик-вжик!', 'Ровненько!', 'Красота!', 'Ещё слоечек!'])); yield; }
-      c.climb = 0; h.roof = to; stat('paint'); c.pose = 'wave'; say(c, 'Готово! Как красиво!');
+      c.climb = 0; h.roof = to; stat('paint'); postcard(c, 'paint'); c.pose = 'wave'; say(c, 'Готово! Как красиво!');
       const o = h.owner; if (o !== c && rg(o) === rg(c) && dist(o.x, o.y, h.x, h.y) < 1200 && !o.sleeping) say(o, pick(['Ой, какой красивый домик! Спасибо!', 'Ух ты! Мне нравится!']));
       yield* wait(2);
     } finally { h.painter = null; h.paintP = null; c.paintH = null; c.climb = 0; c.prop = null; c.pose = 'stand'; }
@@ -1178,7 +1178,7 @@ function startEvent(type, who, R) {
 function endEvent(msg) {
   if (!ev.type) return;
   if (msg) news(msg);
-  else if (ev.type === 'birthday') { news(`🎂 ${ev.who.name} задувает свечи! Спасибо всем за подарки (${ev.gifts})!`); stat('bday'); }
+  else if (ev.type === 'birthday') { news(`🎂 ${ev.who.name} задувает свечи! Спасибо всем за подарки (${ev.gifts})!`); stat('bday'); postcard(ev.who, 'bday'); }
   else if (ev.type === 'fair' && ev.fair) {
     const F = ev.fair, parts = FAIR_GOODS.filter(g => F.sold[g.k]).map(g => `${g.ic} ${F.sold[g.k]}`), best = F.stalls.slice().sort((a, b) => b.sold - a.sold)[0];
     chronicle('🎪', parts.length ? `Ярмарка закрылась! Продали: ${parts.join(', ')}. Покупателей: ${F.buyers.size}.${best && best.sold ? ` Больше всех продали ${best.g.ru.toLowerCase()}!` : ''}` : 'Ярмарка закрылась. В этот раз покупателей было мало.', evRegion());
@@ -1225,7 +1225,7 @@ function updateEvent() {
       if (C.kind === 'volleycup') { const K = COURTS[1]; fin = Math.max(...K.score) >= 5 || C.t > 80 || active.length < 2; if (fin) { const w = K.score[0] >= K.score[1] ? 0 : 1; C.rank = [...C.players.filter((p, i) => i % 2 === w), ...C.players.filter((p, i) => i % 2 !== w)]; } }
       else { fin = C.done >= active.length || C.t > 60; if (fin) C.rank = [...C.score.keys()].sort((a, b) => C.score.get(b) - C.score.get(a)); }
       if (fin) {
-        C.phase = 'done'; C.t = 0; stat('contests'); const r = C.rank;
+        C.phase = 'done'; C.t = 0; stat('contests'); const r = C.rank; if (r[0]) postcard(r[0], 'win');
         news(C.kind === 'volleycup' ? `🏐 Победила команда: ${r[0] ? r[0].name : '—'} и ${r[1] ? r[1].name : '—'}! Счёт ${COURTS[1].score[0]}:${COURTS[1].score[1]}` : `${EVENTS[C.kind].icon} Победитель — ${r[0] ? r[0].name : '…'}! 🥈 ${r[1] ? r[1].name : '—'}  🥉 ${r[2] ? r[2].name : '—'}`);
         ev.t = 16;
       }
@@ -1249,7 +1249,7 @@ function updateEvent() {
     } else if (R.phase === 'run') {
       const active = R.racers.filter(r => r.act === ACT.sports);
       if (R.finish.length >= active.length || R.t > 60) {
-        R.phase = 'done'; R.t = 0; stat('races'); const p = R.finish;
+        R.phase = 'done'; R.t = 0; stat('races'); const p = R.finish; if (p[0]) postcard(p[0], 'win');
         news(`🏅 Победитель — ${p[0] ? p[0].name : '…'}! 🥈 ${p[1] ? p[1].name : '—'}   🥉 ${p[2] ? p[2].name : '—'}`); ev.t = 16;
       }
     }

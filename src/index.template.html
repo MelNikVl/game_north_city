@@ -71,6 +71,20 @@
   #ring .ri.who i{width:44px;height:44px;margin:7px auto 0;border-radius:50%;color:#fff;font-size:22px;font-weight:900;line-height:44px;border:2px solid #2b2b3a}
   #ring .ri.busy{opacity:.72}
   @keyframes ringPop{from{transform:translate(0,0) scale(.2);opacity:0}to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}}
+  #bAlbum{position:relative} #bAlbum .badge{display:none;position:absolute;right:-4px;top:-4px;background:#ff6b6b;color:#fff;border-radius:10px;font-size:11px;font-weight:900;padding:1px 5px;border:2px solid #fff}
+  #bAlbum.bump{animation:bump .4s}
+  @keyframes bump{50%{transform:scale(1.25)}}
+  .pc{position:fixed;z-index:7;width:180px;cursor:pointer;transform-origin:0 0;animation:pcIn .45s cubic-bezier(.3,1.5,.5,1) both;transition:left .7s ease-in,top .7s ease-in,transform .7s ease-in,opacity .7s ease-in}
+  .pc .pcimg{width:180px;height:205px;border-radius:9px;box-shadow:0 8px 22px rgba(30,50,90,.35);transform:rotate(-3deg);display:block}
+  .pc.fly{transform:scale(.15);opacity:.3}
+  @keyframes pcIn{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:scale(1);opacity:1}}
+  #albumBox{display:none;position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,94vw);max-height:84vh;overflow:auto;background:var(--panel);border-radius:22px;padding:12px 16px 16px;box-shadow:0 10px 40px rgba(30,50,90,.35)}
+  #albumBox .head{font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:10px} #albumBox .head .x{margin-left:auto}
+  #albumBox .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  #albumBox .acard img{width:100%;border-radius:8px;box-shadow:0 4px 12px rgba(30,50,90,.22);cursor:pointer;transition:transform .15s}
+  #albumBox .acard:nth-child(odd) img{transform:rotate(-1.5deg)} #albumBox .acard:nth-child(even) img{transform:rotate(1.5deg)}
+  #albumBox .acard img:hover{transform:scale(1.05)}
+  #albumBox .empty{grid-column:1/-1;opacity:.7;font-weight:700;padding:20px;text-align:center}
   #menu{position:fixed;right:72px;top:12px;background:var(--panel);border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(40,80,130,.22);z-index:8;display:none;min-width:200px}
   #menu .act{width:100%;margin:3px 0;font-size:16px;padding:9px 12px}
   #menu .mt{font-weight:900;margin:2px 6px 4px}
@@ -148,6 +162,7 @@
   <button class="btn" id="bFeed" title="Что происходит">📜</button>
   <button class="btn" id="bParty" title="Праздники">🎉</button>
   <button class="btn" id="bWeather" title="Погода">⛅</button>
+  <button class="btn" id="bAlbum" title="Альбом открыток">📸<span class="badge"></span></button>
   <button class="btn" id="bAch" title="Достижения">🏆</button>
   <button class="btn" id="bStory" title="Мир и летопись">🌍</button>
   <button class="btn" id="bPause" title="Пауза">⏸</button>
@@ -169,6 +184,7 @@
   <div class="panel hidden" id="whoPanel"><div class="phead">👀 Кто что делает<button class="x" data-close="whoPanel">✕</button></div><div id="rows"></div></div>
 </div>
 <div id="card"></div>
+<div id="albumBox"><div class="head">📸 Альбом открыток<button class="x">✕</button></div><div class="cards"></div></div>
 <canvas id="mini" width="500" height="540"></canvas><button id="miniX" title="Закрыть карту">✕</button>
 <div id="menu"></div>
 <button class="btn" id="cinX" title="Закрыть кино">✕</button>

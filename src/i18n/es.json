@@ -1852,5 +1852,22 @@
   "⏭ Другая станция": "⏭ Otra emisora",
   "🔇 Выключить": "🔇 Apagar",
   "Закрыть карту": "Cerrar el mapa",
-  "Домой: ": "A casa: "
+  "Домой: ": "A casa: ",
+  "{0}: вот это улов!": "{0}: ¡vaya pesca!",
+  "{0}: полная корзинка шишек!": "{0}: ¡una cesta llena de piñas!",
+  "{0}: ура, кокос!": "{0}: ¡bien, un coco!",
+  "{0}: новое иглу готово!": "{0}: ¡el iglú nuevo está listo!",
+  "{0} и новый снеговик!": "¡{0} y un muñeco de nieve nuevo!",
+  "{0}: замок из песка готов!": "{0}: ¡el castillo de arena está listo!",
+  "{0}: домик как новый!": "{0}: ¡la casita parece nueva!",
+  "{0} на вершине!": "¡{0} en la cima!",
+  "{0}: ёлочка нарядная!": "{0}: ¡el árbol ya está decorado!",
+  "Мост готов! Спасибо, {0}!": "¡El puente está listo! ¡Gracias, {0}!",
+  "{0} — победитель!": "¡{0} es el ganador!",
+  "{0}: всё работает!": "{0}: ¡todo funciona!",
+  "{0}: шалаш готов!": "{0}: ¡la cabaña está lista!",
+  "Пока пусто. Когда кто-нибудь поймает рыбку или построит иглу — здесь появится открытка!": "Vacío por ahora. Cuando alguien pesque un pez o construya un iglú, aquí aparecerá una postal.",
+  "День {0}": "Día {0}",
+  "📸 Альбом открыток": "📸 Álbum de postales",
+  "Альбом открыток": "Álbum de postales"
 }

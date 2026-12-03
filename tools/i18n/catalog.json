@@ -6832,6 +6832,66 @@
 "file": "10c-radio.js"
 },
 {
+"ru": "{0}: вот это улов!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: полная корзинка шишек!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: ура, кокос!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: новое иглу готово!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0} и новый снеговик!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: замок из песка готов!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: домик как новый!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0} на вершине!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: ёлочка нарядная!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "Мост готов! Спасибо, {0}!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0} — победитель!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: всё работает!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "{0}: шалаш готов!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "Пока пусто. Когда кто-нибудь поймает рыбку или построит иглу — здесь появится открытка!",
+"file": "10d-postcards.js"
+},
+{
+"ru": "День {0}",
+"file": "10d-postcards.js"
+},
+{
 "ru": "🏆 Новое достижение: {0} {1}!",
 "file": "11-audio-save-boot.js"
 },
@@ -7232,6 +7292,10 @@
 "file": "index.template.html"
 },
 {
+"ru": "📸 Альбом открыток",
+"file": "index.template.html"
+},
+{
 "ru": "❄️ Северный городок",
 "file": "index.template.html"
 },
@@ -7289,6 +7353,10 @@
 },
 {
 "ru": "Погода",
+"file": "index.template.html"
+},
+{
+"ru": "Альбом открыток",
 "file": "index.template.html"
 },
 {

@@ -24,6 +24,7 @@ Languages: Russian, English, Kazakh, Spanish, Chinese. Live at https://game01.ai
 - **Top left:** the three towns, each with its own clock. The towns are 8 hours apart, so it is always day somewhere and night somewhere else.
 - **🎵 Music** is off at the start. The menu has the town's own tune or internet radio by mood (kids, calm, piano, classical, cartoons, game music, Christmas, jazz, lullaby). The radio comes from the free [Radio Browser](https://www.radio-browser.info) catalogue; only the mood tag is sent there.
 - **🗺️ Map** is closed at the start; the button opens it and ✕ closes it.
+- **📸 Postcards:** when an animal does something special (catches a fish, gathers cones, gets a coconut, builds an igloo or a sandcastle, wins a race, has a birthday…), a drawn postcard pops up next to it and then flies into the 📸 album. The cards are drawn by the game itself, in its own style; no AI and no internet are needed. Click a card in the album to go to that animal. Each town gives a few cards a day, so the album does not fill up with fish.
 
 ## What the animals do on their own
 
@@ -57,6 +58,7 @@ python3 server.py 45371      # http://localhost:45371
   - `10-ui` panels and cards
   - `10b-ring` the click menu
   - `10c-radio` music and radio
+  - `10d-postcards` postcards and the album
 - `src/i18n/<lang>.json`: translations (key = Russian text). `tools/i18n_extract.py` lists the missing ones.
 - `server.py`, `accounts.py`, `ai.py`, `brain.py`: the server, logins, AI stories, talk and the AI director.
 - `docs/AI_WORLD.md`: how the AI part of the world works.

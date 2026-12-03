@@ -2,7 +2,8 @@
 // =====================================================================
 // basics
 // =====================================================================
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c');
+let ctx = cv.getContext('2d');   // let: postcards (10d-postcards.js) borrow the drawing helpers for a small canvas
 const W = 32000, H = 5200, HOR = 700, INK = '#2b3a55';
 const NX1 = 9000, SX0 = 11000, SX1 = 22000, MX0 = 24000;   // north 0..9000 | sea | summer 11000..22000 | sea | mountains 24000..32000
 const regionOf = x => x < 10000 ? 'N' : x < 23000 ? 'S' : 'M';

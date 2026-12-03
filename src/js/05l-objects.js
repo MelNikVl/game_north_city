@@ -15,7 +15,7 @@ ACT.shake = { key: 'shake', label: '🥥 трясёт пальму', icon: '🥥
       yield* wait(1.6); p.coco = T;
       yield* wait(.7); c.pose = 'stand';
       if (Math.random() < .25) { c.pose = 'dance'; say(c, 'Ой! Кокос упал прямо на голову!', 3); yield* wait(2); }
-      c.prop = 'cup'; say(c, pick(['Ура, кокос!', 'Вкусный кокос!', 'Кокосовое молоко!']));
+      postcard(c, 'coconut'); c.prop = 'cup'; say(c, pick(['Ура, кокос!', 'Вкусный кокос!', 'Кокосовое молоко!']));
       if (c.needs) c.needs.food = Math.min(1, c.needs.food + .3);
       yield* wait(2.5);
     } finally { p.who = null; c.prop = null; c.pose = 'stand'; }
@@ -40,7 +40,7 @@ ACT.decor = { key: 'decor', label: '🎄 наряжает ёлку', icon: '🎄
     try {
       c.prop = 'ornament'; yield* walkTo(c, t.x - 46, t.y + 10); c.dir = 1;
       for (let k = 0; k < 3; k++) { c.pose = 'work'; yield* wait(1.2); t.decor = { day: gameDay(), n: (k + 1) * 3 }; c.pose = 'stand'; yield* wait(.3); }
-      c.prop = null; c.pose = 'wave'; say(c, pick(['Какая нарядная ёлочка!', 'Красота!', 'Блестит!'])); yield* wait(2);
+      postcard(c, 'decor'); c.prop = null; c.pose = 'wave'; say(c, pick(['Какая нарядная ёлочка!', 'Красота!', 'Блестит!'])); yield* wait(2);
     } finally { t.who = null; c.prop = null; c.pose = 'stand'; }
   } };
 // gather pine cones in the mountains: they burn well in the stove
@@ -51,7 +51,7 @@ ACT.cones = { key: 'cones', label: '🌰 собирает шишки', icon: '�
     try {
       c.prop = 'basket'; yield* walkTo(c, t.x - 40, t.y + 16); c.dir = 1;
       for (let k = 0; k < 3; k++) { c.pose = 'work'; yield* wait(1.4); c.pose = 'stand'; yield* wait(.3); }
-      addRes('M', 'wood', 1); say(c, pick(['Полная корзинка шишек!', 'Шишки для печки!', 'Одна, две, три!'])); yield* wait(2);
+      addRes('M', 'wood', 1); postcard(c, 'cones'); say(c, pick(['Полная корзинка шишек!', 'Шишки для печки!', 'Одна, две, три!'])); yield* wait(2);
     } finally { t.who = null; c.prop = null; c.pose = 'stand'; }
   } };
 // a sunbed: a nap, or a book

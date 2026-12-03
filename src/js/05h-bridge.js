@@ -65,7 +65,7 @@ ACT.bridge = { key: 'bridge', label: '🌉 строит мост через ре
         if (b.state === 'site') { b.planks++; b.pop = T; }
         c.prop = null; c.pose = 'stand';
         if (!c.bubble && Math.random() < .35) say(c, pick(['Ещё досочка!', 'Тук-тук молотком!', 'Не урони в речку!', 'Крепкий будет мост!']));
-        if (b.planks >= BRIDGE_N && b.state === 'site') bridgeDone(b);
+        if (b.planks >= BRIDGE_N && b.state === 'site') { bridgeDone(b); postcard(c, 'bridge'); }
         if (b.state === 'site') yield* walkRaw(c, rx - 190, b.y + 30);
         t += 6;
       }
