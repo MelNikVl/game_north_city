@@ -98,6 +98,30 @@ function needMul(c, a) {
 
 // ---------- choosing ----------
 const regionOk = (a, c) => { const r = typeof a.region === 'function' ? a.region(c) : a.region; return !r || r === rg(c); };
+// ---------- bedtime: everyone has their own, between 22:00 and midnight ----------
+function bedHour(c) {
+  if (c.bedH == null) { const r = (Math.sin(c.seed * 91.7) * 43758.5) % 1, u = Math.abs(r); c.bedH = has(c, 'lazy') ? 21.5 + u * .6 : has(c, 'naughty') ? 22.6 + u * .8 : 21.6 + u * 1.6; }   // when they set off home: the walk takes a while, so they are in bed by 22–24
+  return c.bedH;
+}
+const nightHour = () => { const h = tod().hour; return h < 12 ? h + 24 : h; };   // 21…30
+const pastBedtime = c => isNight() && nightHour() >= bedHour(c);
+const nightOwl = c => has(c, 'worker') && (c.seed * 13.7) % 1 < .5;
+// jobs that go on at night (and trips, holidays): they are not sent to bed
+const NIGHT_OK = () => [ACT.sleep, ACT.bake, ACT.prepare, ACT.stars, ACT.trip, ACT.shelter, ACT.hotel].filter(Boolean);
+let bedT = 0;
+function bedTick() {
+  bedT -= DT; if (bedT > 0) return; bedT = 1;
+  if (!isNight()) { for (const c of chars) c.bedDone = false; return; }
+  const ok = NIGHT_OK();
+  for (const c of chars) {
+    if (c.bedDone || c.sleeping || c.hidden || c.ordered || c.order || c.trip || !pastBedtime(c)) continue;
+    if (ok.includes(c.act)) continue;
+    if ((ev.type && evRegion() === rg(c)) || (ev.prep && (ev.prep.region || 'N') === rg(c) && c.act === ACT.prepare)) continue;   // a holiday: stay up!
+    if (!canInterrupt(c)) continue;
+    c.bedDone = true; interrupt(c);
+    if (!c.bubble && Math.random() < .5) say(c, pick(['Ой, уже поздно!', 'Пора в кроватку!', 'Ааах… спать хочется']));
+  }
+}
 function chooseActivity(c) {
   const R = rg(c);
   if (weather(R).bad) return ACT.shelter;
@@ -106,7 +130,12 @@ function chooseActivity(c) {
     if (keen) { c.wantEvent = false; const a = ACT[ev.type]; if (a.can(c)) return a; }
   }
   c.wantEvent = false;
-  if (isNight()) { const p = has(c, 'lazy') ? .97 : has(c, 'naughty') ? .45 : .8; if (Math.random() < p) return ACT.sleep; if (has(c, 'naughty') && !c.bubble) say(c, 'Не хочу спать!'); }
+  if (isNight()) {
+    if (pastBedtime(c)) {
+      if (nightOwl(c) && Math.random() < .5 && ACT.bake.can(c)) return ACT.bake;   // somebody bakes bread for the morning
+      if (has(c, 'naughty') && Math.random() < .15) { if (!c.bubble) say(c, 'Не хочу спать!'); } else return ACT.sleep;
+    } else if (Math.random() < (has(c, 'lazy') ? .25 : .06)) return ACT.sleep;   // a few sleepy ones go to bed early
+  }
   if (R !== c.homeReg && c.awayT > 150 && Math.random() < .55 && ACT.trip.can(c)) return ACT.trip;
   // exhausted: go rest (home, or a hotel when away)
   if (c.needs.energy < .12 && Math.random() < .8) { const a = R === c.homeReg ? ACT.home : ACT.hotel; if (a.can(c)) return a; }

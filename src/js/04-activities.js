@@ -24,7 +24,7 @@ ACT.sleep = { label: '😴 спит', icon: '😴', short: 'Спать', auto: f
   try {
     if (!c.ordered && Math.random() < .5) say(c, pick(['Спокойной ночи!', 'Пора спать…', 'Ааах, зеваю…']));
     const sp = lodgeSpot(c); if (!sp) { say(c, 'Нет свободных комнат… Погуляю.'); yield* wait(4); return; }
-    yield* goInside(c, sp); c.sleeping = true;
+    yield* goInside(c, sp, isNight() ? 1.6 : 1); c.sleeping = true;
     let t = 0; while (c.ordered ? t < 20 : isNight()) { t += DT; yield; }
     c.sleeping = false; say(c, pick(['Доброе утро!', 'Выспался!', 'Новый день!'])); yield* wait(1.5);
   } finally { c.sleeping = false; leaveLodge(c); }

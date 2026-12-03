@@ -111,7 +111,7 @@ function update() {
     if (c.grade) { c.grade.t -= DT; if (c.grade.t <= 0) c.grade = null; }
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {

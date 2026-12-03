@@ -3444,6 +3444,18 @@
 "file": "05-life.js"
 },
 {
+"ru": "Ой, уже поздно!",
+"file": "05-life.js"
+},
+{
+"ru": "Пора в кроватку!",
+"file": "05-life.js"
+},
+{
+"ru": "Ааах… спать хочется",
+"file": "05-life.js"
+},
+{
 "ru": "Не хочу спать!",
 "file": "05-life.js"
 },
@@ -5696,6 +5708,14 @@
 "file": "10-ui.js"
 },
 {
+"ru": "(^|[^А-Яа-яЁёA-Za-z])",
+"file": "10-ui.js"
+},
+{
+"ru": "(?=[^А-Яа-яЁёA-Za-z]|$)",
+"file": "10-ui.js"
+},
+{
 "ru": "Пока тихо…",
 "file": "10-ui.js"
 },
@@ -6260,10 +6280,6 @@
 "file": "11-audio-save-boot.js"
 },
 {
-"ru": "❄️ Северный городок",
-"file": "index.template.html"
-},
-{
 "ru": "☀️ Ясно",
 "file": "index.template.html"
 },
@@ -6297,6 +6313,10 @@
 },
 {
 "ru": "👀 Кто что делает",
+"file": "index.template.html"
+},
+{
+"ru": "❄️ Северный городок",
 "file": "index.template.html"
 },
 {

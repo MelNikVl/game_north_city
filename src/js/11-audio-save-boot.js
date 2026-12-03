@@ -2,7 +2,9 @@
 // news
 // =====================================================================
 const newsEl = document.getElementById('news'); let newsTimer = null;
-function news(t, R) { if (typeof feedAdd === 'function') feedAdd('news', t, R); newsEl.textContent = t; newsEl.classList.add('show'); clearTimeout(newsTimer); newsTimer = setTimeout(() => newsEl.classList.remove('show'), 6500); }
+let newsItem = null;
+newsEl.addEventListener('click', () => { if (newsItem) feedGo(newsItem); });
+function news(t, R) { if (typeof feedAdd === 'function') { feedAdd('news', t, R); newsItem = FEED[FEED.length - 1]; newsEl.classList.toggle('lnk', !!(newsItem && (newsItem.spot || newsItem.cs.length))); } newsEl.textContent = t; newsEl.classList.add('show'); clearTimeout(newsTimer); newsTimer = setTimeout(() => newsEl.classList.remove('show'), 6500); }
 
 // =====================================================================
 // music

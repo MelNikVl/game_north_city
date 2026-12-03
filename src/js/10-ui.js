@@ -187,6 +187,8 @@ document.getElementById('zin').onclick = () => zc(1.3);
 document.getElementById('zout').onclick = () => zc(1 / 1.3);
 const viewRegion = () => regionOf(cam.x + VW / cam.s / 2);
 document.getElementById('home').onclick = () => { select(null); const R = viewRegion(); cam.s = minScale(); centerOn(REG[R].cx, H / 2); };
+function goTown(R) { select(null); if (cam.s < .35) cam.s = .35; centerOn(REG[R].cx, REG[R].cy); updatePanel(true); }
+document.querySelectorAll('[data-town]').forEach(b => b.onclick = () => goTown(b.dataset.town));
 document.getElementById('bRegion').onclick = () => { select(null); const N2 = REG[viewRegion()].next; if (cam.s < .35) cam.s = .35; centerOn(REG[N2].cx, REG[N2].cy); };
 const store = { get(k, d) { try { const v = localStorage.getItem('npg_' + k); return v == null ? d : v === '1'; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npg_' + k, v ? '1' : '0'); } catch (e) { } } };
 function togglePanel(id, force) {
@@ -199,9 +201,40 @@ document.getElementById('bTasks').onclick = () => togglePanel('tasksPanel');
 document.getElementById('bWho').onclick = () => togglePanel('whoPanel');
 // ---------- feed: everything that happens, and what the animals say to each other ----------
 const FEED = []; let feedTab = 'all', feedDirty = true;
+// who and where a line is about: animals named in it, and the holiday or contest it belongs to
+const NAME_RE = n => new RegExp('(^|[^А-Яа-яЁёA-Za-z])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[^А-Яа-яЁёA-Za-z]|$)');
+function evSpot(type, R) {
+  if (type === 'sports') return [STAD.x, STAD.y];
+  if (type === 'volleycup') return [COURTS[1].x, COURTS[1].y];
+  if (type === 'surfcup' || type === 'snorkel') return [13300, 4200];
+  if (type === 'carnival') return [paradeLead()[0], 2510];
+  if (type === 'campfire') { const P = CAMPFIRES[R] || CAMPFIRES.N; return [P.x, P.y]; }
+  if (type === 'birthday' && ev.who) return [ev.who.home.x, ev.who.home.y];
+  const P = PLACES[R] || PLACES.N; return [P.fest[0], P.fest[1]];
+}
+function feedLinks(text, who) {
+  const cs = [];
+  if (who) { const c = chars.find(o => o.name === who); if (c) cs.push(c); }
+  for (const c of chars) if (!c.hidden && !cs.includes(c) && text.includes(c.name) && NAME_RE(c.name).test(text)) cs.push(c);
+  let spot = null; const type = ev.type || (ev.prep && ev.prep.type);
+  if (type && EVENTS[type] && (text.includes(EVENTS[type].icon) || text.includes(EVENTS[type].ru))) { const R = ev.type ? evRegion() : (ev.prep.region || 'N'); spot = { x: evSpot(type, R)[0], y: evSpot(type, R)[1], type }; }
+  return { cs: cs.slice(0, 4), spot };
+}
 function feedAdd(kind, text, R, who) {
-  FEED.push({ kind, text, R: R || viewRegion(), who, day: gameDay(), clock: (document.getElementById('clock').textContent || '').replace(/^\S+\s\S+\s/, '') });
+  FEED.push({ kind, text, R: R || viewRegion(), who, day: gameDay(), clock: (document.getElementById('clock').textContent || '').replace(/^\S+\s\S+\s/, ''), ...feedLinks(text, who) });
   if (FEED.length > 150) FEED.shift(); feedDirty = true;
+}
+// jump to what a line is about: the holiday place first, otherwise the first animal
+function feedGo(f, ci) {
+  const c = ci != null ? f.cs[ci] : (!f.spot && f.cs[0]);
+  if (c && !c.hidden) { select({ kind: 'char', o: c }); if (cam.s < .75) cam.s = .75; centerOn(c.x, c.y - 60); return; }
+  if (f.spot) { select(null); if (cam.s < .55) cam.s = .55; centerOn(f.spot.x, f.spot.y - 100); updatePanel(true); return; }
+  if (f.cs[0]) feedGo(f, 0);
+}
+function feedHTML(f) {   // translate the whole line first, then turn the names into links
+  let h = esc(tl(f.text));
+  f.cs.forEach((c, i) => { const n = esc(tl(c.name)); if (n && h.includes(n)) h = h.replace(n, `<a class="fl" data-ci="${i}">${n}</a>`); });
+  return h;
 }
 document.getElementById('bFeed').onclick = () => { togglePanel('feedPanel'); feedDirty = true; };
 document.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { feedTab = b.dataset.ft; document.querySelectorAll('[data-ft]').forEach(x => x.classList.toggle('on', x === b)); feedDirty = true; renderFeed(); });
@@ -209,10 +242,17 @@ function renderFeed() {
   const el = document.getElementById('feed'); if (!feedDirty || document.getElementById('feedPanel').classList.contains('hidden')) return; feedDirty = false;
   const VR = viewRegion();
   const L = FEED.filter(f => feedTab === 'all' || (feedTab === 'talk' ? f.kind === 'talk' : f.R === VR)).slice(-60).reverse();
-  el.innerHTML = L.map(f => f.kind === 'talk'
-    ? `<div class="fe talk"><small>${REG[f.R].ic} ${esc(f.clock)}</small><b>${esc(f.who)}:</b> ${esc(f.text)}</div>`
-    : `<div class="fe"><small>${REG[f.R].ic} ${esc(f.clock)}</small>${esc(f.text)}</div>`).join('') || '<div class="empty">Пока тихо…</div>';
+  FEED_SHOWN = L;
+  el.innerHTML = L.map((f, k) => { const go = f.spot || f.cs.length ? ' go' : '';
+    return f.kind === 'talk'
+      ? `<div class="fe talk${go}" data-fk="${k}"><small>${REG[f.R].ic} ${esc(f.clock)}</small><b>${f.cs[0] && f.cs[0].name === f.who ? `<a class="fl" data-ci="0">${esc(tl(f.who))}</a>` : esc(tl(f.who))}:</b> ${esc(tl(f.text))}</div>`
+      : `<div class="fe${go}" data-fk="${k}"><small>${REG[f.R].ic} ${esc(f.clock)}</small>${feedHTML(f)}</div>`; }).join('') || '<div class="empty">Пока тихо…</div>';
 }
+let FEED_SHOWN = [];
+document.getElementById('feed').addEventListener('click', e => {
+  const row = e.target.closest('[data-fk]'); if (!row) return; const f = FEED_SHOWN[+row.dataset.fk]; if (!f) return;
+  const a = e.target.closest('[data-ci]'); feedGo(f, a ? +a.dataset.ci : null);
+});
 setInterval(renderFeed, 700);
 document.getElementById('bMap').onclick = () => togglePanel('mini');
 
@@ -360,7 +400,7 @@ function updatePanel(force) {
   { const S = STORE[viewRegion()]; document.getElementById('fchip').textContent = `🍲 ${S.meal}  🍞 ${S.bread}  🌾 ${S.grain}  🪵 ${S.wood}  ✉️ ${town.mail}`; document.getElementById('fchip').title = storeText(viewRegion()); }
   document.getElementById('achip').textContent = `🏆 ${ACHS.size}/${ACH.length}`;
   const vr = viewRegion(), nx = REG[vr].next; document.getElementById('bRegion').textContent = REG[nx].ic; document.getElementById('bRegion').title = REG[nx].name;
-  const tl = document.querySelector('#tl .title'); if (tl) tl.textContent = REG[vr].ic + ' ' + REG[vr].name;
+  document.querySelectorAll('[data-town]').forEach(b => b.classList.toggle('on', b.dataset.town === vr));
   updateCard();
 }
 
