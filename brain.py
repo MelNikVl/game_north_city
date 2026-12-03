@@ -158,3 +158,46 @@ def plan(d):
     if not out:
         return None, 'no valid plans'
     return {'plans': out, 'thought': _s(res.get('thought'), 140)}, None
+
+
+def meet(d):
+    """Two animals have tea together: a short talk, what each remembers, maybe a promise. Returns (result, error)."""
+    c = conf()
+    who = []
+    for x in (d.get('who') or [])[:2]:
+        if isinstance(x, dict):
+            who.append({'name': _s(x.get('name'), 20), 'species': _s(x.get('species'), 20),
+                        'traits': [_s(t, 20) for t in (x.get('traits') or [])[:3]], 'mood': _s(x.get('mood'), 20),
+                        'lacks': _s(x.get('lacks'), 60), 'memories': [_s(m, 80) for m in (x.get('mem') or [])[-5:]]})
+    if len(who) != 2 or not all(w['name'] for w in who) or who[0]['name'] == who[1]['name']:
+        return None, 'empty'
+    names = [w['name'] for w in who]
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    data = {'town': _s(d.get('town'), 30), 'place': _s(d.get('place'), 40), 'guest': names[0], 'host': names[1],
+            'friendship': round(float(d.get('rel') or 0), 2), 'news': [_s(n, 120) for n in (d.get('news') or [])[:4]], 'animals': who}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              "\n\nГость пришёл к хозяину на чай. Придумай их короткий разговор: 3–4 реплики по очереди, каждая до 8 слов, "
+              "с характером и с опорой на их память или новости. "
+              "mem — что каждый запомнит (до 10 слов). friendship_change — от -0.1 до 0.15 (обычно дружба крепнет). "
+              "promise — если договорились встретиться завтра: кто к кому придёт (who — имя того, кто придёт в гости) и когда "
+              "(morning/day/evening), иначе null. news — одна фраза для хроники городка.\n"
+              'Формат: {"lines":[{"who":"Имя","say":"..."}],"mem":{"Имя":"...","Имя2":"..."},"friendship_change":0.1,'
+              '"promise":{"who":"Имя","when":"day"},"news":"..."}\n'
+              f"Язык всех текстов: {lang}.")
+    res, err = _chat(c['fast_model'], prompt, 600)
+    if not res:
+        return None, err
+    lines = []
+    for ln in (res.get('lines') or [])[:4]:
+        if isinstance(ln, dict) and ln.get('who') in names and _s(ln.get('say'), 70):
+            lines.append({'who': ln['who'], 'say': _s(ln.get('say'), 70)})
+    mem = {k: _s(v, 90) for k, v in (res.get('mem') or {}).items() if k in names and _s(v, 90)} if isinstance(res.get('mem'), dict) else {}
+    try:
+        rel = max(-.1, min(.15, float(res.get('friendship_change') or 0)))
+    except (TypeError, ValueError):
+        rel = 0
+    pr = res.get('promise')
+    promise = {'who': pr['who'], 'when': pr.get('when') if pr.get('when') in WHEN else 'day'} if isinstance(pr, dict) and pr.get('who') in names else None
+    if not lines:
+        return None, 'no lines'
+    return {'lines': lines, 'mem': mem, 'rel': rel, 'promise': promise, 'news': _s(res.get('news'), 140)}, None

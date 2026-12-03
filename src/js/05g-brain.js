@@ -55,7 +55,8 @@ function brainApply(res) {
       const f = s.with ? byName.get(s.with) : null;
       steps.push({ when: s.when, act: a, with: f && f !== c ? f : null, why: s.why, state: 'wait' });
     }
-    c.plan = steps; BRAIN.stats.steps += steps.length;
+    const kept = (c.plan || []).filter(s => s.promise && s.state === 'wait');
+    c.plan = [...kept, ...steps]; BRAIN.stats.steps += steps.length;
     if (steps.length) chronicle('🧠', `План на день — ${c.name}: ${steps.map(s => `${s.act.icon} ${s.act.short}${s.with ? ' (' + s.with.name + ')' : ''}`).join(', ')}`, BRAIN.town);
   }
   if (res.thought) chronicle('💭', res.thought, BRAIN.town);
@@ -72,18 +73,70 @@ function brainPick(c) {
     const a = s.act;
     const ok = regionOk(a, c) && (s.with && a === ACT.visit ? a.can(c, s.with) : a.can(c));
     if (!ok) { if (si < i) { s.state = 'missed'; BRAIN.stats.skipped++; continue; } return null; }   // not possible yet: try again a bit later
-    s.state = 'done'; BRAIN.stats.done++;
+    s.state = 'done'; BRAIN.stats.done++; if (s.promise) { TALK.stats.kept++; say(c, s.why || 'Я обещал(а) прийти!', 3); }
     if (a === ACT.visit && s.with) c.planTarget = s.with;
-    if (s.why && Math.random() < .5) say(c, s.why, 3);
+    if (s.why && !s.promise && Math.random() < .5) say(c, s.why, 3);
     return a;
   }
   return null;
 }
 function brainTick() {
+  talkTick();
   if (!BRAIN.on || !started || BRAIN.busy) return;
   const d = gameDay();
-  if (d !== BRAIN.day && BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tries = 0; BRAIN.retryT = 0; for (const c of brainCast()) c.plan = null; }
+  if (BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tries = 0; BRAIN.retryT = 0; brainNewDay(); }
   if (BRAIN.day === d || BRAIN.tries >= 2 || T < BRAIN.retryT) return;
   if (tod().name === 'night') return;      // plans are made for the day ahead, not at night
   brainAsk();
+}
+
+// ---------- talks: two animals have tea, the AI writes their talk ----------
+// At most one talk per ~45 s of play, only in the town on screen, at most 10 a day.
+// The answer brings a few lines (shown as speech bubbles while they sit at the table),
+// what each one remembers, a friendship change, maybe a promise to meet tomorrow.
+const TALK = { nextT: 30, day: 0, n: 0, busy: false, q: [], stats: { asked: 0, ok: 0, fail: 0, promises: 0, kept: 0 } };
+const MEM_MAX = 10;
+function rememberText(c, ic, text) { c.mem.push({ day: gameDay(), ic, text }); while (c.mem.length > MEM_MAX) c.mem.shift(); }
+async function brainMeet(guest, host) {
+  if (!BRAIN.on || TALK.busy || T < TALK.nextT || rg(guest) !== viewRegion()) return;
+  const d = gameDay(); if (TALK.day !== d) { TALK.day = d; TALK.n = 0; } if (TALK.n >= 10) return;
+  TALK.busy = true; TALK.n++; TALK.nextT = T + 45; TALK.stats.asked++;
+  const R = rg(guest), who = [guest, host].map(c => ({ name: c.name, species: c.spec.ru, traits: c.traits.map(t => TRAITS[t] ? TRAITS[t].ru : t),
+    mood: mood(c)[1], lacks: NEEDS.filter(([k]) => c.needs[k] < .3).map(([, , ru]) => ru.toLowerCase()).join(', '), mem: c.mem.slice(-5).map(m => m.text) }));
+  let res = null;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+    const r = await fetch('api/brain', { method: 'POST', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'meet', data: { town: REG[R].name, rel: relOf(guest, host), lang: LANG,
+        news: STORY.filter(e => e.R === R).slice(-4).map(e => e.text), who } }) });
+    clearTimeout(to); res = r.ok ? await r.json() : null;
+  } catch (e) { res = null; }
+  TALK.busy = false;
+  if (!res || !res.lines) { TALK.stats.fail++; return; }
+  TALK.stats.ok++;
+  const byName = { [guest.name]: guest, [host.name]: host };
+  let at = T + .3;
+  for (const ln of res.lines) { const c = byName[ln.who]; if (c) { TALK.q.push({ c, text: ln.say, at }); at += 3.4; } }
+  for (const [n, text] of Object.entries(res.mem || {})) if (byName[n]) rememberText(byName[n], '💬', text);
+  if (res.rel > 0) befriend(guest, host, res.rel); else if (res.rel < 0) { guest.rel[host.id] = Math.max(0, relOf(guest, host) + res.rel); host.rel[guest.id] = Math.max(0, relOf(host, guest) + res.rel); }
+  if (res.promise && byName[res.promise.who]) {
+    const c = byName[res.promise.who], o = c === guest ? host : guest;
+    c.planNext = { when: res.promise.when, act: ACT.visit, with: o, why: '', state: 'wait', promise: true }; TALK.stats.promises++;
+  }
+  if (res.news) chronicle('💬', res.news, R);
+}
+// bubbles one after another; a line is dropped if the animal is far from the one it talks to
+function talkTick() {
+  for (let i = TALK.q.length - 1; i >= 0; i--) {
+    const x = TALK.q[i]; if (T < x.at) continue;
+    TALK.q.splice(i, 1);
+    if (T - x.at < 20 && !x.c.sleeping) say(x.c, x.text, 3.2);
+  }
+}
+// a promise made yesterday becomes the first step of today's plan
+function brainNewDay() {
+  for (const c of chars) {
+    const p = c.planNext; c.planNext = null;
+    c.plan = p && p.with && !p.with.hidden ? [p] : null;
+  }
 }

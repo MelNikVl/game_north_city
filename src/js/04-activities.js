@@ -391,6 +391,7 @@ ACT.visit = { label: '🫖 идёт в гости', icon: '🫖', short: 'В г�
       say(f, pick(['Заходи!', 'Привет! Проходи!', 'Ура, гости!']));
       if (c.prop === 'flowers') { say(c, 'Это тебе! 💐', 2.2); yield* wait(1.8); say(f, 'Ой, спасибо!'); }
       const [wx, wy] = houseWin(h); enterB(c, h, wx + 10, wy); c.prop = 'cup'; c.goingTo = null; c.visitTo = f;
+      brainMeet(c, f);   // the AI may write their talk (05g-brain.js)
       yield* chatter(c, rnd(18, 26), ['Вкусный чай!', 'С вареньем!', 'Как дела?', 'Ещё чашечку?', 'Расскажи новости!'], .06);
       stat('tea'); befriend(c, f, .12); makeUp(c, f); say(c, 'Спасибо за чай!');
     } finally { if (h.guest === c) h.guest = null; c.visitTo = null; c.goingTo = null; if (c.inside === h) leaveB(c); c.prop = null; }

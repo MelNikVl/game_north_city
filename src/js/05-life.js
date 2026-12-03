@@ -47,7 +47,7 @@ function remember(c, a) {
   const text = near ? `${base} (с ${near.name})` : base;
   const last = c.mem[c.mem.length - 1];
   if (last && last.text === text) return;
-  c.mem.push({ day: gameDay(), ic: a.icon || '•', text }); if (c.mem.length > 6) c.mem.shift();
+  rememberText(c, a.icon || '•', text);
 }
 function mood(c) { let s = 0; for (const [k] of NEEDS) s += c.needs[k]; s /= NEEDS.length; return s > .7 ? ['😊', 'Отлично'] : s > .5 ? ['🙂', 'Хорошо'] : s > .3 ? ['😐', 'Так себе'] : ['😟', 'Грустно']; }
 function lowestNeed(c) { let b = null; for (const [k] of NEEDS) if (!b || c.needs[k] < c.needs[b]) b = k; return b; }
