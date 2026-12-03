@@ -12,7 +12,7 @@ async function aiAsk(kind, data) {
   if (!AI.on || AI.busy) return { error: AI.busy ? 'Подожди, ИИ ещё думает…' : 'ИИ выключен' };
   AI.busy = true;
   try {
-    const r = await fetch('api/ai', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, data }) });
+    const r = await fetch('api/ai', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, data: { ...data, lang: LANG } }) });
     return r.ok ? await r.json() : { error: 'Ошибка ' + r.status };
   } catch (e) { return { error: 'Нет связи' }; }
   finally { AI.busy = false; }

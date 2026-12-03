@@ -50,8 +50,10 @@ function foundSettlement(R) {
   SETTLEMENTS.push(s);
   addRes(R, 'wood', -10); addRes(R, 'bread', -8);
   for (const c of founders) { c.mem.push({ day: gameDay(), ic: BIOMES[biome].ic, text: `основание посёлка «${name}»` }); if (c.mem.length > 6) c.mem.shift(); c.needs.work = 1; c.needs.fun = 1; }
-  const who = founders.length ? `${founders.map(c => c.name).join(' и ')} помогают переселенцам` : 'Переселенцы';
-  chronicle(BIOMES[biome].ic, `${REG[R].name} стал тесным! ${who} основать ${BIOMES[biome].ru} «${name}». Город дал им 10 🪵 и 8 🍞 в дорогу.`.replace('Переселенцы основать', 'Переселенцы основали'), R);
+  const B = BIOMES[biome];
+  chronicle(B.ic, founders.length
+    ? `${REG[R].name} стал тесным! ${founders.map(c => c.name).join(' и ')} помогают переселенцам основать ${B.ru} «${name}». Город дал им 10 🪵 и 8 🍞 в дорогу.`
+    : `${REG[R].name} стал тесным! Переселенцы основали ${B.ru} «${name}». Город дал им 10 🪵 и 8 🍞 в дорогу.`, R);
   return s;
 }
 function settleTick() {

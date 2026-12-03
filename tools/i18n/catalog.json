@@ -1,0 +1,6066 @@
+[
+{
+"ru": "Северный городок",
+"file": "01-core.js"
+},
+{
+"ru": "Север",
+"file": "01-core.js"
+},
+{
+"ru": "на север",
+"file": "01-core.js"
+},
+{
+"ru": "на севере",
+"file": "01-core.js"
+},
+{
+"ru": "Летний город",
+"file": "01-core.js"
+},
+{
+"ru": "Юг",
+"file": "01-core.js"
+},
+{
+"ru": "на юг",
+"file": "01-core.js"
+},
+{
+"ru": "на юге",
+"file": "01-core.js"
+},
+{
+"ru": "Горный городок",
+"file": "01-core.js"
+},
+{
+"ru": "Горы",
+"file": "01-core.js"
+},
+{
+"ru": "в горы",
+"file": "01-core.js"
+},
+{
+"ru": "в горах",
+"file": "01-core.js"
+},
+{
+"ru": "Утро",
+"file": "01-core.js"
+},
+{
+"ru": "День",
+"file": "01-core.js"
+},
+{
+"ru": "Вечер",
+"file": "01-core.js"
+},
+{
+"ru": "Ночь",
+"file": "01-core.js"
+},
+{
+"ru": "Ясно",
+"file": "01-core.js"
+},
+{
+"ru": "Снежок",
+"file": "01-core.js"
+},
+{
+"ru": "Ветрено",
+"file": "01-core.js"
+},
+{
+"ru": "Дождик",
+"file": "01-core.js"
+},
+{
+"ru": "Метель!",
+"file": "01-core.js"
+},
+{
+"ru": "Гроза!",
+"file": "01-core.js"
+},
+{
+"ru": "Началась гроза",
+"file": "01-core.js"
+},
+{
+"ru": "Началась метель",
+"file": "01-core.js"
+},
+{
+"ru": "{0} {1}! Все бегут по домам!",
+"file": "01-core.js"
+},
+{
+"ru": "Праздник отменили из-за непогоды.",
+"file": "01-core.js"
+},
+{
+"ru": "{0} Непогода кончилась — можно снова гулять!",
+"file": "01-core.js"
+},
+{
+"ru": "КАФЕ «КАКАО»",
+"file": "01-core.js"
+},
+{
+"ru": "КАФЕ «КОКОС»",
+"file": "01-core.js"
+},
+{
+"ru": "КАФЕ «ШИШКА»",
+"file": "01-core.js"
+},
+{
+"ru": "Перекрывает воду",
+"file": "01-core.js"
+},
+{
+"ru": "Открывает бачок",
+"file": "01-core.js"
+},
+{
+"ru": "Меняет трубу",
+"file": "01-core.js"
+},
+{
+"ru": "Проверяет смыв",
+"file": "01-core.js"
+},
+{
+"ru": "Умка",
+"file": "01-core.js"
+},
+{
+"ru": "Пип",
+"file": "01-core.js"
+},
+{
+"ru": "Продукты",
+"file": "01-core.js"
+},
+{
+"ru": "ПРОДУКТЫ",
+"file": "01-core.js"
+},
+{
+"ru": "Цветы",
+"file": "01-core.js"
+},
+{
+"ru": "ЦВЕТЫ",
+"file": "01-core.js"
+},
+{
+"ru": "Почта",
+"file": "01-core.js"
+},
+{
+"ru": "ПОЧТА",
+"file": "01-core.js"
+},
+{
+"ru": "Автосалон",
+"file": "01-core.js"
+},
+{
+"ru": "АВТОСАЛОН",
+"file": "01-core.js"
+},
+{
+"ru": "ФРУКТЫ",
+"file": "01-core.js"
+},
+{
+"ru": "ЛЕСНАЯ ЛАВКА",
+"file": "01-core.js"
+},
+{
+"ru": "Гостиница «Сосулька»",
+"file": "01-core.js"
+},
+{
+"ru": "Отель «Пальма»",
+"file": "01-core.js"
+},
+{
+"ru": "Гостиница «Шишка»",
+"file": "01-core.js"
+},
+{
+"ru": "Гостиница «Ракушка»",
+"file": "01-core.js"
+},
+{
+"ru": "Бонго",
+"file": "01-core.js"
+},
+{
+"ru": "Поезд",
+"file": "01-core.js"
+},
+{
+"ru": "Самолёт",
+"file": "01-core.js"
+},
+{
+"ru": "Корабль",
+"file": "01-core.js"
+},
+{
+"ru": "пингвин",
+"file": "02-world.js"
+},
+{
+"ru": "морской котик",
+"file": "02-world.js"
+},
+{
+"ru": "белый мишка",
+"file": "02-world.js"
+},
+{
+"ru": "олень",
+"file": "02-world.js"
+},
+{
+"ru": "обезьянка",
+"file": "02-world.js"
+},
+{
+"ru": "черепаха",
+"file": "02-world.js"
+},
+{
+"ru": "панда",
+"file": "02-world.js"
+},
+{
+"ru": "верблюд",
+"file": "02-world.js"
+},
+{
+"ru": "змейка",
+"file": "02-world.js"
+},
+{
+"ru": "лисёнок",
+"file": "02-world.js"
+},
+{
+"ru": "ёжик",
+"file": "02-world.js"
+},
+{
+"ru": "совёнок",
+"file": "02-world.js"
+},
+{
+"ru": "бобрёнок",
+"file": "02-world.js"
+},
+{
+"ru": "умный",
+"file": "02-world.js"
+},
+{
+"ru": "Я всё посчитал!",
+"file": "02-world.js"
+},
+{
+"ru": "Интересный факт!",
+"file": "02-world.js"
+},
+{
+"ru": "Хм, подумаю…",
+"file": "02-world.js"
+},
+{
+"ru": "Я прочитал книжку!",
+"file": "02-world.js"
+},
+{
+"ru": "красивый",
+"file": "02-world.js"
+},
+{
+"ru": "Какой я красивый!",
+"file": "02-world.js"
+},
+{
+"ru": "Новый шарфик — красота!",
+"file": "02-world.js"
+},
+{
+"ru": "Причешусь…",
+"file": "02-world.js"
+},
+{
+"ru": "Я сегодня нарядный!",
+"file": "02-world.js"
+},
+{
+"ru": "добрый",
+"file": "02-world.js"
+},
+{
+"ru": "Всем привет!",
+"file": "02-world.js"
+},
+{
+"ru": "Давай дружить!",
+"file": "02-world.js"
+},
+{
+"ru": "Обнимашки!",
+"file": "02-world.js"
+},
+{
+"ru": "Ты мой друг!",
+"file": "02-world.js"
+},
+{
+"ru": "помогающий",
+"file": "02-world.js"
+},
+{
+"ru": "Я помогу!",
+"file": "02-world.js"
+},
+{
+"ru": "Чем помочь?",
+"file": "02-world.js"
+},
+{
+"ru": "Вместе быстрее!",
+"file": "02-world.js"
+},
+{
+"ru": "своенравный",
+"file": "02-world.js"
+},
+{
+"ru": "Я сам решу!",
+"file": "02-world.js"
+},
+{
+"ru": "Хочу — и всё!",
+"file": "02-world.js"
+},
+{
+"ru": "Сделаю по-своему!",
+"file": "02-world.js"
+},
+{
+"ru": "непослушный",
+"file": "02-world.js"
+},
+{
+"ru": "Хи-хи!",
+"file": "02-world.js"
+},
+{
+"ru": "А вот и не поймаешь!",
+"file": "02-world.js"
+},
+{
+"ru": "Бе-бе-бе!",
+"file": "02-world.js"
+},
+{
+"ru": "свободолюбивый",
+"file": "02-world.js"
+},
+{
+"ru": "Хочу путешествовать!",
+"file": "02-world.js"
+},
+{
+"ru": "Свобода!",
+"file": "02-world.js"
+},
+{
+"ru": "Куда бы поехать?",
+"file": "02-world.js"
+},
+{
+"ru": "весёлый",
+"file": "02-world.js"
+},
+{
+"ru": "Ха-ха!",
+"file": "02-world.js"
+},
+{
+"ru": "Как весело!",
+"file": "02-world.js"
+},
+{
+"ru": "Ура-а!",
+"file": "02-world.js"
+},
+{
+"ru": "Тра-ля-ля!",
+"file": "02-world.js"
+},
+{
+"ru": "соня",
+"file": "02-world.js"
+},
+{
+"ru": "Ааах… зеваю",
+"file": "02-world.js"
+},
+{
+"ru": "Полежать бы…",
+"file": "02-world.js"
+},
+{
+"ru": "Ещё пять минуточек…",
+"file": "02-world.js"
+},
+{
+"ru": "спортивный",
+"file": "02-world.js"
+},
+{
+"ru": "Физкульт-привет!",
+"file": "02-world.js"
+},
+{
+"ru": "Побежали!",
+"file": "02-world.js"
+},
+{
+"ru": "Зарядка!",
+"file": "02-world.js"
+},
+{
+"ru": "любопытный",
+"file": "02-world.js"
+},
+{
+"ru": "А что это?",
+"file": "02-world.js"
+},
+{
+"ru": "Интересно!",
+"file": "02-world.js"
+},
+{
+"ru": "А почему?",
+"file": "02-world.js"
+},
+{
+"ru": "трудолюбивый",
+"file": "02-world.js"
+},
+{
+"ru": "Работа не ждёт!",
+"file": "02-world.js"
+},
+{
+"ru": "Сделаю на отлично!",
+"file": "02-world.js"
+},
+{
+"ru": "стеснительный",
+"file": "02-world.js"
+},
+{
+"ru": "Ой…",
+"file": "02-world.js"
+},
+{
+"ru": "Привет… (тихо)",
+"file": "02-world.js"
+},
+{
+"ru": "Я немножко стесняюсь",
+"file": "02-world.js"
+},
+{
+"ru": "сладкоежка",
+"file": "02-world.js"
+},
+{
+"ru": "Хочу пирожное!",
+"file": "02-world.js"
+},
+{
+"ru": "Мороженка!",
+"file": "02-world.js"
+},
+{
+"ru": "Ням-ням!",
+"file": "02-world.js"
+},
+{
+"ru": "Ляля",
+"file": "02-world.js"
+},
+{
+"ru": "Тоша",
+"file": "02-world.js"
+},
+{
+"ru": "Кузя",
+"file": "02-world.js"
+},
+{
+"ru": "Пуговка",
+"file": "02-world.js"
+},
+{
+"ru": "Тюля",
+"file": "02-world.js"
+},
+{
+"ru": "Буля",
+"file": "02-world.js"
+},
+{
+"ru": "Ластик",
+"file": "02-world.js"
+},
+{
+"ru": "Мира",
+"file": "02-world.js"
+},
+{
+"ru": "Шлёп",
+"file": "02-world.js"
+},
+{
+"ru": "Потап",
+"file": "02-world.js"
+},
+{
+"ru": "Снежка",
+"file": "02-world.js"
+},
+{
+"ru": "Бублик",
+"file": "02-world.js"
+},
+{
+"ru": "Мишутка",
+"file": "02-world.js"
+},
+{
+"ru": "Олли",
+"file": "02-world.js"
+},
+{
+"ru": "Веточка",
+"file": "02-world.js"
+},
+{
+"ru": "Рогалик",
+"file": "02-world.js"
+},
+{
+"ru": "Звёздочка",
+"file": "02-world.js"
+},
+{
+"ru": "Копытце",
+"file": "02-world.js"
+},
+{
+"ru": "Чипа",
+"file": "02-world.js"
+},
+{
+"ru": "Кокос",
+"file": "02-world.js"
+},
+{
+"ru": "Манго",
+"file": "02-world.js"
+},
+{
+"ru": "Шуша",
+"file": "02-world.js"
+},
+{
+"ru": "Лагуна",
+"file": "02-world.js"
+},
+{
+"ru": "Галька",
+"file": "02-world.js"
+},
+{
+"ru": "Тихоня",
+"file": "02-world.js"
+},
+{
+"ru": "Бананчик",
+"file": "02-world.js"
+},
+{
+"ru": "Кругляш",
+"file": "02-world.js"
+},
+{
+"ru": "Бамбук",
+"file": "02-world.js"
+},
+{
+"ru": "Пухляш",
+"file": "02-world.js"
+},
+{
+"ru": "Мэй",
+"file": "02-world.js"
+},
+{
+"ru": "Тофу",
+"file": "02-world.js"
+},
+{
+"ru": "Горбик",
+"file": "02-world.js"
+},
+{
+"ru": "Сахара",
+"file": "02-world.js"
+},
+{
+"ru": "Финик",
+"file": "02-world.js"
+},
+{
+"ru": "Шнурок",
+"file": "02-world.js"
+},
+{
+"ru": "Зигзаг",
+"file": "02-world.js"
+},
+{
+"ru": "Ленточка",
+"file": "02-world.js"
+},
+{
+"ru": "Рыжик",
+"file": "02-world.js"
+},
+{
+"ru": "Лисичка",
+"file": "02-world.js"
+},
+{
+"ru": "Хвостик",
+"file": "02-world.js"
+},
+{
+"ru": "Огонёк",
+"file": "02-world.js"
+},
+{
+"ru": "Колючка",
+"file": "02-world.js"
+},
+{
+"ru": "Ёжка",
+"file": "02-world.js"
+},
+{
+"ru": "Пых",
+"file": "02-world.js"
+},
+{
+"ru": "Иголочка",
+"file": "02-world.js"
+},
+{
+"ru": "Ухти",
+"file": "02-world.js"
+},
+{
+"ru": "Совушка",
+"file": "02-world.js"
+},
+{
+"ru": "Филя",
+"file": "02-world.js"
+},
+{
+"ru": "Луняша",
+"file": "02-world.js"
+},
+{
+"ru": "Бобрик",
+"file": "02-world.js"
+},
+{
+"ru": "Зубастик",
+"file": "02-world.js"
+},
+{
+"ru": "Чурбачок",
+"file": "02-world.js"
+},
+{
+"ru": "Брёвнышко",
+"file": "02-world.js"
+},
+{
+"ru": "туалет",
+"file": "02-world.js"
+},
+{
+"ru": "Сейчас починю!",
+"file": "02-world.js"
+},
+{
+"ru": "Починил! Работает!",
+"file": "02-world.js"
+},
+{
+"ru": "свет",
+"file": "02-world.js"
+},
+{
+"ru": "Чиню электричество!",
+"file": "02-world.js"
+},
+{
+"ru": "Да будет свет!",
+"file": "02-world.js"
+},
+{
+"ru": "Выключает рубильник",
+"file": "02-world.js"
+},
+{
+"ru": "Лезет на столб",
+"file": "02-world.js"
+},
+{
+"ru": "Меняет провод",
+"file": "02-world.js"
+},
+{
+"ru": "Включает свет",
+"file": "02-world.js"
+},
+{
+"ru": "машину",
+"file": "02-world.js"
+},
+{
+"ru": "Посмотрим мотор…",
+"file": "02-world.js"
+},
+{
+"ru": "Машина как новая!",
+"file": "02-world.js"
+},
+{
+"ru": "Открывает капот",
+"file": "02-world.js"
+},
+{
+"ru": "Меняет колесо",
+"file": "02-world.js"
+},
+{
+"ru": "Чинит мотор",
+"file": "02-world.js"
+},
+{
+"ru": "Заводит: Вррум!",
+"file": "02-world.js"
+},
+{
+"ru": "самолёт",
+"file": "02-world.js"
+},
+{
+"ru": "Починю самолёт!",
+"file": "02-world.js"
+},
+{
+"ru": "Можно летать!",
+"file": "02-world.js"
+},
+{
+"ru": "Осматривает крыло",
+"file": "02-world.js"
+},
+{
+"ru": "Меняет пропеллер",
+"file": "02-world.js"
+},
+{
+"ru": "Заливает бензин",
+"file": "02-world.js"
+},
+{
+"ru": "Проверяет мотор",
+"file": "02-world.js"
+},
+{
+"ru": "деревянный дом",
+"file": "02-world.js"
+},
+{
+"ru": "Починю домик!",
+"file": "02-world.js"
+},
+{
+"ru": "Домик как новый!",
+"file": "02-world.js"
+},
+{
+"ru": "Приносит доски",
+"file": "02-world.js"
+},
+{
+"ru": "Забивает гвозди",
+"file": "02-world.js"
+},
+{
+"ru": "Чинит крышу",
+"file": "02-world.js"
+},
+{
+"ru": "Красит",
+"file": "02-world.js"
+},
+{
+"ru": "у домика {0}",
+"file": "02-world.js"
+},
+{
+"ru": "у нового дома",
+"file": "02-world.js"
+},
+{
+"ru": "🚽 Сломался туалет {0}! Кто починит?",
+"file": "02-world.js"
+},
+{
+"ru": "⚡ Погас свет на улице! Нужен электрик!",
+"file": "02-world.js"
+},
+{
+"ru": "🚗 Сломалась машина! Нужен механик.",
+"file": "02-world.js"
+},
+{
+"ru": "✈️ Самолёт сломался! Надо починить.",
+"file": "02-world.js"
+},
+{
+"ru": "🪵 Буря сломала крышу {0}! Нужен плотник.",
+"file": "02-world.js"
+},
+{
+"ru": "🪵 Прохудилась крыша {0}! Нужен плотник.",
+"file": "02-world.js"
+},
+{
+"ru": "Жду поезд!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Жду самолёт!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Жду корабль!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Скоро поедем!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Ура, путешествие!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Где же он?",
+"file": "03-helpers.js"
+},
+{
+"ru": "Я взял чемодан!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Поехали!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Дома хорошо!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Я вернулся!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Привет, родной город!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Ура, юг!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Как тепло!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Здравствуй, лето!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Ура, горы!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Какой лес!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Свежий воздух!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Брр, снег!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Привет, Север!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Какая зима!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Тра-ля-ля! Хи-хи!",
+"file": "03-helpers.js"
+},
+{
+"ru": "😤 упрямится…",
+"file": "03-helpers.js"
+},
+{
+"ru": "Ладно уж, иду!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Ну хорошо, сделаю!",
+"file": "03-helpers.js"
+},
+{
+"ru": "😜 шалит…",
+"file": "03-helpers.js"
+},
+{
+"ru": "Всё-всё, иду!",
+"file": "03-helpers.js"
+},
+{
+"ru": "Не получается… занято!",
+"file": "03-helpers.js"
+},
+{
+"ru": "🚶 гуляет",
+"file": "04-activities.js"
+},
+{
+"ru": "Гулять",
+"file": "04-activities.js"
+},
+{
+"ru": "Привет!",
+"file": "04-activities.js"
+},
+{
+"ru": "Лето!",
+"file": "04-activities.js"
+},
+{
+"ru": "Красота!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пахнет морем!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какой снег!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хорошо-то как!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ля-ля-ля",
+"file": "04-activities.js"
+},
+{
+"ru": "👉 идёт, куда сказали",
+"file": "04-activities.js"
+},
+{
+"ru": "Иди сюда",
+"file": "04-activities.js"
+},
+{
+"ru": "Я тут!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пришёл!",
+"file": "04-activities.js"
+},
+{
+"ru": "Что дальше?",
+"file": "04-activities.js"
+},
+{
+"ru": "🏠 отдыхает дома",
+"file": "04-activities.js"
+},
+{
+"ru": "Домой",
+"file": "04-activities.js"
+},
+{
+"ru": "Я дома!",
+"file": "04-activities.js"
+},
+{
+"ru": "😴 спит",
+"file": "04-activities.js"
+},
+{
+"ru": "Спать",
+"file": "04-activities.js"
+},
+{
+"ru": "😴 спит в гостинице",
+"file": "04-activities.js"
+},
+{
+"ru": "😴 спит дома",
+"file": "04-activities.js"
+},
+{
+"ru": "Спокойной ночи!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пора спать…",
+"file": "04-activities.js"
+},
+{
+"ru": "Ааах, зеваю…",
+"file": "04-activities.js"
+},
+{
+"ru": "Нет свободных комнат… Погуляю.",
+"file": "04-activities.js"
+},
+{
+"ru": "Доброе утро!",
+"file": "04-activities.js"
+},
+{
+"ru": "Выспался!",
+"file": "04-activities.js"
+},
+{
+"ru": "Новый день!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏃 прячется от непогоды",
+"file": "04-activities.js"
+},
+{
+"ru": "Бежим домой!",
+"file": "04-activities.js"
+},
+{
+"ru": "Брр, холодно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, какая погода!",
+"file": "04-activities.js"
+},
+{
+"ru": "Скорее домой!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, кончилось!",
+"file": "04-activities.js"
+},
+{
+"ru": "🔧 чинит",
+"file": "04-activities.js"
+},
+{
+"ru": "Чинить",
+"file": "04-activities.js"
+},
+{
+"ru": "Новая труба!",
+"file": "04-activities.js"
+},
+{
+"ru": "🧊 строит снежный дом",
+"file": "04-activities.js"
+},
+{
+"ru": "Строить иглу",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё блок!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ровненько!",
+"file": "04-activities.js"
+},
+{
+"ru": "Тяжёлый!",
+"file": "04-activities.js"
+},
+{
+"ru": "Сюда!",
+"file": "04-activities.js"
+},
+{
+"ru": "🧊 Новый снежный дом построен! Ура строителям!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура! Дом готов!",
+"file": "04-activities.js"
+},
+{
+"ru": "🌲 строит шалаш",
+"file": "04-activities.js"
+},
+{
+"ru": "Строить хижину",
+"file": "04-activities.js"
+},
+{
+"ru": "🛖 строит хижину",
+"file": "04-activities.js"
+},
+{
+"ru": "Палочка сюда!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё веточку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Крепко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Красиво!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пальмовый лист!",
+"file": "04-activities.js"
+},
+{
+"ru": "Будет тенёк!",
+"file": "04-activities.js"
+},
+{
+"ru": "Бамбук!",
+"file": "04-activities.js"
+},
+{
+"ru": "Крепкий бамбук!",
+"file": "04-activities.js"
+},
+{
+"ru": "🌲 В лесу построили шалаш!",
+"file": "04-activities.js"
+},
+{
+"ru": "🛖 На пляже построили хижину из пальмовых листьев!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎋 Построили бамбуковую хижину!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шалаш готов!",
+"file": "04-activities.js"
+},
+{
+"ru": "🚗 едет на машине",
+"file": "04-activities.js"
+},
+{
+"ru": "Машина",
+"file": "04-activities.js"
+},
+{
+"ru": "Би-би!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вжжж!",
+"file": "04-activities.js"
+},
+{
+"ru": "Поворот!",
+"file": "04-activities.js"
+},
+{
+"ru": "Би-бип!",
+"file": "04-activities.js"
+},
+{
+"ru": "✈️ летит на самолёте",
+"file": "04-activities.js"
+},
+{
+"ru": "Пристегнулся!",
+"file": "04-activities.js"
+},
+{
+"ru": "Взлетаем!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ух, как высоко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Всех вижу!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, летим!",
+"file": "04-activities.js"
+},
+{
+"ru": "Прилетели!",
+"file": "04-activities.js"
+},
+{
+"ru": "🪂 прыгает с парашютом",
+"file": "04-activities.js"
+},
+{
+"ru": "Парашют",
+"file": "04-activities.js"
+},
+{
+"ru": "Прыгаю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Как красиво!",
+"file": "04-activities.js"
+},
+{
+"ru": "Лечу-у!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вижу школу!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ветер несёт!",
+"file": "04-activities.js"
+},
+{
+"ru": "Приземлился!",
+"file": "04-activities.js"
+},
+{
+"ru": "💼 работает в офисе",
+"file": "04-activities.js"
+},
+{
+"ru": "Офис",
+"file": "04-activities.js"
+},
+{
+"ru": "Тук-тук-тук",
+"file": "04-activities.js"
+},
+{
+"ru": "Отчёт готов!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё письмо…",
+"file": "04-activities.js"
+},
+{
+"ru": "Совещание!",
+"file": "04-activities.js"
+},
+{
+"ru": "Кофе бы…",
+"file": "04-activities.js"
+},
+{
+"ru": "Считаю рыбу",
+"file": "04-activities.js"
+},
+{
+"ru": "🎒 учится в школе",
+"file": "04-activities.js"
+},
+{
+"ru": "В школу",
+"file": "04-activities.js"
+},
+{
+"ru": "Я знаю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Четыре!",
+"file": "04-activities.js"
+},
+{
+"ru": "Можно выйти?",
+"file": "04-activities.js"
+},
+{
+"ru": "{0}, молодец! Пятёрка!",
+"file": "04-activities.js"
+},
+{
+"ru": "{0}, четвёрка! Хорошо!",
+"file": "04-activities.js"
+},
+{
+"ru": "За пятёрку дали мороженое! Ура!",
+"file": "04-activities.js"
+},
+{
+"ru": "📚 преподаёт в школе",
+"file": "04-activities.js"
+},
+{
+"ru": "Учитель",
+"file": "04-activities.js"
+},
+{
+"ru": "Здравствуйте, дети!",
+"file": "04-activities.js"
+},
+{
+"ru": "Молодцы!",
+"file": "04-activities.js"
+},
+{
+"ru": "Слушаем внимательно",
+"file": "04-activities.js"
+},
+{
+"ru": "Кто знает?",
+"file": "04-activities.js"
+},
+{
+"ru": "Отлично!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пишем букву А",
+"file": "04-activities.js"
+},
+{
+"ru": "🛷 катается с горки",
+"file": "04-activities.js"
+},
+{
+"ru": "Горка",
+"file": "04-activities.js"
+},
+{
+"ru": "На подъёмник!",
+"file": "04-activities.js"
+},
+{
+"ru": "Уиии!",
+"file": "04-activities.js"
+},
+{
+"ru": "Держитесь!",
+"file": "04-activities.js"
+},
+{
+"ru": "📞 звонит по телефону",
+"file": "04-activities.js"
+},
+{
+"ru": "Позвонить",
+"file": "04-activities.js"
+},
+{
+"ru": "Алло!",
+"file": "04-activities.js"
+},
+{
+"ru": "Привет, {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мама, привет!",
+"file": "04-activities.js"
+},
+{
+"ru": "Бабушка, привет!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ага… ага…",
+"file": "04-activities.js"
+},
+{
+"ru": "Ну пока!",
+"file": "04-activities.js"
+},
+{
+"ru": "🗳️ голосует",
+"file": "04-activities.js"
+},
+{
+"ru": "Голосовать",
+"file": "04-activities.js"
+},
+{
+"ru": "Я проголосовал!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎣 рыбачит",
+"file": "04-activities.js"
+},
+{
+"ru": "Рыбалка",
+"file": "04-activities.js"
+},
+{
+"ru": "Ныряю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Поймал!",
+"file": "04-activities.js"
+},
+{
+"ru": "Рыбка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вот это да!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ого, какая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Клюёт!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё одна!",
+"file": "04-activities.js"
+},
+{
+"ru": "⛸️ катается на коньках",
+"file": "04-activities.js"
+},
+{
+"ru": "Коньки",
+"file": "04-activities.js"
+},
+{
+"ru": "Вжух!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой!",
+"file": "04-activities.js"
+},
+{
+"ru": "Я в порядке!",
+"file": "04-activities.js"
+},
+{
+"ru": "☃️ лепит снеговика",
+"file": "04-activities.js"
+},
+{
+"ru": "Снеговик",
+"file": "04-activities.js"
+},
+{
+"ru": "Катаю ком!",
+"file": "04-activities.js"
+},
+{
+"ru": "Большой ком!",
+"file": "04-activities.js"
+},
+{
+"ru": "Теперь голова!",
+"file": "04-activities.js"
+},
+{
+"ru": "Морковка-нос!",
+"file": "04-activities.js"
+},
+{
+"ru": "❄️ играет в снежки",
+"file": "04-activities.js"
+},
+{
+"ru": "Снежки",
+"file": "04-activities.js"
+},
+{
+"ru": "Кто в снежки?",
+"file": "04-activities.js"
+},
+{
+"ru": "Ау! Поиграем?",
+"file": "04-activities.js"
+},
+{
+"ru": "Леплю снежок…",
+"file": "04-activities.js"
+},
+{
+"ru": "Лови!",
+"file": "04-activities.js"
+},
+{
+"ru": "Получай!",
+"file": "04-activities.js"
+},
+{
+"ru": "☕ в кафе",
+"file": "04-activities.js"
+},
+{
+"ru": "Кафе",
+"file": "04-activities.js"
+},
+{
+"ru": "Ням-ням, рыбка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вкусная рыбка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Кокосовый коктейль!",
+"file": "04-activities.js"
+},
+{
+"ru": "Фруктовый сок!",
+"file": "04-activities.js"
+},
+{
+"ru": "Горячее какао!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ммм, какао!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вкусно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Тепло…",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё чашечку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Как дела?",
+"file": "04-activities.js"
+},
+{
+"ru": "🧳 едет в гости в другой город",
+"file": "04-activities.js"
+},
+{
+"ru": "Поехать",
+"file": "04-activities.js"
+},
+{
+"ru": "Поеду в гости к {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Поеду {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пора домой!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏨 отдыхает в гостинице",
+"file": "04-activities.js"
+},
+{
+"ru": "В гостиницу",
+"file": "04-activities.js"
+},
+{
+"ru": "Какой номер!",
+"file": "04-activities.js"
+},
+{
+"ru": "Отдохну немножко",
+"file": "04-activities.js"
+},
+{
+"ru": "Уютно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вид из окна — красота!",
+"file": "04-activities.js"
+},
+{
+"ru": "🫖 идёт в гости",
+"file": "04-activities.js"
+},
+{
+"ru": "В гости на чай",
+"file": "04-activities.js"
+},
+{
+"ru": "Тук-тук!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ау! Ты дома?",
+"file": "04-activities.js"
+},
+{
+"ru": "Никого нет дома…",
+"file": "04-activities.js"
+},
+{
+"ru": "Заходи!",
+"file": "04-activities.js"
+},
+{
+"ru": "Привет! Проходи!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, гости!",
+"file": "04-activities.js"
+},
+{
+"ru": "Это тебе! 💐",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, спасибо!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вкусный чай!",
+"file": "04-activities.js"
+},
+{
+"ru": "С вареньем!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё чашечку?",
+"file": "04-activities.js"
+},
+{
+"ru": "Расскажи новости!",
+"file": "04-activities.js"
+},
+{
+"ru": "Спасибо за чай!",
+"file": "04-activities.js"
+},
+{
+"ru": "🫖 принимает гостей",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, ко мне гости!",
+"file": "04-activities.js"
+},
+{
+"ru": "Угощайся!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вот пряники!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хорошо, что зашёл!",
+"file": "04-activities.js"
+},
+{
+"ru": "Букет, пожалуйста!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какие красивые!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мне тюльпаны!",
+"file": "04-activities.js"
+},
+{
+"ru": "Молоко и хлеб, пожалуйста!",
+"file": "04-activities.js"
+},
+{
+"ru": "Рыбку и сыр!",
+"file": "04-activities.js"
+},
+{
+"ru": "Конфеток!",
+"file": "04-activities.js"
+},
+{
+"ru": "Морковку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хочу вот эту!",
+"file": "04-activities.js"
+},
+{
+"ru": "Пожалуйста!",
+"file": "04-activities.js"
+},
+{
+"ru": "Приходите ещё!",
+"file": "04-activities.js"
+},
+{
+"ru": "Спасибо за покупку!",
+"file": "04-activities.js"
+},
+{
+"ru": "🛒 ходит по магазинам",
+"file": "04-activities.js"
+},
+{
+"ru": "В магазин",
+"file": "04-activities.js"
+},
+{
+"ru": "{0} в магазине «{1}»",
+"file": "04-activities.js"
+},
+{
+"ru": "🛒 идёт в магазин",
+"file": "04-activities.js"
+},
+{
+"ru": "Несу домой покупки!",
+"file": "04-activities.js"
+},
+{
+"ru": "Всё купил!",
+"file": "04-activities.js"
+},
+{
+"ru": "🧾 работает продавцом",
+"file": "04-activities.js"
+},
+{
+"ru": "Продавец",
+"file": "04-activities.js"
+},
+{
+"ru": "🧾 работает: {0}",
+"file": "04-activities.js"
+},
+{
+"ru": "🧾 идёт на работу",
+"file": "04-activities.js"
+},
+{
+"ru": "Почта работает!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ваша посылка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Марки, конверты!",
+"file": "04-activities.js"
+},
+{
+"ru": "Новые машины!",
+"file": "04-activities.js"
+},
+{
+"ru": "Жёлтая — самая быстрая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Розы, тюльпаны!",
+"file": "04-activities.js"
+},
+{
+"ru": "Свежие букеты!",
+"file": "04-activities.js"
+},
+{
+"ru": "Свежий хлеб!",
+"file": "04-activities.js"
+},
+{
+"ru": "Рыбка, молочко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Подходите!",
+"file": "04-activities.js"
+},
+{
+"ru": "🚘 покупает машину",
+"file": "04-activities.js"
+},
+{
+"ru": "Купить машину",
+"file": "04-activities.js"
+},
+{
+"ru": "Хочу вот эту машину!",
+"file": "04-activities.js"
+},
+{
+"ru": "Отличный выбор! Вот ключи!",
+"file": "04-activities.js"
+},
+{
+"ru": "Беру! Вот денежки!",
+"file": "04-activities.js"
+},
+{
+"ru": "🚘 У {0} новая машина! Она ждёт на парковке.",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура! Моя машина!",
+"file": "04-activities.js"
+},
+{
+"ru": "✉️ разносит письма",
+"file": "04-activities.js"
+},
+{
+"ru": "Почтальон",
+"file": "04-activities.js"
+},
+{
+"ru": "Беру письма!",
+"file": "04-activities.js"
+},
+{
+"ru": "Письмо для {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вам письмо!",
+"file": "04-activities.js"
+},
+{
+"ru": "Почта пришла!",
+"file": "04-activities.js"
+},
+{
+"ru": "Все письма доставлены!",
+"file": "04-activities.js"
+},
+{
+"ru": "🌷 сажает цветы",
+"file": "04-activities.js"
+},
+{
+"ru": "Сажать цветы",
+"file": "04-activities.js"
+},
+{
+"ru": "Расти, цветочек!",
+"file": "04-activities.js"
+},
+{
+"ru": "Полью водичкой!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какая красивая клумба!",
+"file": "04-activities.js"
+},
+{
+"ru": "🌲 сажает деревья",
+"file": "04-activities.js"
+},
+{
+"ru": "Сажать деревья",
+"file": "04-activities.js"
+},
+{
+"ru": "🌴 сажает пальмы",
+"file": "04-activities.js"
+},
+{
+"ru": "🌳 сажает деревья",
+"file": "04-activities.js"
+},
+{
+"ru": "🌲 сажает ёлочки",
+"file": "04-activities.js"
+},
+{
+"ru": "Расти, ёлочка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Будет лес!",
+"file": "04-activities.js"
+},
+{
+"ru": "Расти, пальмочка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Будут кокосы!",
+"file": "04-activities.js"
+},
+{
+"ru": "🍄 собирает грибы",
+"file": "04-activities.js"
+},
+{
+"ru": "По грибы",
+"file": "04-activities.js"
+},
+{
+"ru": "Грибочек!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё один!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какой большой!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ау-у!",
+"file": "04-activities.js"
+},
+{
+"ru": "Полная корзинка грибов!",
+"file": "04-activities.js"
+},
+{
+"ru": "🫐 собирает ягоды",
+"file": "04-activities.js"
+},
+{
+"ru": "По ягоды",
+"file": "04-activities.js"
+},
+{
+"ru": "Ягодка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Малинка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Черничка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Сладкая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Полная корзинка ягод!",
+"file": "04-activities.js"
+},
+{
+"ru": "🐚 собирает ракушки",
+"file": "04-activities.js"
+},
+{
+"ru": "Ракушки",
+"file": "04-activities.js"
+},
+{
+"ru": "Ракушка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какая красивая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Розовая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шумит море!",
+"file": "04-activities.js"
+},
+{
+"ru": "Целая коллекция!",
+"file": "04-activities.js"
+},
+{
+"ru": "🪵 строит деревянный дом",
+"file": "04-activities.js"
+},
+{
+"ru": "Строить дом",
+"file": "04-activities.js"
+},
+{
+"ru": "Бревно сюда!",
+"file": "04-activities.js"
+},
+{
+"ru": "Тук-тук молотком!",
+"file": "04-activities.js"
+},
+{
+"ru": "Крепкий будет дом!",
+"file": "04-activities.js"
+},
+{
+"ru": "🪵 Построили новый деревянный дом! Ура строителям!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура! Новый дом!",
+"file": "04-activities.js"
+},
+{
+"ru": "♟️ играет в шахматы",
+"file": "04-activities.js"
+},
+{
+"ru": "Шахматы",
+"file": "04-activities.js"
+},
+{
+"ru": "Кто сыграет со мной в шахматы?",
+"file": "04-activities.js"
+},
+{
+"ru": "Никто не пришёл… Ну ладно.",
+"file": "04-activities.js"
+},
+{
+"ru": "Начинаем!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хожу пешкой!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шах!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хм-м…",
+"file": "04-activities.js"
+},
+{
+"ru": "Ваш ход!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вот так!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мат! Я выиграл!",
+"file": "04-activities.js"
+},
+{
+"ru": "Молодец! Ещё партию?",
+"file": "04-activities.js"
+},
+{
+"ru": "Ничего, в следующий раз!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏐 играет в волейбол",
+"file": "04-activities.js"
+},
+{
+"ru": "Волейбол",
+"file": "04-activities.js"
+},
+{
+"ru": "Пас!",
+"file": "04-activities.js"
+},
+{
+"ru": "Подача!",
+"file": "04-activities.js"
+},
+{
+"ru": "Оп!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, не поймал!",
+"file": "04-activities.js"
+},
+{
+"ru": "Эх!",
+"file": "04-activities.js"
+},
+{
+"ru": "Упустил!",
+"file": "04-activities.js"
+},
+{
+"ru": "Очко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Есть!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏊 купается в море",
+"file": "04-activities.js"
+},
+{
+"ru": "Купаться",
+"file": "04-activities.js"
+},
+{
+"ru": "Плюх!",
+"file": "04-activities.js"
+},
+{
+"ru": "Водичка тёплая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, море!",
+"file": "04-activities.js"
+},
+{
+"ru": "Буль-буль!",
+"file": "04-activities.js"
+},
+{
+"ru": "Я плыву!",
+"file": "04-activities.js"
+},
+{
+"ru": "Смотрите, дельфин!",
+"file": "04-activities.js"
+},
+{
+"ru": "Как здорово!",
+"file": "04-activities.js"
+},
+{
+"ru": "На Севере так не искупаешься!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хорошо искупался!",
+"file": "04-activities.js"
+},
+{
+"ru": "😎 загорает на пляже",
+"file": "04-activities.js"
+},
+{
+"ru": "Загорать",
+"file": "04-activities.js"
+},
+{
+"ru": "Загораю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ах, солнышко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Как хорошо…",
+"file": "04-activities.js"
+},
+{
+"ru": "Ммм, тепло…",
+"file": "04-activities.js"
+},
+{
+"ru": "Солнышко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хр-р… ой, задремал",
+"file": "04-activities.js"
+},
+{
+"ru": "🏰 строит замок из песка",
+"file": "04-activities.js"
+},
+{
+"ru": "Замок из песка",
+"file": "04-activities.js"
+},
+{
+"ru": "Насыпаю песок!",
+"file": "04-activities.js"
+},
+{
+"ru": "Строю башенку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё одна башня!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мой замок готов!",
+"file": "04-activities.js"
+},
+{
+"ru": "🍦 ест мороженое",
+"file": "04-activities.js"
+},
+{
+"ru": "Мороженое",
+"file": "04-activities.js"
+},
+{
+"ru": "Мне клубничное!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шоколадное, пожалуйста!",
+"file": "04-activities.js"
+},
+{
+"ru": "Два шарика!",
+"file": "04-activities.js"
+},
+{
+"ru": "Фисташковое!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ммм, вкусно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ням!",
+"file": "04-activities.js"
+},
+{
+"ru": "Холодненькое!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вкуснятина!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎀 готовит праздник",
+"file": "04-activities.js"
+},
+{
+"ru": "Готовить праздник",
+"file": "04-activities.js"
+},
+{
+"ru": "🎀 готовит праздник: {0}",
+"file": "04-activities.js"
+},
+{
+"ru": "Шарик на ёлку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Гирлянда!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ленточка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Весело будет!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ставлю скамейку!",
+"file": "04-activities.js"
+},
+{
+"ru": "Будет кино!",
+"file": "04-activities.js"
+},
+{
+"ru": "⚽ играет в футбол",
+"file": "04-activities.js"
+},
+{
+"ru": "Футбол",
+"file": "04-activities.js"
+},
+{
+"ru": "Ждём игроков!",
+"file": "04-activities.js"
+},
+{
+"ru": "Кто ещё в футбол?",
+"file": "04-activities.js"
+},
+{
+"ru": "Нужно хотя бы четверо!",
+"file": "04-activities.js"
+},
+{
+"ru": "Не набралась команда… В другой раз!",
+"file": "04-activities.js"
+},
+{
+"ru": "Играем!",
+"file": "04-activities.js"
+},
+{
+"ru": "Я за",
+"file": "04-activities.js"
+},
+{
+"ru": "синих",
+"file": "04-activities.js"
+},
+{
+"ru": "красных",
+"file": "04-activities.js"
+},
+{
+"ru": "Пас мне!",
+"file": "04-activities.js"
+},
+{
+"ru": "Бью!",
+"file": "04-activities.js"
+},
+{
+"ru": "Удар!",
+"file": "04-activities.js"
+},
+{
+"ru": "ГОЛ!!! Ура!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, в свои ворота!",
+"file": "04-activities.js"
+},
+{
+"ru": "📣 болеет за команду",
+"file": "04-activities.js"
+},
+{
+"ru": "Давай-давай!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вперёд!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏀 играет в баскетбол",
+"file": "04-activities.js"
+},
+{
+"ru": "Баскетбол",
+"file": "04-activities.js"
+},
+{
+"ru": "Бросаю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Попал!",
+"file": "04-activities.js"
+},
+{
+"ru": "Два очка!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мимо!",
+"file": "04-activities.js"
+},
+{
+"ru": "🥾 идёт в поход на вершину",
+"file": "04-activities.js"
+},
+{
+"ru": "Поход в горы",
+"file": "04-activities.js"
+},
+{
+"ru": "Вперёд, на вершину!",
+"file": "04-activities.js"
+},
+{
+"ru": "Уф, высоко!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какой вид!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё чуть-чуть!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вижу облака!",
+"file": "04-activities.js"
+},
+{
+"ru": "Я на вершине! Ура!",
+"file": "04-activities.js"
+},
+{
+"ru": "🔭 смотрит на звёзды",
+"file": "04-activities.js"
+},
+{
+"ru": "Обсерватория",
+"file": "04-activities.js"
+},
+{
+"ru": "Смотрю в телескоп!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вижу Сатурн с кольцами!",
+"file": "04-activities.js"
+},
+{
+"ru": "Падающая звезда! Загадываю желание!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вон Большая Медведица!",
+"file": "04-activities.js"
+},
+{
+"ru": "Луна такая большая!",
+"file": "04-activities.js"
+},
+{
+"ru": "Звёзды мигают!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎭 на карнавале",
+"file": "04-activities.js"
+},
+{
+"ru": "Карнавал!",
+"file": "04-activities.js"
+},
+{
+"ru": "Самба!",
+"file": "04-activities.js"
+},
+{
+"ru": "Танцуем!",
+"file": "04-activities.js"
+},
+{
+"ru": "Бум-бум-бум!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какие перья!",
+"file": "04-activities.js"
+},
+{
+"ru": "Слушайте историю…",
+"file": "04-activities.js"
+},
+{
+"ru": "Жил-был ёжик, который боялся темноты.",
+"file": "04-activities.js"
+},
+{
+"ru": "Друзья подарили ему фонарик.",
+"file": "04-activities.js"
+},
+{
+"ru": "Теперь он светит всем в лесу!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вот и сказке конец!",
+"file": "04-activities.js"
+},
+{
+"ru": "А вот что было однажды…",
+"file": "04-activities.js"
+},
+{
+"ru": "Пингвин хотел полететь на Луну.",
+"file": "04-activities.js"
+},
+{
+"ru": "Он построил ракету из снега!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ракета растаяла, но было весело!",
+"file": "04-activities.js"
+},
+{
+"ru": "Конец!",
+"file": "04-activities.js"
+},
+{
+"ru": "Расскажу вам сказку…",
+"file": "04-activities.js"
+},
+{
+"ru": "Медвежонок нашёл огромную бочку мёда.",
+"file": "04-activities.js"
+},
+{
+"ru": "Он поделился со всеми соседями.",
+"file": "04-activities.js"
+},
+{
+"ru": "И мёда хватило на всю зиму!",
+"file": "04-activities.js"
+},
+{
+"ru": "Было это давным-давно…",
+"file": "04-activities.js"
+},
+{
+"ru": "Маленькая звёздочка упала в море.",
+"file": "04-activities.js"
+},
+{
+"ru": "Её нашёл добрый кит.",
+"file": "04-activities.js"
+},
+{
+"ru": "И подбросил обратно на небо!",
+"file": "04-activities.js"
+},
+{
+"ru": "Теперь она нам светит!",
+"file": "04-activities.js"
+},
+{
+"ru": "Слушайте, что я видел…",
+"file": "04-activities.js"
+},
+{
+"ru": "В горах живёт эхо.",
+"file": "04-activities.js"
+},
+{
+"ru": "Скажешь «привет» — и оно отвечает!",
+"file": "04-activities.js"
+},
+{
+"ru": "Привет-привет-привет!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ха-ха-ха!",
+"file": "04-activities.js"
+},
+{
+"ru": "Страшная-престрашная история…",
+"file": "04-activities.js"
+},
+{
+"ru": "Ночью в лесу кто-то шуршал…",
+"file": "04-activities.js"
+},
+{
+"ru": "Все испугались…",
+"file": "04-activities.js"
+},
+{
+"ru": "А это был ёжик с яблоком!",
+"file": "04-activities.js"
+},
+{
+"ru": "Совсем не страшно!",
+"file": "04-activities.js"
+},
+{
+"ru": "🔥 сидит у костра",
+"file": "04-activities.js"
+},
+{
+"ru": "Ого!",
+"file": "04-activities.js"
+},
+{
+"ru": "А дальше?",
+"file": "04-activities.js"
+},
+{
+"ru": "Как интересно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ммм, зефирка!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏄 на соревнованиях по сёрфингу",
+"file": "04-activities.js"
+},
+{
+"ru": "🏄 соревнуется в сёрфинге",
+"file": "04-activities.js"
+},
+{
+"ru": "📣 болеет на пляже",
+"file": "04-activities.js"
+},
+{
+"ru": "Я готов к волнам!",
+"file": "04-activities.js"
+},
+{
+"ru": "Поймаю большую волну!",
+"file": "04-activities.js"
+},
+{
+"ru": "Смотрите!",
+"file": "04-activities.js"
+},
+{
+"ru": "Йе-е!",
+"file": "04-activities.js"
+},
+{
+"ru": "Мои баллы: {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Давай!",
+"file": "04-activities.js"
+},
+{
+"ru": "Какая волна!",
+"file": "04-activities.js"
+},
+{
+"ru": "Молодец!",
+"file": "04-activities.js"
+},
+{
+"ru": "🤿 на соревнованиях по снорклингу",
+"file": "04-activities.js"
+},
+{
+"ru": "🤿 ищет сокровища под водой",
+"file": "04-activities.js"
+},
+{
+"ru": "Найду больше всех ракушек!",
+"file": "04-activities.js"
+},
+{
+"ru": "Жемчужина!",
+"file": "04-activities.js"
+},
+{
+"ru": "Морская звезда!",
+"file": "04-activities.js"
+},
+{
+"ru": "Красивый камешек!",
+"file": "04-activities.js"
+},
+{
+"ru": "Я нашёл {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ныряй глубже!",
+"file": "04-activities.js"
+},
+{
+"ru": "Что нашёл?",
+"file": "04-activities.js"
+},
+{
+"ru": "🏐 на турнире по волейболу",
+"file": "04-activities.js"
+},
+{
+"ru": "🏐 играет в турнире",
+"file": "04-activities.js"
+},
+{
+"ru": "Наша команда победит!",
+"file": "04-activities.js"
+},
+{
+"ru": "Отличная подача!",
+"file": "04-activities.js"
+},
+{
+"ru": "розовый",
+"file": "04-activities.js"
+},
+{
+"ru": "синий",
+"file": "04-activities.js"
+},
+{
+"ru": "зелёный",
+"file": "04-activities.js"
+},
+{
+"ru": "жёлтый",
+"file": "04-activities.js"
+},
+{
+"ru": "фиолетовый",
+"file": "04-activities.js"
+},
+{
+"ru": "оранжевый",
+"file": "04-activities.js"
+},
+{
+"ru": "красный",
+"file": "04-activities.js"
+},
+{
+"ru": "бирюзовый",
+"file": "04-activities.js"
+},
+{
+"ru": "салатовый",
+"file": "04-activities.js"
+},
+{
+"ru": "белый",
+"file": "04-activities.js"
+},
+{
+"ru": "голубой",
+"file": "04-activities.js"
+},
+{
+"ru": "песочный",
+"file": "04-activities.js"
+},
+{
+"ru": "🎨 красит домик",
+"file": "04-activities.js"
+},
+{
+"ru": "Красить дом",
+"file": "04-activities.js"
+},
+{
+"ru": "Покрашу свой домик в {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Покрашу домик {0} в {1}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вжик-вжик!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё слоечек!",
+"file": "04-activities.js"
+},
+{
+"ru": "Готово! Как красиво!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, какой красивый домик! Спасибо!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ух ты! Мне нравится!",
+"file": "04-activities.js"
+},
+{
+"ru": "Кино",
+"file": "04-activities.js"
+},
+{
+"ru": "🎬 На площади начинается кино! Все идут смотреть.",
+"file": "04-activities.js"
+},
+{
+"ru": "🎬 Кино закончилось.",
+"file": "04-activities.js"
+},
+{
+"ru": "🎬 Вечером кино! Надо расставить скамейки — кто поможет?",
+"file": "04-activities.js"
+},
+{
+"ru": "Масленица",
+"file": "04-activities.js"
+},
+{
+"ru": "🥞 Масленица на площади! Блины, хоровод и веселье!",
+"file": "04-activities.js"
+},
+{
+"ru": "🥞 Масленица закончилась.",
+"file": "04-activities.js"
+},
+{
+"ru": "🥞 Скоро Масленица! Надо украсить площадь лентами — кто поможет?",
+"file": "04-activities.js"
+},
+{
+"ru": "Новый год",
+"file": "04-activities.js"
+},
+{
+"ru": "🎄 Скоро Новый год! Все к ёлке на площадь!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎄 Праздник закончился. С Новым годом!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎄 Скоро Новый год! Надо нарядить ёлку — кто поможет?",
+"file": "04-activities.js"
+},
+{
+"ru": "День рождения",
+"file": "04-activities.js"
+},
+{
+"ru": "Карнавал",
+"file": "04-activities.js"
+},
+{
+"ru": "🎭 Карнавал! Маски, перья, барабаны — все на парад!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎭 Карнавал закончился. Было так весело!",
+"file": "04-activities.js"
+},
+{
+"ru": "Вечер у костра",
+"file": "04-activities.js"
+},
+{
+"ru": "🔥 Все собираются у костра — рассказывать истории!",
+"file": "04-activities.js"
+},
+{
+"ru": "🔥 Костёр догорел. Спокойной ночи!",
+"file": "04-activities.js"
+},
+{
+"ru": "Сёрфинг",
+"file": "04-activities.js"
+},
+{
+"ru": "🏄 Соревнования по сёрфингу! Кто лучше прокатится на волне?",
+"file": "04-activities.js"
+},
+{
+"ru": "🏄 Соревнования по сёрфингу закончились!",
+"file": "04-activities.js"
+},
+{
+"ru": "Снорклинг",
+"file": "04-activities.js"
+},
+{
+"ru": "🤿 Соревнования по снорклингу! Кто найдёт больше сокровищ под водой?",
+"file": "04-activities.js"
+},
+{
+"ru": "🤿 Снорклинг закончился!",
+"file": "04-activities.js"
+},
+{
+"ru": "Турнир по волейболу",
+"file": "04-activities.js"
+},
+{
+"ru": "🏐 Турнир по пляжному волейболу! Команды, на площадку!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏐 Турнир закончился!",
+"file": "04-activities.js"
+},
+{
+"ru": "Соревнования",
+"file": "04-activities.js"
+},
+{
+"ru": "🏅 На стадионе соревнования по бегу! Кто самый быстрый?",
+"file": "04-activities.js"
+},
+{
+"ru": "🏅 Соревнования закончились!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎬 смотрит кино",
+"file": "04-activities.js"
+},
+{
+"ru": "Вау!",
+"file": "04-activities.js"
+},
+{
+"ru": "Тсс!",
+"file": "04-activities.js"
+},
+{
+"ru": "Смешно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Классный фильм!",
+"file": "04-activities.js"
+},
+{
+"ru": "🥞 празднует Масленицу",
+"file": "04-activities.js"
+},
+{
+"ru": "Блины!",
+"file": "04-activities.js"
+},
+{
+"ru": "Весна идёт!",
+"file": "04-activities.js"
+},
+{
+"ru": "Хоровод!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ой, вкусно!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура-а-а!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎄 встречает Новый год",
+"file": "04-activities.js"
+},
+{
+"ru": "С Новым годом!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, салют!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ёлочка, гори!",
+"file": "04-activities.js"
+},
+{
+"ru": "Подарки!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ух ты, красиво!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎂 на дне рождения",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, мой праздник!",
+"file": "04-activities.js"
+},
+{
+"ru": "Спасибо!",
+"file": "04-activities.js"
+},
+{
+"ru": "С днём рождения, {0}!",
+"file": "04-activities.js"
+},
+{
+"ru": "Тортик!",
+"file": "04-activities.js"
+},
+{
+"ru": "Шарики!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ура, праздник!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏅 на соревнованиях",
+"file": "04-activities.js"
+},
+{
+"ru": "🏃 бежит наперегонки",
+"file": "04-activities.js"
+},
+{
+"ru": "📣 болеет на трибуне",
+"file": "04-activities.js"
+},
+{
+"ru": "Я готов!",
+"file": "04-activities.js"
+},
+{
+"ru": "Побегу быстро!",
+"file": "04-activities.js"
+},
+{
+"ru": "Разминаюсь!",
+"file": "04-activities.js"
+},
+{
+"ru": "Я первый! Ура!",
+"file": "04-activities.js"
+},
+{
+"ru": "Финиш! Я {0}-й!",
+"file": "04-activities.js"
+},
+{
+"ru": "Финиш! Уф!",
+"file": "04-activities.js"
+},
+{
+"ru": "Быстрее!",
+"file": "04-activities.js"
+},
+{
+"ru": "🌴 В летнем городе:",
+"file": "04-activities.js"
+},
+{
+"ru": "Сейчас непогода — праздник потом!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎂 Сегодня день рождения у {0}! Все идут поздравлять!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎂 {0} задувает свечи! Спасибо всем за подарки ({1})!",
+"file": "04-activities.js"
+},
+{
+"ru": "🎀 Всё готово! Праздник начинается!",
+"file": "04-activities.js"
+},
+{
+"ru": "Здорово!",
+"file": "04-activities.js"
+},
+{
+"ru": "Ещё историю!",
+"file": "04-activities.js"
+},
+{
+"ru": "Браво!",
+"file": "04-activities.js"
+},
+{
+"ru": "{0} Старт!",
+"file": "04-activities.js"
+},
+{
+"ru": "{0} Не набралось участников. В другой раз!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏐 Победила команда: {0} и {1}! Счёт {2}:{3}",
+"file": "04-activities.js"
+},
+{
+"ru": "{0} Победитель — {1}! 🥈 {2}  🥉 {3}",
+"file": "04-activities.js"
+},
+{
+"ru": "Загадываю желание… Ффф!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏅 Не набралось бегунов. Соревнования в другой раз!",
+"file": "04-activities.js"
+},
+{
+"ru": "На старт!",
+"file": "04-activities.js"
+},
+{
+"ru": "Внимание!",
+"file": "04-activities.js"
+},
+{
+"ru": "Марш!",
+"file": "04-activities.js"
+},
+{
+"ru": "🏅 Победитель — {0}! 🥈 {1}   🥉 {2}",
+"file": "04-activities.js"
+},
+{
+"ru": "Сытость",
+"file": "05-life.js"
+},
+{
+"ru": "Бодрость",
+"file": "05-life.js"
+},
+{
+"ru": "Общение",
+"file": "05-life.js"
+},
+{
+"ru": "Веселье",
+"file": "05-life.js"
+},
+{
+"ru": "Дело",
+"file": "05-life.js"
+},
+{
+"ru": "Хочу кушать!",
+"file": "05-life.js"
+},
+{
+"ru": "Животик урчит…",
+"file": "05-life.js"
+},
+{
+"ru": "Чего бы съесть?",
+"file": "05-life.js"
+},
+{
+"ru": "Ох, устал…",
+"file": "05-life.js"
+},
+{
+"ru": "Отдохнуть бы…",
+"file": "05-life.js"
+},
+{
+"ru": "Глазки закрываются…",
+"file": "05-life.js"
+},
+{
+"ru": "Скучно одному…",
+"file": "05-life.js"
+},
+{
+"ru": "С кем бы поболтать?",
+"file": "05-life.js"
+},
+{
+"ru": "Где мои друзья?",
+"file": "05-life.js"
+},
+{
+"ru": "Ску-учно!",
+"file": "05-life.js"
+},
+{
+"ru": "Хочу поиграть!",
+"file": "05-life.js"
+},
+{
+"ru": "Чем бы заняться?",
+"file": "05-life.js"
+},
+{
+"ru": "Хочу сделать что-то полезное!",
+"file": "05-life.js"
+},
+{
+"ru": "Руки чешутся поработать!",
+"file": "05-life.js"
+},
+{
+"ru": "{0} (с {1})",
+"file": "05-life.js"
+},
+{
+"ru": "Отлично",
+"file": "05-life.js"
+},
+{
+"ru": "Хорошо",
+"file": "05-life.js"
+},
+{
+"ru": "Так себе",
+"file": "05-life.js"
+},
+{
+"ru": "Грустно",
+"file": "05-life.js"
+},
+{
+"ru": "Не хочу спать!",
+"file": "05-life.js"
+},
+{
+"ru": "Хм-м… не хочу!",
+"file": "05-life.js"
+},
+{
+"ru": "Ну-у…",
+"file": "05-life.js"
+},
+{
+"ru": "Хи-хи! Сейчас, только пошалю!",
+"file": "05-life.js"
+},
+{
+"ru": "С радостью!",
+"file": "05-life.js"
+},
+{
+"ru": "Уже бегу помогать!",
+"file": "05-life.js"
+},
+{
+"ru": "Ну ла-адно…",
+"file": "05-life.js"
+},
+{
+"ru": "Иду-иду…",
+"file": "05-life.js"
+},
+{
+"ru": "Хорошо!",
+"file": "05-life.js"
+},
+{
+"ru": "Иду!",
+"file": "05-life.js"
+},
+{
+"ru": "Сейчас!",
+"file": "05-life.js"
+},
+{
+"ru": "Сейчас, только доеду!",
+"file": "05-life.js"
+},
+{
+"ru": "обеды",
+"file": "05b-economy.js"
+},
+{
+"ru": "хлеб",
+"file": "05b-economy.js"
+},
+{
+"ru": "фрукты",
+"file": "05b-economy.js"
+},
+{
+"ru": "ягоды",
+"file": "05b-economy.js"
+},
+{
+"ru": "рыба",
+"file": "05b-economy.js"
+},
+{
+"ru": "грибы",
+"file": "05b-economy.js"
+},
+{
+"ru": "зерно",
+"file": "05b-economy.js"
+},
+{
+"ru": "брёвна",
+"file": "05b-economy.js"
+},
+{
+"ru": "Еды нет…",
+"file": "05b-economy.js"
+},
+{
+"ru": "Пустые полки!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Кто-нибудь, приготовьте обед!",
+"file": "05b-economy.js"
+},
+{
+"ru": "🌾 Теплица",
+"file": "05b-economy.js"
+},
+{
+"ru": "ТЕПЛИЦА",
+"file": "05b-economy.js"
+},
+{
+"ru": "🌾 Рисовое поле",
+"file": "05b-economy.js"
+},
+{
+"ru": "ПОЛЕ",
+"file": "05b-economy.js"
+},
+{
+"ru": "🌾 Огород",
+"file": "05b-economy.js"
+},
+{
+"ru": "ОГОРОД",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍞 Пекарня «Булочка»",
+"file": "05b-economy.js"
+},
+{
+"ru": "ПЕКАРНЯ",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍞 Пекарня «Лепёшка»",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍞 Пекарня «Каравай»",
+"file": "05b-economy.js"
+},
+{
+"ru": "🪓 Лесопилка",
+"file": "05b-economy.js"
+},
+{
+"ru": "ЛЕСОПИЛКА",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍌 Фруктовый сад",
+"file": "05b-economy.js"
+},
+{
+"ru": "САД",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍲 Кухня кафе",
+"file": "05b-economy.js"
+},
+{
+"ru": "Закончилось сырьё!",
+"file": "05b-economy.js"
+},
+{
+"ru": "🌾 работает на огороде",
+"file": "05b-economy.js"
+},
+{
+"ru": "Огород",
+"file": "05b-economy.js"
+},
+{
+"ru": "Пора полоть грядки!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Полью урожай!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Колосок к колоску!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Хороший урожай!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Растите, растите!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Собрал {0} 🌾!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Всё собрано!",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍞 печёт хлеб",
+"file": "05b-economy.js"
+},
+{
+"ru": "Печь хлеб",
+"file": "05b-economy.js"
+},
+{
+"ru": "Замешиваю тесто!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Пахнет хлебушком!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Румяная корочка!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Горячие булочки!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Испёк {0} 🍞!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Мука закончилась!",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍲 готовит обед в кафе",
+"file": "05b-economy.js"
+},
+{
+"ru": "Готовить",
+"file": "05b-economy.js"
+},
+{
+"ru": "Что сегодня на обед?",
+"file": "05b-economy.js"
+},
+{
+"ru": "Вкусный суп!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Помешиваю…",
+"file": "05b-economy.js"
+},
+{
+"ru": "Обед почти готов!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Добавлю специй!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Приготовил {0} 🍲!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Продукты закончились!",
+"file": "05b-economy.js"
+},
+{
+"ru": "🪓 работает на лесопилке",
+"file": "05b-economy.js"
+},
+{
+"ru": "Лесопилка",
+"file": "05b-economy.js"
+},
+{
+"ru": "За работу!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Ровное бревно!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Тук-тук топориком!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Напилил {0} 🪵!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Склад полон!",
+"file": "05b-economy.js"
+},
+{
+"ru": "🍌 собирает фрукты",
+"file": "05b-economy.js"
+},
+{
+"ru": "Фрукты",
+"file": "05b-economy.js"
+},
+{
+"ru": "Пойду за бананами!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Какой спелый!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Полная корзинка!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Собрал {0} 🍌!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Корзинки полны!",
+"file": "05b-economy.js"
+},
+{
+"ru": "Искорка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Пушок",
+"file": "05c-growth.js"
+},
+{
+"ru": "Кнопка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Тучка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Персик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Сухарик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Ириска",
+"file": "05c-growth.js"
+},
+{
+"ru": "Плюшка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Шустрик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Капелька",
+"file": "05c-growth.js"
+},
+{
+"ru": "Пончик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Ветерок",
+"file": "05c-growth.js"
+},
+{
+"ru": "Маковка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Кексик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Ромашка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Лучик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Карамелька",
+"file": "05c-growth.js"
+},
+{
+"ru": "Орешек",
+"file": "05c-growth.js"
+},
+{
+"ru": "Пряник",
+"file": "05c-growth.js"
+},
+{
+"ru": "Облачко",
+"file": "05c-growth.js"
+},
+{
+"ru": "Василёк",
+"file": "05c-growth.js"
+},
+{
+"ru": "Клубничка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Бусинка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Тимоша",
+"file": "05c-growth.js"
+},
+{
+"ru": "Зефирка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Кубик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Фантик",
+"file": "05c-growth.js"
+},
+{
+"ru": "Черничка",
+"file": "05c-growth.js"
+},
+{
+"ru": "🏗️ Стройка нового дома",
+"file": "05c-growth.js"
+},
+{
+"ru": "СТРОЙКА",
+"file": "05c-growth.js"
+},
+{
+"ru": "Построено: {0}/{1} 🪵\nСтроят: {2}\nБрёвна в городе: {3}",
+"file": "05c-growth.js"
+},
+{
+"ru": "Кто будет строить?",
+"file": "05c-growth.js"
+},
+{
+"ru": "{0}: жителям хорошо живётся — начали строить новый дом! Нужно {1} 🪵",
+"file": "05c-growth.js"
+},
+{
+"ru": "Новичок",
+"file": "05c-growth.js"
+},
+{
+"ru": "{0}: дом построен! Новый житель — {1} {2}. Добро пожаловать!",
+"file": "05c-growth.js"
+},
+{
+"ru": "Здравствуйте! Я новенький!",
+"file": "05c-growth.js"
+},
+{
+"ru": "🔨 строит новый дом",
+"file": "05c-growth.js"
+},
+{
+"ru": "Стройка",
+"file": "05c-growth.js"
+},
+{
+"ru": "Построим дом для новых соседей!",
+"file": "05c-growth.js"
+},
+{
+"ru": "Ещё бревно!",
+"file": "05c-growth.js"
+},
+{
+"ru": "Растут стены!",
+"file": "05c-growth.js"
+},
+{
+"ru": "Скоро новоселье!",
+"file": "05c-growth.js"
+},
+{
+"ru": "Хорошо поработали!",
+"file": "05c-growth.js"
+},
+{
+"ru": "Брёвна кончились!",
+"file": "05c-growth.js"
+},
+{
+"ru": "{0}: тёплое солнышко — урожай зерна вдвое больше целый день!",
+"file": "05d-story.js"
+},
+{
+"ru": "{0}: на огород напали гусеницы! Урожай пока меньше — надо больше работать.",
+"file": "05d-story.js"
+},
+{
+"ru": "{0}: к берегу подошёл косяк рыбы — клюёт в два раза лучше!",
+"file": "05d-story.js"
+},
+{
+"ru": "{0}: приплыл торговый корабль и привёз {1} {2} ({3})!",
+"file": "05d-story.js"
+},
+{
+"ru": "Хмф!",
+"file": "05d-story.js"
+},
+{
+"ru": "Ну и ладно!",
+"file": "05d-story.js"
+},
+{
+"ru": "снежка",
+"file": "05d-story.js"
+},
+{
+"ru": "последней булочки",
+"file": "05d-story.js"
+},
+{
+"ru": "места на скамейке",
+"file": "05d-story.js"
+},
+{
+"ru": "мячика",
+"file": "05d-story.js"
+},
+{
+"ru": "кто первый на горку",
+"file": "05d-story.js"
+},
+{
+"ru": "{0} и {1} поссорились из-за {2}! Отправь кого-нибудь из них в гости — пусть помирятся.",
+"file": "05d-story.js"
+},
+{
+"ru": "{0}: жители что-то загрустили. Рассказчик устраивает праздник!",
+"file": "05d-story.js"
+},
+{
+"ru": "целая корзинка грибов",
+"file": "05d-story.js"
+},
+{
+"ru": "посылка с хлебом",
+"file": "05d-story.js"
+},
+{
+"ru": "куча брёвен после бури",
+"file": "05d-story.js"
+},
+{
+"ru": "горшочек мёда",
+"file": "05d-story.js"
+},
+{
+"ru": "Смотрите, какая находка!",
+"file": "05d-story.js"
+},
+{
+"ru": "Вот это находка — {0}! {1} сразу отдаёт всё в общий склад (+{2} {3}).",
+"file": "05d-story.js"
+},
+{
+"ru": "На севере начинается буря! Все прячутся по домам.",
+"file": "05d-story.js"
+},
+{
+"ru": "Прости меня!",
+"file": "05d-story.js"
+},
+{
+"ru": "И ты меня! Мир!",
+"file": "05d-story.js"
+},
+{
+"ru": "{0} и {1} помирились за чашкой чая!",
+"file": "05d-story.js"
+},
+{
+"ru": "🚂 Поезд привёз {0} {1} ({2}): {3} → {4}",
+"file": "05e-planet.js"
+},
+{
+"ru": "лесной посёлок",
+"file": "05e-planet.js"
+},
+{
+"ru": "посёлок на острове",
+"file": "05e-planet.js"
+},
+{
+"ru": "посёлок на лугу",
+"file": "05e-planet.js"
+},
+{
+"ru": "посёлок в тундре",
+"file": "05e-planet.js"
+},
+{
+"ru": "посёлок в оазисе",
+"file": "05e-planet.js"
+},
+{
+"ru": "посёлок на холмах",
+"file": "05e-planet.js"
+},
+{
+"ru": "Сосновка",
+"file": "05e-planet.js"
+},
+{
+"ru": "Шишкино",
+"file": "05e-planet.js"
+},
+{
+"ru": "Еловый Бор",
+"file": "05e-planet.js"
+},
+{
+"ru": "Ракушкино",
+"file": "05e-planet.js"
+},
+{
+"ru": "Тихая Бухта",
+"file": "05e-planet.js"
+},
+{
+"ru": "Чаячий",
+"file": "05e-planet.js"
+},
+{
+"ru": "Подсолнухово",
+"file": "05e-planet.js"
+},
+{
+"ru": "Ромашково",
+"file": "05e-planet.js"
+},
+{
+"ru": "Медовка",
+"file": "05e-planet.js"
+},
+{
+"ru": "Ледянка",
+"file": "05e-planet.js"
+},
+{
+"ru": "Снежинкино",
+"file": "05e-planet.js"
+},
+{
+"ru": "Звёздный",
+"file": "05e-planet.js"
+},
+{
+"ru": "Финиковка",
+"file": "05e-planet.js"
+},
+{
+"ru": "Радужное",
+"file": "05e-planet.js"
+},
+{
+"ru": "Солнечный",
+"file": "05e-planet.js"
+},
+{
+"ru": "Черничное",
+"file": "05e-planet.js"
+},
+{
+"ru": "Камушки",
+"file": "05e-planet.js"
+},
+{
+"ru": "Ветряки",
+"file": "05e-planet.js"
+},
+{
+"ru": "построили свою школу",
+"file": "05e-planet.js"
+},
+{
+"ru": "открыли кафе",
+"file": "05e-planet.js"
+},
+{
+"ru": "поставили карусель",
+"file": "05e-planet.js"
+},
+{
+"ru": "вырос в настоящий город",
+"file": "05e-planet.js"
+},
+{
+"ru": "основание посёлка «{0}»",
+"file": "05e-planet.js"
+},
+{
+"ru": "и",
+"file": "05e-planet.js"
+},
+{
+"ru": "{0} стал тесным! {1} помогают переселенцам основать {2} «{3}». Город дал им 10 🪵 и 8 🍞 в дорогу.",
+"file": "05e-planet.js"
+},
+{
+"ru": "{0} стал тесным! Переселенцы основали {1} «{2}». Город дал им 10 🪵 и 8 🍞 в дорогу.",
+"file": "05e-planet.js"
+},
+{
+"ru": "и получил {0} 🍞",
+"file": "05e-planet.js"
+},
+{
+"ru": "{0} «{1}» прислал {2} {3} в {4}{5}",
+"file": "05e-planet.js"
+},
+{
+"ru": "😟 В «{0}» не хватает еды — один житель уехал. Пришлите хлеба!",
+"file": "05e-planet.js"
+},
+{
+"ru": "«{0}»: жителей уже {1} — {2}!",
+"file": "05e-planet.js"
+},
+{
+"ru": "На складе нет хлеба 😢",
+"file": "05e-planet.js"
+},
+{
+"ru": "{0} отправил {1} 🍞 в посёлок «{2}». Спасибо!",
+"file": "05e-planet.js"
+},
+{
+"ru": "Подожди, ИИ ещё думает…",
+"file": "05f-ai.js"
+},
+{
+"ru": "ИИ выключен",
+"file": "05f-ai.js"
+},
+{
+"ru": "Ошибка",
+"file": "05f-ai.js"
+},
+{
+"ru": "Нет связи",
+"file": "05f-ai.js"
+},
+{
+"ru": "Сказка дня {0}: {1}",
+"file": "05f-ai.js"
+},
+{
+"ru": "📖 Готова вечерняя сказка! Открой 🌍",
+"file": "05f-ai.js"
+},
+{
+"ru": "Спроси у {0}…",
+"file": "05f-ai.js"
+},
+{
+"ru": "{0} думает… 🤔",
+"file": "05f-ai.js"
+},
+{
+"ru": "Не получилось",
+"file": "05f-ai.js"
+},
+{
+"ru": "Мастер на все руки",
+"file": "06-sim.js"
+},
+{
+"ru": "Починить 5 любых вещей",
+"file": "06-sim.js"
+},
+{
+"ru": "Маляры",
+"file": "06-sim.js"
+},
+{
+"ru": "Перекрасить 5 домиков",
+"file": "06-sim.js"
+},
+{
+"ru": "Электрик",
+"file": "06-sim.js"
+},
+{
+"ru": "Починить свет 3 раза",
+"file": "06-sim.js"
+},
+{
+"ru": "Автомеханик",
+"file": "06-sim.js"
+},
+{
+"ru": "Починить 3 машины",
+"file": "06-sim.js"
+},
+{
+"ru": "Авиамеханик",
+"file": "06-sim.js"
+},
+{
+"ru": "Починить самолёт 2 раза",
+"file": "06-sim.js"
+},
+{
+"ru": "Плотник",
+"file": "06-sim.js"
+},
+{
+"ru": "Починить 3 деревянных дома",
+"file": "06-sim.js"
+},
+{
+"ru": "Строитель иглу",
+"file": "06-sim.js"
+},
+{
+"ru": "Построить 3 снежных дома",
+"file": "06-sim.js"
+},
+{
+"ru": "Новоселье",
+"file": "06-sim.js"
+},
+{
+"ru": "Построить деревянный дом",
+"file": "06-sim.js"
+},
+{
+"ru": "Лесной домик",
+"file": "06-sim.js"
+},
+{
+"ru": "Построить шалаш",
+"file": "06-sim.js"
+},
+{
+"ru": "Садовник",
+"file": "06-sim.js"
+},
+{
+"ru": "Посадить 10 цветов",
+"file": "06-sim.js"
+},
+{
+"ru": "Лесничий",
+"file": "06-sim.js"
+},
+{
+"ru": "Посадить 5 деревьев",
+"file": "06-sim.js"
+},
+{
+"ru": "Грибник",
+"file": "06-sim.js"
+},
+{
+"ru": "Собрать 20 грибов",
+"file": "06-sim.js"
+},
+{
+"ru": "Рыбаки",
+"file": "06-sim.js"
+},
+{
+"ru": "Поймать 30 рыбок",
+"file": "06-sim.js"
+},
+{
+"ru": "Коллекционер",
+"file": "06-sim.js"
+},
+{
+"ru": "Собрать 15 ракушек",
+"file": "06-sim.js"
+},
+{
+"ru": "Доставить 10 писем",
+"file": "06-sim.js"
+},
+{
+"ru": "Гостеприимство",
+"file": "06-sim.js"
+},
+{
+"ru": "5 чаепитий в гостях",
+"file": "06-sim.js"
+},
+{
+"ru": "Гол!",
+"file": "06-sim.js"
+},
+{
+"ru": "Забить 10 голов",
+"file": "06-sim.js"
+},
+{
+"ru": "Гроссмейстер",
+"file": "06-sim.js"
+},
+{
+"ru": "Сыграть 5 партий в шахматы",
+"file": "06-sim.js"
+},
+{
+"ru": "Волейболисты",
+"file": "06-sim.js"
+},
+{
+"ru": "10 очков в волейболе",
+"file": "06-sim.js"
+},
+{
+"ru": "Чемпион",
+"file": "06-sim.js"
+},
+{
+"ru": "Провести соревнования по бегу",
+"file": "06-sim.js"
+},
+{
+"ru": "Именинники",
+"file": "06-sim.js"
+},
+{
+"ru": "Отметить 5 дней рождения",
+"file": "06-sim.js"
+},
+{
+"ru": "Встретить Новый год",
+"file": "06-sim.js"
+},
+{
+"ru": "Мастера праздников",
+"file": "06-sim.js"
+},
+{
+"ru": "Подготовить 3 праздника",
+"file": "06-sim.js"
+},
+{
+"ru": "Путешественники",
+"file": "06-sim.js"
+},
+{
+"ru": "10 поездок между городами",
+"file": "06-sim.js"
+},
+{
+"ru": "Купальщики",
+"file": "06-sim.js"
+},
+{
+"ru": "Искупаться в море 10 раз",
+"file": "06-sim.js"
+},
+{
+"ru": "Песочные замки",
+"file": "06-sim.js"
+},
+{
+"ru": "Построить 5 замков из песка",
+"file": "06-sim.js"
+},
+{
+"ru": "Покупатели",
+"file": "06-sim.js"
+},
+{
+"ru": "Сделать 10 покупок",
+"file": "06-sim.js"
+},
+{
+"ru": "Новая машина",
+"file": "06-sim.js"
+},
+{
+"ru": "Купить машину в автосалоне",
+"file": "06-sim.js"
+},
+{
+"ru": "Снеговики",
+"file": "06-sim.js"
+},
+{
+"ru": "Слепить 5 снеговиков",
+"file": "06-sim.js"
+},
+{
+"ru": "Киноманы",
+"file": "06-sim.js"
+},
+{
+"ru": "Посмотреть 3 фильма",
+"file": "06-sim.js"
+},
+{
+"ru": "Командир",
+"file": "06-sim.js"
+},
+{
+"ru": "Дать 10 заданий",
+"file": "06-sim.js"
+},
+{
+"ru": "Помощник учителя",
+"file": "06-sim.js"
+},
+{
+"ru": "Решить 10 примеров",
+"file": "06-sim.js"
+},
+{
+"ru": "Отличники",
+"file": "06-sim.js"
+},
+{
+"ru": "Получить 10 пятёрок",
+"file": "06-sim.js"
+},
+{
+"ru": "Альпинисты",
+"file": "06-sim.js"
+},
+{
+"ru": "Подняться на вершину 5 раз",
+"file": "06-sim.js"
+},
+{
+"ru": "Звездочёты",
+"file": "06-sim.js"
+},
+{
+"ru": "Посмотреть на звёзды 3 раза",
+"file": "06-sim.js"
+},
+{
+"ru": "Сказочники",
+"file": "06-sim.js"
+},
+{
+"ru": "Рассказать 3 истории у костра",
+"file": "06-sim.js"
+},
+{
+"ru": "Пляжные игры",
+"file": "06-sim.js"
+},
+{
+"ru": "Провести 3 пляжных соревнования",
+"file": "06-sim.js"
+},
+{
+"ru": "Баскетболисты",
+"file": "06-sim.js"
+},
+{
+"ru": "Забросить 10 мячей",
+"file": "06-sim.js"
+},
+{
+"ru": "Ягодки",
+"file": "06-sim.js"
+},
+{
+"ru": "Собрать 20 ягод",
+"file": "06-sim.js"
+},
+{
+"ru": "{0} {1} прибыл: {2}! Приехали: {3}",
+"file": "06-sim.js"
+},
+{
+"ru": "Ой, мокро!",
+"file": "06-sim.js"
+},
+{
+"ru": "Брызги!",
+"file": "06-sim.js"
+},
+{
+"ru": "Ай!",
+"file": "06-sim.js"
+},
+{
+"ru": "Ну, держись!",
+"file": "06-sim.js"
+},
+{
+"ru": "Ура! Письмо!",
+"file": "06-sim.js"
+},
+{
+"ru": "Открытка от друга!",
+"file": "06-sim.js"
+},
+{
+"ru": "Письмо от бабушки!",
+"file": "06-sim.js"
+},
+{
+"ru": "Мне письмо!",
+"file": "06-sim.js"
+},
+{
+"ru": "ШКОЛА",
+"file": "08-draw-places.js"
+},
+{
+"ru": "А Б В",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ОФИС",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ПОДЪЁМНИК",
+"file": "08-draw-places.js"
+},
+{
+"ru": "СЕВЕР · ЮГ · ГОРЫ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "⛴ ПРИЧАЛ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ПОСАДКА!",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ОБСЕРВАТОРИЯ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "МЁД",
+"file": "08-draw-places.js"
+},
+{
+"ru": "СЕВЕР — ЮГ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "АЭРОПОРТ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "Скоро начнётся…",
+"file": "08-draw-places.js"
+},
+{
+"ru": "КИНОТЕАТР",
+"file": "08-draw-places.js"
+},
+{
+"ru": "БЛИНЫ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "С ДНЁМ РОЖДЕНИЯ, {0}!",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ВЫБОРЫ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ТЕЛЕФОН",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ВОКЗАЛ «ЮЖНЫЙ»",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ВОКЗАЛ «ГОРНЫЙ»",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ВОКЗАЛ «СЕВЕРНЫЙ»",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ПОЕЗД В ПУТИ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "НОВИНКА!",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ЗАКРЫТО",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ОТКРЫТО",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ВХОД",
+"file": "08-draw-places.js"
+},
+{
+"ru": "БРЁВНА",
+"file": "08-draw-places.js"
+},
+{
+"ru": "МОРОЖЕНОЕ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "ГОЛ!",
+"file": "08-draw-places.js"
+},
+{
+"ru": "СТАДИОН",
+"file": "08-draw-places.js"
+},
+{
+"ru": "🏅 ЗАБЕГ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "КАРНАВАЛ",
+"file": "08-draw-places.js"
+},
+{
+"ru": "АЭРОПОРТ «ЛЕТО»",
+"file": "08-draw-places.js"
+},
+{
+"ru": "СТРОЙКА {0}/{1}",
+"file": "08-draw-places.js"
+},
+{
+"ru": "Кит и звёздочка",
+"file": "09-render.js"
+},
+{
+"ru": "Жил-был в море добрый кит.",
+"file": "09-render.js"
+},
+{
+"ru": "Однажды ночью с неба упала звёздочка.",
+"file": "09-render.js"
+},
+{
+"ru": "Кит нашёл её и подбросил фонтаном!",
+"file": "09-render.js"
+},
+{
+"ru": "Звёздочка вернулась домой. Конец!",
+"file": "09-render.js"
+},
+{
+"ru": "КОНЕЦ",
+"file": "09-render.js"
+},
+{
+"ru": "Пингвин-космонавт",
+"file": "09-render.js"
+},
+{
+"ru": "Пингвин Пип мечтал о космосе.",
+"file": "09-render.js"
+},
+{
+"ru": "3… 2… 1… Пуск!",
+"file": "09-render.js"
+},
+{
+"ru": "Ракета летит к Луне!",
+"file": "09-render.js"
+},
+{
+"ru": "Здравствуй, Луна! Конец!",
+"file": "09-render.js"
+},
+{
+"ru": "Снеговик ищет лето",
+"file": "09-render.js"
+},
+{
+"ru": "Снеговик решил найти лето.",
+"file": "09-render.js"
+},
+{
+"ru": "Ой-ой! Тут слишком жарко!",
+"file": "09-render.js"
+},
+{
+"ru": "Дома, со снегом и друзьями — лучше всего!",
+"file": "09-render.js"
+},
+{
+"ru": "мультфильм",
+"file": "09-render.js"
+},
+{
+"ru": "ТРОПА ⛰",
+"file": "09-render.js"
+},
+{
+"ru": "ЮГ  ☀ →",
+"file": "09-render.js"
+},
+{
+"ru": "ГОРЫ ⛰ →",
+"file": "09-render.js"
+},
+{
+"ru": "КАТОК",
+"file": "09-render.js"
+},
+{
+"ru": "ПОЛЕ ДЛЯ СНЕЖКОВ",
+"file": "09-render.js"
+},
+{
+"ru": "Снежный дом: {0}/{1} блоков",
+"file": "09-render.js"
+},
+{
+"ru": "Шалаш: палки {0}/{1}",
+"file": "09-render.js"
+},
+{
+"ru": "Шалаш: ветки {0}/{1}",
+"file": "09-render.js"
+},
+{
+"ru": "{0} Сломалось!",
+"file": "09-render.js"
+},
+{
+"ru": "Деревянный дом: брёвна {0}/{1}",
+"file": "09-render.js"
+},
+{
+"ru": "Деревянный дом: крыша {0}/{1}",
+"file": "09-render.js"
+},
+{
+"ru": "Готовим праздник «{0}»: {1}/{2}",
+"file": "09-render.js"
+},
+{
+"ru": "🏅 Бегуны собираются: {0}",
+"file": "09-render.js"
+},
+{
+"ru": "🏃 Бегут! Финишировали: {0}",
+"file": "09-render.js"
+},
+{
+"ru": "🏆 Награждение!",
+"file": "09-render.js"
+},
+{
+"ru": "Сейчас кино не идёт. Нажми 🎉 → Кино!",
+"file": "09-render.js"
+},
+{
+"ru": "🍿 Кино на площади",
+"file": "09-render.js"
+},
+{
+"ru": "никого",
+"file": "10-ui.js"
+},
+{
+"ru": "(юг)",
+"file": "10-ui.js"
+},
+{
+"ru": "(горы)",
+"file": "10-ui.js"
+},
+{
+"ru": "🏫 Школа",
+"file": "10-ui.js"
+},
+{
+"ru": "нет",
+"file": "10-ui.js"
+},
+{
+"ru": "\nНочью школа закрыта",
+"file": "10-ui.js"
+},
+{
+"ru": "Учитель: {0}\nУченики: {1}{2}",
+"file": "10-ui.js"
+},
+{
+"ru": "Отправить учиться",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто будет учителем?",
+"file": "10-ui.js"
+},
+{
+"ru": "🏢 Офис",
+"file": "10-ui.js"
+},
+{
+"ru": "Работают: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Отправить работать",
+"file": "10-ui.js"
+},
+{
+"ru": "Кафе «Какао»",
+"file": "10-ui.js"
+},
+{
+"ru": "Кафе «Кокос»",
+"file": "10-ui.js"
+},
+{
+"ru": "Кафе «Шишка»",
+"file": "10-ui.js"
+},
+{
+"ru": "Сидят: {0}\nРыбы: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто пойдёт в кафе?",
+"file": "10-ui.js"
+},
+{
+"ru": "🎬 Кинотеатр",
+"file": "10-ui.js"
+},
+{
+"ru": "Идёт фильм «{0}»\nСмотрят: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Сейчас фильма нет",
+"file": "10-ui.js"
+},
+{
+"ru": "Смотреть на весь экран",
+"file": "10-ui.js"
+},
+{
+"ru": "Начать кино",
+"file": "10-ui.js"
+},
+{
+"ru": "⛲ Городская площадь",
+"file": "10-ui.js"
+},
+{
+"ru": "🌴 Площадь летнего города",
+"file": "10-ui.js"
+},
+{
+"ru": "⛰️ Площадь горного городка",
+"file": "10-ui.js"
+},
+{
+"ru": "Сейчас: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Пока тихо. Можно устроить праздник!",
+"file": "10-ui.js"
+},
+{
+"ru": "🚽 Туалет {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Сломался! Течёт вода!",
+"file": "10-ui.js"
+},
+{
+"ru": "🧊 Снежный дом",
+"file": "10-ui.js"
+},
+{
+"ru": "Готовый снежный дом",
+"file": "10-ui.js"
+},
+{
+"ru": "Тает…",
+"file": "10-ui.js"
+},
+{
+"ru": "пилит блоки",
+"file": "10-ui.js"
+},
+{
+"ru": "Строят: {0}\nБлоков: {1} из {2}, в запасе {3}{4}",
+"file": "10-ui.js"
+},
+{
+"ru": "Позвать строителя",
+"file": "10-ui.js"
+},
+{
+"ru": "🌲 Шалаш",
+"file": "10-ui.js"
+},
+{
+"ru": "Строят: {0}\nПалки: {1}/{2}, ветки: {3}/{4}",
+"file": "10-ui.js"
+},
+{
+"ru": "🏠 Домик: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Спит 😴",
+"file": "10-ui.js"
+},
+{
+"ru": "Дома",
+"file": "10-ui.js"
+},
+{
+"ru": "Сейчас:",
+"file": "10-ui.js"
+},
+{
+"ru": "\nВ гостях:",
+"file": "10-ui.js"
+},
+{
+"ru": "\nВ ящике письмо ✉️",
+"file": "10-ui.js"
+},
+{
+"ru": "Хозяин: {0} ({1})\n{2}{3}{4}{5}",
+"file": "10-ui.js"
+},
+{
+"ru": "Позвать {0} домой",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто придёт в гости?",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто перекрасит домик?",
+"file": "10-ui.js"
+},
+{
+"ru": "Устроить день рождения",
+"file": "10-ui.js"
+},
+{
+"ru": "⛸️ Озеро: каток и рыбалка",
+"file": "10-ui.js"
+},
+{
+"ru": "Катаются: {0}\nРыбачат: {1}\nРыбы в городке: {2}",
+"file": "10-ui.js"
+},
+{
+"ru": "Кататься на коньках",
+"file": "10-ui.js"
+},
+{
+"ru": "Рыбачить",
+"file": "10-ui.js"
+},
+{
+"ru": "🛷 Горка",
+"file": "10-ui.js"
+},
+{
+"ru": "Катаются: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Кататься с горки",
+"file": "10-ui.js"
+},
+{
+"ru": "✈️ Аэропорт",
+"file": "10-ui.js"
+},
+{
+"ru": "Летит: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Маленький самолёт сломан!\n",
+"file": "10-ui.js"
+},
+{
+"ru": "Самолёт ждёт пилота",
+"file": "10-ui.js"
+},
+{
+"ru": "посадка!",
+"file": "10-ui.js"
+},
+{
+"ru": "в пути",
+"file": "10-ui.js"
+},
+{
+"ru": "\nБольшой самолёт на юг: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Полетать",
+"file": "10-ui.js"
+},
+{
+"ru": "Прыгнуть с парашютом",
+"file": "10-ui.js"
+},
+{
+"ru": "Улететь на юг",
+"file": "10-ui.js"
+},
+{
+"ru": "Продавец: {0}\nПокупатели: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Писем ждут доставки: {0}\n{1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Машин в городе: {0} из {1}\n{2}",
+"file": "10-ui.js"
+},
+{
+"ru": "🛒 Магазин «Продукты»",
+"file": "10-ui.js"
+},
+{
+"ru": "Сходить за покупками",
+"file": "10-ui.js"
+},
+{
+"ru": "💐 Цветочный магазин",
+"file": "10-ui.js"
+},
+{
+"ru": "Купить цветы",
+"file": "10-ui.js"
+},
+{
+"ru": "✉️ Почта",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто разнесёт письма?",
+"file": "10-ui.js"
+},
+{
+"ru": "🚘 Автосалон",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто купит машину?",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто будет продавцом?",
+"file": "10-ui.js"
+},
+{
+"ru": "🅿️ Парковка",
+"file": "10-ui.js"
+},
+{
+"ru": "едет",
+"file": "10-ui.js"
+},
+{
+"ru": "стоит",
+"file": "10-ui.js"
+},
+{
+"ru": "сломана 🔧",
+"file": "10-ui.js"
+},
+{
+"ru": "Машина {0}: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Покататься",
+"file": "10-ui.js"
+},
+{
+"ru": "Гости: {0}\nСвободных номеров: {1} из {2}",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто поселится?",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто поедет {0}?",
+"file": "10-ui.js"
+},
+{
+"ru": "🚂 Вокзал",
+"file": "10-ui.js"
+},
+{
+"ru": "«Северный»",
+"file": "10-ui.js"
+},
+{
+"ru": "«Южный»",
+"file": "10-ui.js"
+},
+{
+"ru": "«Горный»",
+"file": "10-ui.js"
+},
+{
+"ru": "стоит здесь — посадка!",
+"file": "10-ui.js"
+},
+{
+"ru": "на другом вокзале",
+"file": "10-ui.js"
+},
+{
+"ru": "Поезд: {0}\nВ поезде: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "✈️ Аэропорт «Лето»",
+"file": "10-ui.js"
+},
+{
+"ru": "Большой самолёт: {0}\nНа борту: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "✈️ Аэропорт «Горы»",
+"file": "10-ui.js"
+},
+{
+"ru": "⛴️ Причал",
+"file": "10-ui.js"
+},
+{
+"ru": "у причала — посадка!",
+"file": "10-ui.js"
+},
+{
+"ru": "у другого причала",
+"file": "10-ui.js"
+},
+{
+"ru": "плывёт",
+"file": "10-ui.js"
+},
+{
+"ru": "Корабль: {0}\nНа борту: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "🔥 Костровая поляна",
+"file": "10-ui.js"
+},
+{
+"ru": "Горит костёр! У огня: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Сюда собираются вечером рассказывать истории",
+"file": "10-ui.js"
+},
+{
+"ru": "Устроить вечер у костра",
+"file": "10-ui.js"
+},
+{
+"ru": "🔭 Обсерватория",
+"file": "10-ui.js"
+},
+{
+"ru": "Сейчас видно звёзды!",
+"file": "10-ui.js"
+},
+{
+"ru": "Звёзды видно вечером и ночью",
+"file": "10-ui.js"
+},
+{
+"ru": "Смотреть на звёзды",
+"file": "10-ui.js"
+},
+{
+"ru": "🏔️ Гора и тропа",
+"file": "10-ui.js"
+},
+{
+"ru": "Ходили на вершину: {0} раз",
+"file": "10-ui.js"
+},
+{
+"ru": "Пойти в поход",
+"file": "10-ui.js"
+},
+{
+"ru": "🌲 Горный лес",
+"file": "10-ui.js"
+},
+{
+"ru": "Ягодных кустов с ягодами: {0}\nГрибов: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Собирать ягоды",
+"file": "10-ui.js"
+},
+{
+"ru": "⚽ Пляжный футбол",
+"file": "10-ui.js"
+},
+{
+"ru": "Счёт {0} : {1}\nИграют: {2}",
+"file": "10-ui.js"
+},
+{
+"ru": "Играть в футбол",
+"file": "10-ui.js"
+},
+{
+"ru": "🏀 Баскетбол",
+"file": "10-ui.js"
+},
+{
+"ru": "Играть в баскетбол",
+"file": "10-ui.js"
+},
+{
+"ru": "🏄 Пляжные соревнования",
+"file": "10-ui.js"
+},
+{
+"ru": "Идёт: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Можно устроить соревнования!",
+"file": "10-ui.js"
+},
+{
+"ru": "🏟️ Стадион",
+"file": "10-ui.js"
+},
+{
+"ru": "Идут соревнования по бегу!",
+"file": "10-ui.js"
+},
+{
+"ru": "Футбол: красные {0} : {1} синие\nИграют: {2}",
+"file": "10-ui.js"
+},
+{
+"ru": "Устроить соревнования",
+"file": "10-ui.js"
+},
+{
+"ru": "🏐 Волейбольная площадка",
+"file": "10-ui.js"
+},
+{
+"ru": "🏐 Пляжный волейбол",
+"file": "10-ui.js"
+},
+{
+"ru": "Играть в волейбол",
+"file": "10-ui.js"
+},
+{
+"ru": "♟️ Шахматы",
+"file": "10-ui.js"
+},
+{
+"ru": "\nИдёт партия!",
+"file": "10-ui.js"
+},
+{
+"ru": "Играют: {0}{1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Сыграть в шахматы",
+"file": "10-ui.js"
+},
+{
+"ru": "🪵 Деревянный дом",
+"file": "10-ui.js"
+},
+{
+"ru": "Новый дом готов!\nЖилец: {0}{1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Строят: {0}\nБрёвна: {1}/{2}, доски крыши: {3}/{4}",
+"file": "10-ui.js"
+},
+{
+"ru": "⚡ Столб с электричеством",
+"file": "10-ui.js"
+},
+{
+"ru": "Свет погас! Нужен электрик.",
+"file": "10-ui.js"
+},
+{
+"ru": "🌷 Клумба",
+"file": "10-ui.js"
+},
+{
+"ru": "\nСажает:",
+"file": "10-ui.js"
+},
+{
+"ru": "Цветов: {0} из {1}{2}",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто посадит цветы?",
+"file": "10-ui.js"
+},
+{
+"ru": "🍄 Лес",
+"file": "10-ui.js"
+},
+{
+"ru": "Грибов в лесу: {0}\nСобрано грибов: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Пойти по грибы",
+"file": "10-ui.js"
+},
+{
+"ru": "Сажать ёлочки",
+"file": "10-ui.js"
+},
+{
+"ru": "🌲 Питомник",
+"file": "10-ui.js"
+},
+{
+"ru": "Посажено деревьев: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "🏖️ Пляж",
+"file": "10-ui.js"
+},
+{
+"ru": "Купаются: {0}\nЗагорают: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Строить замок",
+"file": "10-ui.js"
+},
+{
+"ru": "Собирать ракушки",
+"file": "10-ui.js"
+},
+{
+"ru": "Сажать пальмы",
+"file": "10-ui.js"
+},
+{
+"ru": "🍦 Мороженое",
+"file": "10-ui.js"
+},
+{
+"ru": "Самое вкусное мороженое на юге!",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто хочет мороженое?",
+"file": "10-ui.js"
+},
+{
+"ru": "❄️ Поле для снежков",
+"file": "10-ui.js"
+},
+{
+"ru": "Играют: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Играть в снежки",
+"file": "10-ui.js"
+},
+{
+"ru": "🎣 Пирс",
+"file": "10-ui.js"
+},
+{
+"ru": "Рыбачат: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Рыбачить на пирсе",
+"file": "10-ui.js"
+},
+{
+"ru": "☃️ Парк снеговиков",
+"file": "10-ui.js"
+},
+{
+"ru": "Снеговиков: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Слепить снеговика",
+"file": "10-ui.js"
+},
+{
+"ru": "Починить туалет {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Починить свет: погасли фонари",
+"file": "10-ui.js"
+},
+{
+"ru": "Починить машину",
+"file": "10-ui.js"
+},
+{
+"ru": "Починить самолёт",
+"file": "10-ui.js"
+},
+{
+"ru": "у домика",
+"file": "10-ui.js"
+},
+{
+"ru": "нового дома",
+"file": "10-ui.js"
+},
+{
+"ru": "Починить крышу {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Подготовить праздник «{0}» ({1}/{2})",
+"file": "10-ui.js"
+},
+{
+"ru": "Построить деревянный дом ({0}/{1})",
+"file": "10-ui.js"
+},
+{
+"ru": "Разнести письма ({0})",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} красит свой домик",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} красит домик {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "В магазине «{0}» нет продавца",
+"file": "10-ui.js"
+},
+{
+"ru": "Посадить цветы на пустой клумбе",
+"file": "10-ui.js"
+},
+{
+"ru": "В лесу выросли грибы!",
+"file": "10-ui.js"
+},
+{
+"ru": "Построить снежный дом ({0}/{1})",
+"file": "10-ui.js"
+},
+{
+"ru": "Построить шалаш в лесу",
+"file": "10-ui.js"
+},
+{
+"ru": "Мало рыбы ({0})! Наловить",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} Построить новый дом ({1}/{2})",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} Мало еды ({1})! Приготовить обед",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} Кончается зерно — на огород!",
+"file": "10-ui.js"
+},
+{
+"ru": "В школе нет учителя",
+"file": "10-ui.js"
+},
+{
+"ru": "Поздравить {0} с днём рождения",
+"file": "10-ui.js"
+},
+{
+"ru": "Позвать на праздник: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "👉 Нажми на карте, куда идти {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "{0}: нажми на зверька (или на имя в списке 👀)",
+"file": "10-ui.js"
+},
+{
+"ru": "Туда не дойти — там море! Можно поехать на поезде или корабле.",
+"file": "10-ui.js"
+},
+{
+"ru": "Там море! Можно только купаться.",
+"file": "10-ui.js"
+},
+{
+"ru": "🎉 Устроить праздник",
+"file": "10-ui.js"
+},
+{
+"ru": "🎬 Кино на площади",
+"file": "10-ui.js"
+},
+{
+"ru": "🥞 Масленица",
+"file": "10-ui.js"
+},
+{
+"ru": "🎄 Новый год",
+"file": "10-ui.js"
+},
+{
+"ru": "🎂 День рождения",
+"file": "10-ui.js"
+},
+{
+"ru": "🏅 Забег (север)",
+"file": "10-ui.js"
+},
+{
+"ru": "🎭 Карнавал (юг)",
+"file": "10-ui.js"
+},
+{
+"ru": "🔥 Вечер у костра",
+"file": "10-ui.js"
+},
+{
+"ru": "🏄 Сёрфинг (юг)",
+"file": "10-ui.js"
+},
+{
+"ru": "🤿 Снорклинг (юг)",
+"file": "10-ui.js"
+},
+{
+"ru": "🏐 Турнир по волейболу (юг)",
+"file": "10-ui.js"
+},
+{
+"ru": "🎀 Сначала подготовиться",
+"file": "10-ui.js"
+},
+{
+"ru": "Сейчас уже идёт праздник!",
+"file": "10-ui.js"
+},
+{
+"ru": "Сейчас не получится — непогода.",
+"file": "10-ui.js"
+},
+{
+"ru": "✋ Закончить праздник",
+"file": "10-ui.js"
+},
+{
+"ru": "⛅ Погода",
+"file": "10-ui.js"
+},
+{
+"ru": "Работают: {0}\nСклад города: {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто пойдёт работать?",
+"file": "10-ui.js"
+},
+{
+"ru": "Хозяйство",
+"file": "10-ui.js"
+},
+{
+"ru": "Главное",
+"file": "10-ui.js"
+},
+{
+"ru": "Работа",
+"file": "10-ui.js"
+},
+{
+"ru": "Дела",
+"file": "10-ui.js"
+},
+{
+"ru": "Игры и спорт",
+"file": "10-ui.js"
+},
+{
+"ru": "На юге 🌴",
+"file": "10-ui.js"
+},
+{
+"ru": "В горах ⛰️",
+"file": "10-ui.js"
+},
+{
+"ru": "(скоро)",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} едет {1}",
+"file": "10-ui.js"
+},
+{
+"ru": ", потом: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "🫖 в гостях у {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "🫖 идёт в гости к {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "🎨 красит свой домик",
+"file": "10-ui.js"
+},
+{
+"ru": "🎨 красит домик: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "{0} чинит {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "· {0} живёт {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "· {0} гостит {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Характер: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Домой:",
+"file": "10-ui.js"
+},
+{
+"ru": "В гости:",
+"file": "10-ui.js"
+},
+{
+"ru": "🌴 На юг",
+"file": "10-ui.js"
+},
+{
+"ru": "❄️ На север",
+"file": "10-ui.js"
+},
+{
+"ru": "🧮 Помочь с примером",
+"file": "10-ui.js"
+},
+{
+"ru": "пока ищет друзей",
+"file": "10-ui.js"
+},
+{
+"ru": "день {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "пока ничего",
+"file": "10-ui.js"
+},
+{
+"ru": "Настроение: {0} {1}",
+"file": "10-ui.js"
+},
+{
+"ru": "Друзья: {0}",
+"file": "10-ui.js"
+},
+{
+"ru": "Помнит:",
+"file": "10-ui.js"
+},
+{
+"ru": "Всё хорошо! Можно отдыхать 😊",
+"file": "10-ui.js"
+},
+{
+"ru": "Кто?",
+"file": "10-ui.js"
+},
+{
+"ru": "🌦️ Тёплый дождик",
+"file": "10-ui.js"
+},
+{
+"ru": "☀️ Жарко",
+"file": "10-ui.js"
+},
+{
+"ru": "🌧️ Дождик в горах",
+"file": "10-ui.js"
+},
+{
+"ru": "🌨️ Снежок в горах",
+"file": "10-ui.js"
+},
+{
+"ru": "🌲 Свежо",
+"file": "10-ui.js"
+},
+{
+"ru": "🏆 Новое достижение: {0} {1}!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🏆 Достижения: {0} из {1}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "{0}-й день{1}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Пока ничего не случилось. Скоро будет!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "{0}, с {1}-го дня",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "👥 {0} · 🏠 {1} · еды {2} · делает {3} · {4}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🍞 Помочь",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Отправить 10 хлеба из {0}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Пока только три городка. Когда в городе кончится место для домов, жители сами основают новый посёлок!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "· посёлков:",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🌍 Наш мир",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Жителей на планете: {0}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сегодня день {0}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Посёлки",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "📜 Летопись",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Продолжить",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Пауза",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "места нет",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Автосохранение",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сохранение",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "💾 Игра сохранена!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Не получилось сохранить 😢",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "➕ Новый игрок",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Создать",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Как тебя зовут?",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Не получилось:",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "☁️ на сервере",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "💻 в этом браузере",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Записать сюда",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "{0} · в игре {1} · 🏆 {2}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "▶ Играть",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Удалить",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Пока нет сохранений",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "💾 Сохранить",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Название, например «Мой город»",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сначала выбери или создай игрока 👆",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Часто",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Иногда",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Выключить",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "▶ Продолжить",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "для",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🗑 Удалить игрока",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "☰ Меню",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Кто играет",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сохранения {0} {1}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🧮 Примеры для ребёнка",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🧮 Решить сейчас",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "🌐 Язык · Language",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Игра",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "✨ Новая игра{0}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Привет, {0}! {1}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сначала начни игру",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сохранение {0}",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Записать текущую игру в это сохранение?",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Удалить это сохранение?",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сначала выбери игрока 👆",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Начать новую игру? Текущая сохранится в «Автосохранение».",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Удалить игрока {0} и его сохранения?",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "С возвращением{0}! 😊",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "✨ Новая игра{0}!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Кто играет?",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "▶ Начать",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "решает задачку в школе.",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "просит помочь посчитать.",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сколько будет?",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Правильно! 🎉",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Молодец! ⭐",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Верно! Ура! 🎈",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Ура! Спасибо!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Правильно! Ты молодец!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Теперь понятно! Спасибо!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Не совсем: {0} = {1}. Следующая задачка!",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Игрок 1",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Старая игра",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "❄️ Северный городок",
+"file": "index.template.html"
+},
+{
+"ru": "☀️ Ясно",
+"file": "index.template.html"
+},
+{
+"ru": "⏸ Пауза — нажми, чтобы продолжить",
+"file": "index.template.html"
+},
+{
+"ru": "Отмена ✕",
+"file": "index.template.html"
+},
+{
+"ru": "📋 Что нужно сделать",
+"file": "index.template.html"
+},
+{
+"ru": "👀 Кто что делает",
+"file": "index.template.html"
+},
+{
+"ru": "Пингвины, котики, мишки и олени живут своей жизнью.",
+"file": "index.template.html"
+},
+{
+"ru": "А далеко на юге — летний город с обезьянками и черепахами!",
+"file": "index.template.html"
+},
+{
+"ru": "Смотри, помогай и давай им задания!",
+"file": "index.template.html"
+},
+{
+"ru": "✨ Новая игра",
+"file": "index.template.html"
+},
+{
+"ru": "📂 Сохранения",
+"file": "index.template.html"
+},
+{
+"ru": "Меню: игроки и сохранения",
+"file": "index.template.html"
+},
+{
+"ru": "Приблизить",
+"file": "index.template.html"
+},
+{
+"ru": "Отдалить",
+"file": "index.template.html"
+},
+{
+"ru": "Весь город",
+"file": "index.template.html"
+},
+{
+"ru": "Что нужно сделать",
+"file": "index.template.html"
+},
+{
+"ru": "Кто что делает",
+"file": "index.template.html"
+},
+{
+"ru": "Праздники",
+"file": "index.template.html"
+},
+{
+"ru": "Погода",
+"file": "index.template.html"
+},
+{
+"ru": "Достижения",
+"file": "index.template.html"
+},
+{
+"ru": "Мир и летопись",
+"file": "index.template.html"
+},
+{
+"ru": "Сохранить",
+"file": "index.template.html"
+},
+{
+"ru": "Карта",
+"file": "index.template.html"
+},
+{
+"ru": "Музыка",
+"file": "index.template.html"
+},
+{
+"ru": "Закрыть кино",
+"file": "index.template.html"
+},
+{
+"ru": "Сохранения",
+"file": "(extra)"
+}
+]

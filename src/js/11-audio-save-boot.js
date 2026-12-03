@@ -73,7 +73,8 @@ function renderAch() {
 const storyBox = document.getElementById('storyBox');
 function renderStory() {
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-  const rows = STORY.slice().reverse().map(e => `<div class="ach on"><b>${esc(e.ic)}</b><div><small>День ${e.day}${e.R ? ' · ' + REG[e.R].ic : ''}</small><br>${esc(e.text)}</div></div>`).join('') || '<div class="empty">Пока ничего не случилось. Скоро будет!</div>';
+  // "N-й день", not "День N": "День 12:40" is the clock (daytime), and both must translate differently
+  const rows = STORY.slice().reverse().map(e => `<div class="ach on"><b>${esc(e.ic)}</b><div><small>${e.day}-й день${e.R ? ' · ' + REG[e.R].ic : ''}</small><br>${esc(e.text)}</div></div>`).join('') || '<div class="empty">Пока ничего не случилось. Скоро будет!</div>';
   const pop = REGS.map(R => `${REG[R].ic} ${chars.filter(c => c.homeReg === R).length}`).join(' · ');
   const total = chars.length + SETTLEMENTS.reduce((s, q) => s + q.pop, 0);
   const sets = SETTLEMENTS.map((q, i) => { const B = BIOMES[q.biome]; return `<div class="slot"><div><b>${B.ic} ${esc(q.name)}</b> <small>${B.ru}, с ${q.day}-го дня</small><br>
@@ -208,7 +209,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveG
 // ---------- menu ----------
 const EMOJI = ['🐧', '🦭', '🐻‍❄️', '🦌', '🐒', '🐢', '🦊', '🐰'];
 const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-const fmtTime = t => { const d = new Date(t); return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
+const fmtTime = t => { const d = new Date(t); return d.toLocaleDateString(LANG, { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(LANG, { hour: '2-digit', minute: '2-digit' }); };
 const gm = document.getElementById('gmBox'); let gmWasPaused = false;
 function closeMenu() { gm.style.display = 'none'; if (started && !gmWasPaused) setPause(false); }
 async function openMenu() { if (started) { gmWasPaused = paused; setPause(true); } gm.style.display = 'block'; await renderMenu(); }
@@ -235,6 +236,7 @@ async function renderMenu() {
     ${saves.length ? saves.map(m => `<div class="slot"><div><b>${esc(m.name || m.slot)}</b><br><small>${fmtTime(m.time)} · в игре ${esc(m.clock || '')} · 🏆 ${m.ach || 0}</small></div>
       <div class="sb"><button class="act" data-load="${m.slot}">▶ Играть</button>${started ? `<button class="act" data-over="${m.slot}" title="Записать сюда">💾</button>` : ''}<button class="act" data-del="${m.slot}" title="Удалить">🗑</button></div></div>`).join('') : '<div class="empty">Пока нет сохранений</div>'}` : '<div class="empty">Сначала выбери или создай игрока 👆</div>'}
     <div class="grp">🧮 Примеры для ребёнка</div><div class="acts">${[['often', 'Часто'], ['some', 'Иногда'], ['off', 'Выключить']].map(([k, l]) => `<button class="act${mathMode === k ? ' main' : ''}" data-math="${k}">${l}</button>`).join('')}<button class="act" id="gmMathNow">🧮 Решить сейчас</button></div>
+    <div class="grp">🌐 Язык · Language</div>${langPicker()}
     <div class="grp">Игра</div><div class="acts">
       ${started ? '<button class="act main" id="gmCont">▶ Продолжить</button>' : ''}<button class="act" id="gmFresh">✨ Новая игра${player ? ' для ' + esc(player.name) : ''}</button>
       ${player && players.length > 0 ? '<button class="act" id="gmDelP">🗑 Удалить игрока</button>' : ''}</div>`;
@@ -276,6 +278,7 @@ async function renderStart() {
   const box = document.querySelector('#start .box'); if (!box) return;
   const players = await Store.players().catch(() => []);
   const saves = player ? await Store.list(player.id).catch(() => []) : [];
+  if (!box.querySelector('.langs')) box.insertAdjacentHTML('afterbegin', langPicker());
   box.querySelector('.who').innerHTML = `<div class="grp" style="text-align:center">Кто играет?</div>${playerPicker(players)}`;
   wirePicker(box.querySelector('.who'), players, p => { setPlayer(p); renderStart(); });
   const go = document.getElementById('go'), ng = document.getElementById('newg'), ls = document.getElementById('lsave');
@@ -288,8 +291,8 @@ async function renderStart() {
 // ---------- helping animals with sums ----------
 const SPEMO = { penguin: '🐧', seal: '🦭', bear: '🐻‍❄️', deer: '🦌', monkey: '🐒', turtle: '🐢', panda: '🐼', camel: '🐫', snake: '🐍', fox: '🦊', hedgehog: '🦔', owl: '🦉', beaver: '🦫' };
 let mathMode = LS.get('npg3_math', 'some'), mathOpen = false;
-const nextMathT = () => mathMode === 'often' ? rnd(60, 100) : rnd(150, 230);
-let mathT = 90;
+const nextMathT = () => mathMode === 'often' ? rnd(170, 190) : rnd(290, 310);   // seconds of play: ~3 min or ~5 min
+let mathT = 120;
 function mathProblem() {
   if (Math.random() < .55) { const a = 1 + Math.floor(Math.random() * 9), b = 1 + Math.floor(Math.random() * 9); return { q: `${a} + ${b}`, ans: a + b }; }
   const a = 2 + Math.floor(Math.random() * 9), b = 1 + Math.floor(Math.random() * a); return { q: `${a} − ${b}`, ans: a - b };
@@ -298,19 +301,26 @@ function askMath(c) {
   if (mathOpen || !started) return;
   if (!c) { const R = viewRegion(), L = chars.filter(o => rg(o) === R && !o.hidden && !o.trip), st = L.filter(o => o.act === ACT.student); c = pick(st.length ? st : L.length ? L : chars); }
   mathOpen = true; const wasPaused = paused; setPause(true); pauseTag.style.display = 'none';
-  const P = mathProblem(), opts = new Set([P.ans]); while (opts.size < 4) { const v = P.ans + Math.floor(Math.random() * 9) - 4; if (v >= 0 && v <= 20) opts.add(v); }
   const box = document.getElementById('mathBox'), student = c.act === ACT.student;
-  box.innerHTML = `<div class="mh"><span class="em">${SPEMO[c.sp] || '🐾'}</span><b>${esc(c.name)}</b> ${student ? 'решает задачку в школе.' : 'просит помочь посчитать.'}<br>Сколько будет?</div>
-    <div class="mq">${P.q} = ?</div><div class="mo">${shuffle([...opts]).map(v => `<button class="mb" data-v="${v}">${v}</button>`).join('')}</div><div class="mt"></div><button class="act" id="mathSkip">Потом</button>`;
   box.style.display = 'block'; follow = { kind: 'char', o: c }; if (cam.s < .7) cam.s = .7; cam.x = c.x - VW / cam.s / 2; cam.y = c.y - 60 - VH / cam.s / 2; clampCam();
   const close = () => { box.style.display = 'none'; mathOpen = false; mathT = nextMathT(); if (!wasPaused) setPause(false); cardFor(follow); };
-  box.querySelectorAll('.mb').forEach(b => b.onclick = () => {
-    if (+b.dataset.v === P.ans) {
-      b.classList.add('ok'); box.querySelectorAll('.mb').forEach(x => x.disabled = true); box.querySelector('.mt').textContent = pick(['Правильно! 🎉', 'Молодец! ⭐', 'Верно! Ура! 🎈']);
-      stat('math'); c.grade = { v: 5, t: 4 }; if (student) stat('fives'); say(c, pick(['Ура! Спасибо!', 'Правильно! Ты молодец!', 'Теперь понятно! Спасибо!']), 3); chime(); setTimeout(close, 1300);
-    } else { b.classList.add('no'); b.disabled = true; box.querySelector('.mt').textContent = pick(['Почти! Попробуй ещё 🙂', 'Не совсем. Ещё разок!', 'Подумай ещё 🙂']); }
-  });
-  document.getElementById('mathSkip').onclick = close;
+  // one try per problem: a wrong answer shows the right one and brings the next problem, until one is solved
+  const ask = () => {
+    const P = mathProblem(), opts = new Set([P.ans]); while (opts.size < 4) { const v = P.ans + Math.floor(Math.random() * 9) - 4; if (v >= 0 && v <= 20) opts.add(v); }
+    box.innerHTML = `<div class="mh"><span class="em">${SPEMO[c.sp] || '🐾'}</span><b>${esc(c.name)}</b> ${student ? 'решает задачку в школе.' : 'просит помочь посчитать.'}<br>Сколько будет?</div>
+      <div class="mq">${P.q} = ?</div><div class="mo">${shuffle([...opts]).map(v => `<button class="mb" data-v="${v}">${v}</button>`).join('')}</div><div class="mt"></div>`;
+    box.querySelectorAll('.mb').forEach(b => b.onclick = () => {
+      box.querySelectorAll('.mb').forEach(x => { x.disabled = true; if (+x.dataset.v === P.ans) x.classList.add('ok'); });
+      if (+b.dataset.v === P.ans) {
+        box.querySelector('.mt').textContent = pick(['Правильно! 🎉', 'Молодец! ⭐', 'Верно! Ура! 🎈']);
+        stat('math'); c.grade = { v: 5, t: 4 }; if (student) stat('fives'); say(c, pick(['Ура! Спасибо!', 'Правильно! Ты молодец!', 'Теперь понятно! Спасибо!']), 3); chime(); setTimeout(close, 1300);
+      } else {
+        b.classList.add('no'); box.querySelector('.mt').textContent = `Не совсем: ${P.q} = ${P.ans}. Следующая задачка!`;
+        setTimeout(ask, 2200);
+      }
+    });
+  };
+  ask();
 }
 async function boot() {
   await Store.init();

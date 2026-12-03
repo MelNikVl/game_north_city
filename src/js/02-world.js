@@ -199,7 +199,7 @@ function canBreak(f) {
 function breakIt(f, storm) {
   if (f.state !== 'ok') return;
   f.state = 'broken'; f.stage = 0; f.prog = 0;
-  const who = f.h && f.h.owner ? 'у домика ' + f.h.owner.name : 'у нового дома';
+  const who = f.h && f.h.owner ? `у домика ${f.h.owner.name}` : 'у нового дома';
   const M = { toilet: () => `🚽 Сломался туалет ${f.name}! Кто починит?`, power: () => '⚡ Погас свет на улице! Нужен электрик!', car: () => '🚗 Сломалась машина! Нужен механик.',
     plane: () => '✈️ Самолёт сломался! Надо починить.', wood: () => storm ? `🪵 Буря сломала крышу ${who}! Нужен плотник.` : `🪵 Прохудилась крыша ${who}! Нужен плотник.` };
   news(M[f.kind]());

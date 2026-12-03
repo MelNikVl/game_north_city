@@ -43,7 +43,8 @@ function bestFriends(c, n = 3) { return Object.entries(c.rel).filter(([, v]) => 
 function remember(c, a) {
   if (!a || !a.key || ['walk', 'goto', 'shelter', 'sleep', 'home', 'phone', 'watch'].includes(a.key)) return;
   const near = chars.filter(o => o !== c && !o.hidden && o.act === a && dist(o.x, o.y, c.x, c.y) < 400).sort((x, y) => relOf(c, y) - relOf(c, x))[0];
-  const text = (a.labelFn ? a.labelFn(c) : a.label).replace(/^\S+\s/, '') + (near ? ` (с ${near.name})` : '');
+  const base = (a.labelFn ? a.labelFn(c) : a.label).replace(/^\S+\s/, '');
+  const text = near ? `${base} (с ${near.name})` : base;
   const last = c.mem[c.mem.length - 1];
   if (last && last.text === text) return;
   c.mem.push({ day: gameDay(), ic: a.icon || '•', text }); if (c.mem.length > 6) c.mem.shift();

@@ -6,10 +6,15 @@
   python3 build.py            -> test.html (проверить локально, игроки не видят)
   python3 build.py --publish  -> index.html (сразу у игроков: server.py читает его на каждый запрос)
 """
-import glob, os, sys
+import glob, json, os, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 tpl = open(os.path.join(ROOT, 'src', 'index.template.html'), encoding='utf-8').read()
-parts = []
+# translations: src/i18n/<lang>.json -> I18N_DATA (see src/js/00-i18n.js); empty strings = not translated yet
+i18n = {}
+for fn in sorted(glob.glob(os.path.join(ROOT, 'src', 'i18n', '*.json'))):
+    d = json.load(open(fn, encoding='utf-8'))
+    i18n[os.path.basename(fn)[:-5]] = {k: v for k, v in d.items() if v}
+parts = ['"use strict";\nconst I18N_DATA = ' + json.dumps(i18n, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';']
 for fn in sorted(glob.glob(os.path.join(ROOT, 'src', 'js', '*.js'))):
     t = open(fn, encoding='utf-8').read()
     parts.append(t[:-1] if t.endswith('\n') else t)  # one trailing newline per file
