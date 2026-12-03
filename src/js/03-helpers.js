@@ -84,10 +84,11 @@ function* travel(c, to) {
   const rv = Math.random(), V = rv < .4 ? TRAIN : rv < .7 ? JET : SHIP;
   c.trip = { to, veh: V, from };
   try {
-    const g = V.gate(from);
-    yield* walkTo(c, g[0] + rnd(-V.spread, V.spread), g[1] + rnd(0, 24), 1.1);
+    const g = V.gate(from), hall = V === SHIP ? null : hallFor(from, V === TRAIN ? 'rail' : 'air'), seat = freeSeat(hall);   // benches in the waiting hall (05k-routine.js)
+    if (seat) yield* sitAt(c, hall, seat); else yield* walkTo(c, g[0] + rnd(-V.spread, V.spread), g[1] + rnd(0, 24), 1.1);
     say(c, V === TRAIN ? 'Жду поезд!' : V === JET ? 'Жду самолёт!' : 'Жду корабль!');
     while (!(V.state === 'stop' && V.at === from && V.t > 1.2)) { if (!c.bubble && Math.random() < DT * .03) say(c, pick(['Скоро поедем!', 'Ура, путешествие!', 'Где же он?', 'Я взял чемодан!'])); yield; }
+    standUp(c);
     if (V === SHIP) yield* walkTo(c, DOCKS[from].x, DOCKS[from].y + 90, 1.4); else yield* walkTo(c, V === TRAIN ? clamp(c.x, V.x - 330, V.x + 330) : V.x - 40, V === TRAIN ? TRACK_Y + 26 : V.y + 30, 1.4);
     c.hidden = true; V.pax.push(c); say(c, 'Поехали!');
     while (!(V.state === 'stop' && V.at === to)) { c.x = V.x; c.y = V.y; yield; }
@@ -97,6 +98,7 @@ function* travel(c, to) {
     say(c, to === c.homeReg ? pick(['Дома хорошо!', 'Я вернулся!', 'Привет, родной город!']) : to === 'S' ? pick(['Ура, юг!', 'Как тепло!', 'Здравствуй, лето!']) : to === 'M' ? pick(['Ура, горы!', 'Какой лес!', 'Свежий воздух!']) : pick(['Брр, снег!', 'Привет, Север!', 'Какая зима!']));
     yield* wait(1.2);
   } finally {
+    standUp(c);
     const i = V.pax.indexOf(c); if (i >= 0) { V.pax.splice(i, 1); c.hidden = false; const g2 = V.gate(regionOf(V.x)); c.x = g2[0]; c.y = g2[1] + 10; }
     c.trip = null;
   }

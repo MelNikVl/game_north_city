@@ -46,6 +46,9 @@ for (const st of [STN_N, STN_S, STN_M]) addB({ x: st.x, y: st.y + 40, w: 900, h:
   info: () => `Поезд: ${TRAIN.state === 'stop' ? (TRAIN.at === st.side ? 'стоит здесь — посадка!' : 'на другом вокзале') : 'едет'}\nВ поезде: ${who(TRAIN.pax)}`, acts: () => tripActs(st.side) });
 addB({ x: 17300, y: 1130, w: 2600, h: 380, name: '✈️ Аэропорт «Лето»', info: () => `Большой самолёт: ${JET.state === 'stop' && JET.at === 'S' ? 'посадка!' : 'в пути'}\nНа борту: ${who(JET.pax)}`, acts: () => tripActs('S') });
 addB({ x: 27450, y: 1130, w: 2500, h: 380, name: '✈️ Аэропорт «Горы»', info: () => `Большой самолёт: ${JET.state === 'stop' && JET.at === 'M' ? 'посадка!' : 'в пути'}\nНа борту: ${who(JET.pax)}`, acts: () => tripActs('M') });
+for (const h of HALLS) addB({ x: h.x, y: h.y + 10, w: 440, h: 250, name: (h.kind === 'rail' ? '🚉 Зал ожидания: вокзал' : '✈️ Зал ожидания: аэропорт') + RU(h.R),
+  info: () => { const L = h.seats.map(s => s.who).filter(Boolean), sl = L.filter(c => c.sleeping); return `Скамеек: 3, мест: ${h.seats.length}. ${h.kind === 'rail' ? 'Здесь ждут поезд.' : 'Здесь ждут самолёт.'} Ночью можно поспать, если нет свободной комнаты.\nСидят: ${who(L.filter(c => !c.sleeping))}` + (sl.length ? `\nСпят: ${who(sl)}` : ''); },
+  acts: () => [['🚉', 'Посмотреть на поезда и самолёты', ACT.waithall], ...tripActs(h.R)] });
 for (const R of REGS) addB({ x: DOCKS[R].x - 40, y: DOCKS[R].y + 120, w: 360, h: 260, name: '⛴️ Причал' + RU(R), info: () => `Корабль: ${SHIP.state === 'stop' ? (SHIP.at === R ? 'у причала — посадка!' : 'у другого причала') : 'плывёт'}\nНа борту: ${who(SHIP.pax)}`, acts: () => tripActs(R) });
 for (const R in CAMPFIRES) addB({ x: CAMPFIRES[R].x, y: CAMPFIRES[R].y + 80, w: 520, h: 260, name: '🔥 Костровая поляна' + RU(R), info: () => ev.type === 'campfire' && evRegion() === R ? `Горит костёр! У огня: ${ev.fire.sit.length}` : 'Сюда собираются вечером рассказывать истории', acts: () => [['🔥', 'Устроить вечер у костра', 'campfire:' + R]] });
 addB({ x: OBS.x, y: OBS.y + 20, w: 260, h: 300, name: '🔭 Обсерватория', info: () => SUN.dark > .3 ? 'Сейчас видно звёзды!' : 'Звёзды видно вечером и ночью', acts: () => [['🔭', 'Смотреть на звёзды', ACT.stars]] });
@@ -320,7 +323,15 @@ const ORDER_GROUPS = [
   ['В горах ⛰️', ['hike', 'berries', 'stars']],
 ];
 let cardButtons = [];
+// the animal's favourite activities it can do in the town it is in: the job first, then by character
+function favActs(c) {
+  const R = rg(c), skip = new Set(['goto', 'home', 'sleep', 'trip', 'visit', 'hotel', 'vote', 'phone']);
+  const L = ORDER_GROUPS.flatMap(g => g[1]).filter(k => !skip.has(k)).map(k => ACT[k]).filter(a => a && (!a.region || (typeof a.region === 'string' ? a.region === R : true)));
+  const j = favJob(c);
+  return L.map(a => [a, (a === j ? 50 : 0) + traitMul(c, a) + (a.can(c) ? .5 : 0)]).sort((x, y) => y[1] - x[1]).slice(0, 8).map(x => x[0]);
+}
 function actLabel(c) {
+  if (c.morningOrder && !c.sleeping) return '🌙 ложится спать, утром в путь';
   if (c.order) return '⭐ ' + (c.order.act.short || c.order.act.label) + ' (скоро)';
   const pre = c.ordered ? '⭐ ' : '';
   if (c.note) return pre + c.note;
@@ -343,9 +354,16 @@ function cardFor(f) {
     card.innerHTML = `<div class="head"><span class="dot" style="background:${c.scarf}"></span>${c.name} <small>${c.spec.ru}<span class="where"></span></small><button class="x">✕</button></div>
       <div class="status"></div><div class="traits">Характер: ${traitsText(c)}</div><div class="brief"></div>
       <details class="fold" data-fold="more"><summary>Подробнее: настроение, память</summary><div class="life"></div><div class="talk"></div></details>
-      <details class="fold" data-fold="acts"><summary>Дать задание</summary><div class="acts"></div></details>`;
+      <div class="can"><div class="grp">Любимые дела — нажми, чтобы попросить:</div><div class="canb"></div></div>
+      <details class="fold" data-fold="acts"><summary>Все задания</summary><div class="acts"></div></details>`;
     card.querySelectorAll('details.fold').forEach(d => { d.open = store.get('fold_' + d.dataset.fold, false); d.ontoggle = () => store.set('fold_' + d.dataset.fold, d.open); });
     setupTalk(card.querySelector('.talk'), c);
+    // what this animal likes doing and can do here: always on view
+    const canb = card.querySelector('.canb');
+    for (const a of favActs(c)) {
+      const b = document.createElement('button'); b.className = 'act' + (a === favJob(c) ? ' main' : ''); b.innerHTML = `${a.icon} ${a.short}`;
+      b.onclick = () => { giveOrder(c, a); updatePanel(true); }; canb.appendChild(b); cardButtons.push([b, () => a.can(c)]);
+    }
     const acts = card.querySelector('.acts');
     for (const [gname, keys] of ORDER_GROUPS) {
       const g = document.createElement('div'); g.className = 'grp'; g.textContent = gname; acts.appendChild(g);
@@ -391,13 +409,23 @@ function updateLife(el, c) {
   const html = `<div class="mood">Настроение: ${mi} ${mt}</div><div class="needs">${bars}</div><div class="mem"><b>Помнит:</b>${mem}</div>`;
   if (el._h !== html) { el.innerHTML = html; el._h = html; }
   const br = el.closest('#card') && el.closest('#card').querySelector('.brief');
-  if (br) { const b = `<div class="friends">Друзья: ${fr}</div><div class="plans"><span>Дальше:</span> ${planText(c).map(it => it.map(p => `<span>${esc(p)}</span>`).join(' ')).join(' · ')}</div>`; if (br._h !== b) { br.innerHTML = b; br._h = b; } }
+  if (br) { const b = `<div class="friends">Друзья: ${fr}</div><div class="plans"><span>Дальше:</span> ${planText(c).map(it => it.map(p => `<span>${esc(p)}</span>`).join(' ')).join(' · ')}</div><div class="routine"><span>Распорядок дня:</span> ${routineHTML(c, esc)}</div>`; if (br._h !== b) { br.innerHTML = b; br._h = b; } }
 }
 // what the animal is going to do next: the AI plan or a promise, otherwise what it wants most, and bedtime
 const WHEN_RU = { morning: 'утром', day: 'днём', evening: 'вечером', night: 'ночью' };
 const WANT_RU = { food: '🍎 поесть', energy: '⚡ отдохнуть', social: '💬 поболтать с друзьями', fun: '🎈 поиграть', work: '🛠️ поработать' };
+// the day in blocks; the block that is on now is highlighted
+function routineHTML(c, esc) {
+  const j = favJob(c), now = routineBlock(), bh = (bedHour(c) + .4) % 24;
+  const parts = ROUTINE.map(b => {
+    const name = b[3] === 'работа' && j ? `${j.icon} ${j.short}` : b[3] === 'тихий вечер' ? `😴 спать ~${Math.floor(bh)}:${String(Math.floor(bh % 1 * 6) * 10).padStart(2, '0')}` : `${b[2]} ${b[3]}`;
+    return `<span class="${b === now ? 'now' : ''}">${esc(name)}</span>`;
+  });
+  return parts.join(' → ');
+}
 function planText(c) {
   const L = [];   // each item is a few pieces, every piece translated on its own
+  if (c.morningOrder) { const o = c.morningOrder, R = o.target && o.target.region; L.push(['утром', R ? `${REG[R].ic} ${REG[R].short}` : `${o.act.icon} ${o.act.short}`, '(ты попросил)']); }
   if (c.order) L.push([`${c.order.act.icon} ${c.order.act.short}`, '(ты попросил)']);
   for (const s of c.plan || []) if (s.state === 'wait' && L.length < 3) L.push([WHEN_RU[s.when] || '', `${s.act.icon} ${s.act.short}`, ...(s.with ? ['—', s.with.name] : [])].filter(Boolean));
   if (c.planNext && c.planNext.with) L.push(['завтра в гости к', c.planNext.with.name]);

@@ -98,6 +98,7 @@ function update() {
     try {
       if (!c.task) {
         c.pose = 'stand'; c.prop = null; c.hat = null; c.ordered = false; c.note = null; c.climb = 0; c.taskT = 0;
+        if (c.morningOrder && !lateHour()) { c.order = { act: c.morningOrder.act, target: c.morningOrder.target }; c.morningOrder = null; say(c, pick(['Доброе утро! В путь!', 'Выспался! Теперь поехали!'])); }
         if (c.order) { const o = c.order; c.order = null; c.act = o.act; c.ordered = true; c.task = orderRun(c, o.act, o.target, o); }
         else if (c.invite) { const o = c.invite; c.invite = null; if (o.act.can(c, o.target)) { c.act = o.act; c.task = o.act.run(c, o.target); } else { c.act = ACT.walk; c.task = ACT.walk.run(c); } }
         else { c.act = T < 1.5 ? INTRO : chooseActivity(c); const tg = c.planTarget; c.planTarget = null; c.task = tg ? c.act.run(c, tg) : c.act.run(c); }
@@ -111,7 +112,7 @@ function update() {
     if (c.grade) { c.grade.t -= DT; if (c.grade.t <= 0) c.grade = null; }
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {

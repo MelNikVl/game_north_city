@@ -130,6 +130,7 @@ function chooseActivity(c) {
     if (keen) { c.wantEvent = false; const a = ACT[ev.type]; if (a.can(c)) return a; }
   }
   c.wantEvent = false;
+  if (c.morningOrder && lateHour()) return ACT.sleep;   // a late order waits for the morning (giveOrder)
   if (isNight()) {
     if (pastBedtime(c)) {
       if (nightOwl(c) && Math.random() < .5 && ACT.bake.can(c)) return ACT.bake;   // somebody bakes bread for the morning
@@ -139,9 +140,10 @@ function chooseActivity(c) {
   if (R !== c.homeReg && c.awayT > 150 && Math.random() < .55 && ACT.trip.can(c)) return ACT.trip;
   // exhausted: go rest (home, or a hotel when away)
   if (c.needs.energy < .12 && Math.random() < .8) { const a = R === c.homeReg ? ACT.home : ACT.hotel; if (a.can(c)) return a; }
+  const lunch = lunchAct(c); if (lunch) return lunch;   // the lunch break (05k-routine.js)
   const planned = brainPick(c); if (planned) return planned;   // a step of the AI's plan for today (05g-brain.js)
   const list = Object.values(ACT).filter(a => a.auto !== false && !a.event && a !== c.lastAct && regionOk(a, c) && a.can(c));
-  const ws = list.map(a => { const p = a.at && a.at(c); const d = p ? dist(p[0], p[1], c.x, c.y) : 0; return a.w * traitMul(c, a) * needMul(c, a) * econMul(c, a) / (1 + d / 2600); });
+  const ws = list.map(a => { const p = a.at && a.at(c); const d = p ? dist(p[0], p[1], c.x, c.y) : 0; return a.w * traitMul(c, a) * needMul(c, a) * econMul(c, a) * routineMul(c, a) / (1 + d / 2600); });
   let r = Math.random() * ws.reduce((s, w) => s + w, 0);
   for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; }
   return ACT.walk;
@@ -151,7 +153,14 @@ function giveOrder(c, act, target) {
   const o = { act, target }, busy = c.task && !canInterrupt(c);
   if (has(c, 'willful') && Math.random() < .35) o.sulk = rnd(3, 5);
   else if (has(c, 'naughty') && Math.random() < .3) o.prank = true;
-  c.order = o;
+  // late in the evening a trip to another town waits till the morning: sleep first
+  const far = act === ACT.trip ? (target && target.region) || (rg(c) !== c.homeReg ? c.homeReg : null) : actRegion(act, target, c);
+  if (lateHour() && far && far !== rg(c) && !c.trip) {
+    c.morningOrder = { act, target }; c.order = null;
+    if (!busy) interrupt(c);
+    say(c, `Уже поздно! Сейчас посплю, а утром — в путь: ${REG[far].name}!`, 4); return;
+  }
+  c.morningOrder = null; c.order = o;
   if (!busy) {
     interrupt(c);
     say(c, o.sulk ? pick(['Я сам решу!', 'Хм-м… не хочу!', 'Ну-у…']) : o.prank ? 'Хи-хи! Сейчас, только пошалю!' : has(c, 'helper') ? pick(['С радостью!', 'Уже бегу помогать!']) : has(c, 'lazy') ? pick(['Ну ла-адно…', 'Иду-иду…']) : pick(['Хорошо!', 'Иду!', 'Сейчас!', 'Есть!']));

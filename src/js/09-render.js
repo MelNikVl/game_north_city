@@ -348,6 +348,7 @@ function render() {
   if (ev.prep) add(SUPPLY.x, SUPPLY.y, drawCrate);
   for (const s of SHOPS) add(s.x, s.y, () => drawShop(s), 400);
   for (const b of HOTELS) add(b.x, b.y, () => drawHotel(b), 400);
+  for (const h of HALLS) add(h.x, h.y - 40, () => drawHall(h), 460);
   add(STN_N.x, STN_N.y, () => drawStation(STN_N), 450); add(STN_S.x, STN_S.y, () => drawStation(STN_S), 450);
   add(TRAIN.x, TRAIN.y, drawTrain, 600);
   if (!JET.air) add(JET.x, JET.y, drawJet, 350);

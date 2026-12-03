@@ -23,9 +23,9 @@ ACT.home = { label: '🏠 отдыхает дома', icon: '🏠', short: 'До
 ACT.sleep = { label: '😴 спит', icon: '😴', short: 'Спать', auto: false, can: () => true, labelFn: c => c.room ? '😴 спит в гостинице' : '😴 спит дома', *run(c) {
   try {
     if (!c.ordered && Math.random() < .5) say(c, pick(['Спокойной ночи!', 'Пора спать…', 'Ааах, зеваю…']));
-    const sp = lodgeSpot(c); if (!sp) { say(c, 'Нет свободных комнат… Погуляю.'); yield* wait(4); return; }
+    const sp = lodgeSpot(c); if (!sp) { yield* sleepOnBench(c); return; }   // no room: a bench in the waiting hall (05k-routine.js)
     yield* goInside(c, sp, isNight() ? 1.6 : 1); c.sleeping = true;
-    let t = 0; while (c.ordered ? t < 20 : isNight()) { t += DT; yield; }
+    let t = 0; while (c.ordered && !c.morningOrder ? t < 20 : isNight() || (c.morningOrder && lateHour())) { t += DT; yield; }
     c.sleeping = false; say(c, pick(['Доброе утро!', 'Выспался!', 'Новый день!'])); yield* wait(1.5);
   } finally { c.sleeping = false; leaveLodge(c); }
 } };
