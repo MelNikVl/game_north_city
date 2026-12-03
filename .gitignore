@@ -4,3 +4,4 @@ data/
 .server.log
 index.v*.html
 test.html
+__pycache__/
