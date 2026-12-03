@@ -1,0 +1,6 @@
+.venv/
+data/
+*.tmp
+.server.log
+index.v*.html
+test.html
