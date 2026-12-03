@@ -47,7 +47,7 @@
   ```json
   {"provider": "fireworks", "api_key": "fw_…",
    "fast_model": "accounts/fireworks/models/hy4-flash",
-   "smart_model": "accounts/fireworks/models/deepseek-v4p1-flash",
+   "smart_model": "accounts/fireworks/models/hy4-flash",
    "daily_calls_per_account": 300}
   ```
   Ключ лежит только в этом файле (в git он не попадает, права 600).

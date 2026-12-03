@@ -5,7 +5,7 @@
   {"api_key": "fw_...",
    "base_url": "https://api.fireworks.ai/inference/v1",
    "fast_model": "accounts/fireworks/models/hy4-flash",
-   "smart_model": "accounts/fireworks/models/deepseek-v4p1-flash",
+   "smart_model": "accounts/fireworks/models/hy4-flash",
    "reasoning_effort": "none",
    "daily_calls_per_account": 300}
 Нет файла или ключа — мозг выключен, жители живут по обычным правилам игры.
@@ -18,8 +18,8 @@ import json, os, re, time, urllib.request, urllib.error
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONF_FILE = os.path.join(ROOT, 'data', 'brain.json')
 DEFAULTS = {'api_key': '', 'base_url': 'https://api.fireworks.ai/inference/v1',
-            'fast_model': 'accounts/fireworks/models/hy4-flash', 'smart_model': 'accounts/fireworks/models/deepseek-v4p1-flash',
-            'reasoning_effort': 'none', 'smart_reasoning_effort': 'low', 'daily_calls_per_account': 300, 'timeout': 25, 'smart_timeout': 90}
+            'fast_model': 'accounts/fireworks/models/hy4-flash', 'smart_model': 'accounts/fireworks/models/hy4-flash',
+            'reasoning_effort': 'none', 'smart_reasoning_effort': 'none', 'daily_calls_per_account': 300, 'timeout': 25, 'smart_timeout': 90}
 WHEN = ('morning', 'day', 'evening')
 LANG_NAMES = {'ru': 'русский', 'en': 'English', 'kk': 'қазақ тілі', 'es': 'español', 'zh': '简体中文'}
 
