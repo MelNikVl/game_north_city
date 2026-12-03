@@ -31,7 +31,6 @@ function addHouseB(h) { return addB({ x: h.x, y: h.y, w: 290, h: h.sp === 'monke
   acts: () => [['🏠', `Позвать ${h.owner.name} домой`, 'callhome', h.owner], ['🫖', 'Кто придёт в гости?', ACT.visit, h.owner], ['🎨', 'Кто перекрасит домик?', ACT.paint, h], ['🎂', 'Устроить день рождения', 'bday', h.owner], ...(h.fix ? fixAct(h.fix) : [])] }); }
 addB({ x: LAKE.x, y: LAKE.y + 200, w: 2000, h: 520, name: '⛸️ Озеро: каток и рыбалка', info: () => `Катаются: ${who(chars.filter(c => c.skate))}\nРыбачат: ${who(HOLES.filter(h => !h.pier).map(h => h.who))}\nРыбы в городке: ${town.fish}`,
   acts: () => [['⛸️', 'Кататься на коньках', ACT.skate], ['🎣', 'Рыбачить', ACT.fish]] });
-addB({ x: 1500, y: 1250, w: 2200, h: 950, name: '🛷 Горка', info: () => `Катаются: ${who(chars.filter(c => c.act === ACT.sled))}`, acts: () => [['🛷', 'Кататься с горки', ACT.sled]] });
 addB({ x: 7900, y: 1130, w: 2200, h: 380, name: '✈️ Аэропорт', info: () => (plane.rider ? `Летит: ${plane.rider.name}` : PLANEFIX.state !== 'ok' ? 'Маленький самолёт сломан!\n' + fixInfo(PLANEFIX) : 'Самолёт ждёт пилота') + `\nБольшой самолёт на юг: ${JET.state === 'stop' && JET.at === 'N' ? 'посадка!' : 'в пути'}`,
   acts: () => [['✈️', 'Полетать', ACT.plane], ['🪂', 'Прыгнуть с парашютом', ACT.para], ['🌴', 'Улететь на юг', ACT.trip], ...fixAct(PLANEFIX)] });
 const shopInfo = s => `Продавец: ${s.seller.who ? s.seller.who.name : 'нет'}\nПокупатели: ${who(s.slots.map(q => q.who))}`;
@@ -39,28 +38,28 @@ const shopInfo2 = s => s.type === 'post' ? `Писем ждут доставки
 const SHOP_UI = { grocery: ['🛒 Магазин «Продукты»', [['🛒', 'Сходить за покупками', 'shop']]], flowers: ['💐 Цветочный магазин', [['💐', 'Купить цветы', 'shop']]],
   post: ['✉️ Почта', [['✉️', 'Кто разнесёт письма?', 'mail']]], autos: ['🚘 Автосалон', [['🚘', 'Кто купит машину?', 'buycar']]] };
 for (const sh of SHOPS) addB({ x: sh.x, y: sh.y, w: sh.w + 20, h: 290, name: SHOP_UI[sh.type][0] + RU(sh.region), info: () => shopInfo2(sh), acts: () => [...SHOP_UI[sh.type][1].map(([i, l, a]) => [i, l, ACT[a]]), ['🧾', 'Кто будет продавцом?', ACT.seller, sh]] });
-for (const R of REGS) addB({ x: ({ N: 1120, S: 12030, M: 31280 })[R], y: ({ N: 2600, S: 3680, M: 3160 })[R], w: 1250, h: 200, name: '🅿️ Парковка' + RU(R), info: () => cars.filter(k => k.region === R).map((k, i) => `Машина ${i + 1}: ${k.rider ? 'едет ' + k.rider.name : k.fix.state === 'ok' ? 'стоит' : 'сломана 🔧'}`).join('\n'),
+for (const R of REGS) addB({ x: ({ N: 1120, S: 15030, M: 37280 })[R], y: ({ N: 2600, S: 3680, M: 3160 })[R], w: 1250, h: 200, name: '🅿️ Парковка' + RU(R), info: () => cars.filter(k => k.region === R).map((k, i) => `Машина ${i + 1}: ${k.rider ? 'едет ' + k.rider.name : k.fix.state === 'ok' ? 'стоит' : 'сломана 🔧'}`).join('\n'),
   acts: () => [['🚗', 'Покататься', ACT.car], ...cars.filter(k => k.fix.state === 'broken' && k.region === R).slice(0, 1).flatMap(k => fixAct(k.fix))] });
 for (const b of HOTELS) addB({ x: b.x, y: b.y, w: b.w + 40, h: b.h + 100, name: `🏨 ${b.name}`, info: () => `Гости: ${who(b.rooms.map(r => r.who))}\nСвободных номеров: ${b.rooms.filter(r => !r.who).length} из ${b.rooms.length}`, acts: () => [['🏨', 'Кто поселится?', ACT.hotel]] });
 const tripActs = R => REGS.filter(r => r !== R).map(r => [REG[r].ic, `Кто поедет ${REG[r].to}?`, ACT.trip, { region: r }]);
 for (const st of [STN_N, STN_S, STN_M]) addB({ x: st.x, y: st.y + 40, w: 900, h: 300, name: '🚂 Вокзал ' + ({ N: '«Северный»', S: '«Южный»', M: '«Горный»' })[st.side],
   info: () => `Поезд: ${TRAIN.state === 'stop' ? (TRAIN.at === st.side ? 'стоит здесь — посадка!' : 'на другом вокзале') : 'едет'}\nВ поезде: ${who(TRAIN.pax)}`, acts: () => tripActs(st.side) });
-addB({ x: 17300, y: 1130, w: 2600, h: 380, name: '✈️ Аэропорт «Лето»', info: () => `Большой самолёт: ${JET.state === 'stop' && JET.at === 'S' ? 'посадка!' : 'в пути'}\nНа борту: ${who(JET.pax)}`, acts: () => tripActs('S') });
-addB({ x: 27450, y: 1130, w: 2500, h: 380, name: '✈️ Аэропорт «Горы»', info: () => `Большой самолёт: ${JET.state === 'stop' && JET.at === 'M' ? 'посадка!' : 'в пути'}\nНа борту: ${who(JET.pax)}`, acts: () => tripActs('M') });
+addB({ x: 20300, y: 1130, w: 2600, h: 380, name: '✈️ Аэропорт «Лето»', info: () => `Большой самолёт: ${JET.state === 'stop' && JET.at === 'S' ? 'посадка!' : 'в пути'}\nНа борту: ${who(JET.pax)}`, acts: () => tripActs('S') });
+addB({ x: 33450, y: 1130, w: 2500, h: 380, name: '✈️ Аэропорт «Горы»', info: () => `Большой самолёт: ${JET.state === 'stop' && JET.at === 'M' ? 'посадка!' : 'в пути'}\nНа борту: ${who(JET.pax)}`, acts: () => tripActs('M') });
 for (const h of HALLS) addB({ x: h.x, y: h.y + 10, w: 440, h: 250, name: (h.kind === 'rail' ? '🚉 Зал ожидания: вокзал' : '✈️ Зал ожидания: аэропорт') + RU(h.R),
   info: () => { const L = h.seats.map(s => s.who).filter(Boolean), sl = L.filter(c => c.sleeping); return `Скамеек: 3, мест: ${h.seats.length}. ${h.kind === 'rail' ? 'Здесь ждут поезд.' : 'Здесь ждут самолёт.'} Ночью можно поспать, если нет свободной комнаты.\nСидят: ${who(L.filter(c => !c.sleeping))}` + (sl.length ? `\nСпят: ${who(sl)}` : ''); },
   acts: () => [['🚉', 'Посмотреть на поезда и самолёты', ACT.waithall], ...tripActs(h.R)] });
 for (const R of REGS) addB({ x: DOCKS[R].x - 40, y: DOCKS[R].y + 120, w: 360, h: 260, name: '⛴️ Причал' + RU(R), info: () => `Корабль: ${SHIP.state === 'stop' ? (SHIP.at === R ? 'у причала — посадка!' : 'у другого причала') : 'плывёт'}\nНа борту: ${who(SHIP.pax)}`, acts: () => tripActs(R) });
 for (const R in CAMPFIRES) addB({ x: CAMPFIRES[R].x, y: CAMPFIRES[R].y + 80, w: 520, h: 260, name: '🔥 Костровая поляна' + RU(R), info: () => ev.type === 'campfire' && evRegion() === R ? `Горит костёр! У огня: ${ev.fire.sit.length}` : 'Сюда собираются вечером рассказывать истории', acts: () => [['🔥', 'Устроить вечер у костра', 'campfire:' + R]] });
 addB({ x: OBS.x, y: OBS.y + 20, w: 260, h: 300, name: '🔭 Обсерватория', info: () => SUN.dark > .3 ? 'Сейчас видно звёзды!' : 'Звёзды видно вечером и ночью', acts: () => [['🔭', 'Смотреть на звёзды', ACT.stars]] });
-addB({ x: 29700, y: 1350, w: 1900, h: 1100, name: '🏔️ Гора и тропа', info: () => `Ходили на вершину: ${STATS.summit || 0} раз`, acts: () => [['🥾', 'Пойти в поход', ACT.hike]] });
+addB({ x: 35700, y: 1350, w: 1900, h: 1100, name: '🏔️ Гора и тропа', info: () => `Ходили на вершину: ${STATS.summit || 0} раз`, acts: () => [['🥾', 'Пойти в поход', ACT.hike]] });
 addB({ x: RIV.x, y: RIV.y1, w: 320, h: RIV.y1 - RIV.y0 + 80, name: '🏞️ Горная речка', info: () => { const s = bridgeSite(), n = BRIDGES.filter(b => b.state === 'built').length;
   return `Пешеходных мостов: ${n} из ${BRIDGES.length}` + (s ? `\nСтроят мост: ${s.planks}/${BRIDGE_N} 🪵\nСтроят: ${who(s.spots)}\nБрёвна в городе: ${STORE.M.wood}` : n < BRIDGES.length ? '\nБез моста соседям приходится ходить в обход' : '\nВсе мосты построены!'); },
   acts: () => bridgeSite() ? [['🔨', 'Кто будет строить мост?', ACT.bridge, bridgeSite()]] : bridgeFree() ? [['🌉', 'Начать строить мост', 'project', 'bridge']] : [] });
-addB({ x: 28000, y: 4400, w: 7600, h: 1300, name: '🌲 Горный лес', info: () => `Ягодных кустов с ягодами: ${BERRIES.filter(b => b.on).length}\nГрибов: ${MUSH.filter(m => m.on && m.x > 23000).length}`, acts: () => [['🫐', 'Собирать ягоды', ACT.berries], ['🍄', 'По грибы', ACT.mushroom], ['🌳', 'Сажать деревья', ACT.trees]] });
+addB({ x: 34000, y: 4400, w: 7600, h: 1300, name: '🌲 Горный лес', info: () => `Ягодных кустов с ягодами: ${BERRIES.filter(b => b.on).length}\nГрибов: ${MUSH.filter(m => m.on && m.x > 29000).length}`, acts: () => [['🫐', 'Собирать ягоды', ACT.berries], ['🍄', 'По грибы', ACT.mushroom], ['🌳', 'Сажать деревья', ACT.trees]] });
 addB({ x: STAD_S.x, y: STAD_S.y + 200, w: 900, h: 500, name: '⚽ Пляжный футбол', info: () => `Счёт ${STAD_S.score[0]} : ${STAD_S.score[1]}\nИграют: ${who([...STAD_S.team[0], ...STAD_S.team[1]])}`, acts: () => [['⚽', 'Играть в футбол', ACT.football]] });
 addB({ x: BASK.x, y: BASK.y + 100, w: 640, h: 400, name: '🏀 Баскетбол', info: () => `Счёт ${BASK.score[0]} : ${BASK.score[1]}\nИграют: ${who([...BASK.sides[0], ...BASK.sides[1]])}`, acts: () => [['🏀', 'Играть в баскетбол', ACT.basket]] });
-addB({ x: 14500, y: 4700, w: 3000, h: 800, name: '🏄 Пляжные соревнования', info: () => ev.cont ? `Идёт: ${EVENTS[ev.cont.kind].ru}` : 'Можно устроить соревнования!', acts: () => [['🏄', 'Сёрфинг', 'surfcup:S'], ['🤿', 'Снорклинг', 'snorkel:S'], ['🏐', 'Турнир по волейболу', 'volleycup:S'], ['🎭', 'Карнавал', 'carnival:S']] });
+addB({ x: 17500, y: 4700, w: 3000, h: 800, name: '🏄 Пляжные соревнования', info: () => ev.cont ? `Идёт: ${EVENTS[ev.cont.kind].ru}` : 'Можно устроить соревнования!', acts: () => [['🏄', 'Сёрфинг', 'surfcup:S'], ['🤿', 'Снорклинг', 'snorkel:S'], ['🏐', 'Турнир по волейболу', 'volleycup:S'], ['🎭', 'Карнавал', 'carnival:S']] });
 addB({ x: STAD.x, y: STAD.y + 260, w: 1100, h: 700, name: '🏟️ Стадион', info: () => ev.type === 'sports' ? 'Идут соревнования по бегу!' : `Футбол: красные ${STAD.score[0]} : ${STAD.score[1]} синие\nИграют: ${who([...STAD.team[0], ...STAD.team[1]])}`,
   acts: () => [['⚽', 'Играть в футбол', ACT.football], ['🏅', 'Устроить соревнования', 'sports']] });
 for (const K of COURTS) addB({ x: K.x, y: K.y + 90, w: K.w + 200, h: 320, name: K.region === 'N' ? '🏐 Волейбольная площадка' : '🏐 Пляжный волейбол', info: () => `Счёт ${K.score[0]} : ${K.score[1]}\nИграют: ${who([...K.sides[0], ...K.sides[1]])}`, acts: () => [['🏐', 'Играть в волейбол', ACT.volley, K]] });
@@ -72,7 +71,7 @@ for (const p of POLES) addB({ x: p.x, y: p.y + 10, w: 140, h: 240, name: '⚡ С
 for (const b of BEDS) addB({ x: b.x, y: b.y + 20, w: b.w + 60, h: 80, name: '🌷 Клумба', info: () => `Цветов: ${b.f.length} из ${b.n}${b.who ? '\nСажает: ' + b.who.name : ''}`, acts: () => b.f.length < b.n ? [['🌷', 'Кто посадит цветы?', ACT.flowers, b]] : [] });
 addB({ x: 1100, y: 2300, w: 1800, h: 900, name: '🍄 Лес', info: () => `Грибов в лесу: ${MUSH.filter(m => m.on).length}\nСобрано грибов: ${town.mush}`, acts: () => [['🍄', 'Пойти по грибы', ACT.mushroom], ['🌱', 'Сажать ёлочки', ACT.trees]] });
 addB({ x: 6170, y: 2380, w: 500, h: 700, name: '🌲 Питомник', info: () => `Посажено деревьев: ${plantedN('N')}`, acts: () => [['🌱', 'Сажать ёлочки', ACT.trees]] });
-addB({ x: 14500, y: 4500, w: 7000, h: 1100, name: '🏖️ Пляж', info: () => `Купаются: ${who(chars.filter(c => c.act === ACT.swim))}\nЗагорают: ${who(SUNBEDS.map(s => s.who))}`,
+addB({ x: 17500, y: 4500, w: 7000, h: 1100, name: '🏖️ Пляж', info: () => `Купаются: ${who(chars.filter(c => c.act === ACT.swim))}\nЗагорают: ${who(SUNBEDS.map(s => s.who))}`,
   acts: () => [['🏊', 'Купаться', ACT.swim], ['😎', 'Загорать', ACT.sunbathe], ['🏰', 'Строить замок', ACT.sandcastle], ['🐚', 'Собирать ракушки', ACT.shells], ['🌴', 'Сажать пальмы', ACT.trees]] });
 addB({ x: KIOSK.x, y: KIOSK.y + 20, w: 220, h: 240, name: '🍦 Мороженое', info: () => 'Самое вкусное мороженое на юге!', acts: () => [['🍦', 'Кто хочет мороженое?', ACT.icecream]] });
 addB({ x: FIELD.x, y: FIELD.y + 220, w: 1000, h: 520, name: '❄️ Поле для снежков', info: () => `Играют: ${who(chars.filter(c => c.sb))}`, acts: () => [['❄️', 'Играть в снежки', ACT.snowball]] });
@@ -242,7 +241,7 @@ const NAME_RE = n => new RegExp('(^|[^А-Яа-яЁёA-Za-z])' + n.replace(/[.*+?
 function evSpot(type, R) {
   if (type === 'sports') return [STAD.x, STAD.y];
   if (type === 'volleycup') return [COURTS[1].x, COURTS[1].y];
-  if (type === 'surfcup' || type === 'snorkel') return [13300, 4200];
+  if (type === 'surfcup' || type === 'snorkel') return [16300, 4200];
   if (type === 'carnival') return [paradeLead()[0], 2510];
   if (type === 'campfire') { const P = CAMPFIRES[R] || CAMPFIRES.N; return [P.x, P.y]; }
   if (type === 'birthday' && ev.who) return [ev.who.home.x, ev.who.home.y];
@@ -484,29 +483,29 @@ function updatePanel(force) {
 // =====================================================================
 const mini = document.getElementById('mini'), mctx = mini.getContext('2d');
 // the world map: all three towns at once, one under another, at the same scale
-const MINI = { N: [0, 10000], S: [10000, 23000], M: [23000, 32000] }, MROWS = ['N', 'S', 'M'];
-const MK = mini.width / 13000, MROW = mini.height / 3, MY0 = 520;   // world y shown from MY0 down
+const MINI = { N: [0, 13000], S: [13000, 29000], M: [29000, 41000] }, MROWS = ['N', 'S', 'M'];
+const MK = mini.width / 16000, MROW = mini.height / 3, MY0 = 520;   // world y shown from MY0 down
 const MSC = () => MK, mOx = R => (mini.width - (MINI[R][1] - MINI[R][0]) * MK) / 2, mOy = R => MROWS.indexOf(R) * MROW;
 function mkMini(R) {
   const cv2 = document.createElement('canvas'); cv2.width = Math.ceil((MINI[R][1] - MINI[R][0]) * MK); cv2.height = Math.ceil(H * MK);
   const m = cv2.getContext('2d'); m.fillStyle = '#e8eef4'; m.fillRect(0, 0, cv2.width, cv2.height); m.scale(MSC(R), MSC(R)); m.translate(-MINI[R][0], 0);
   if (R === 'M') {
-    m.fillStyle = '#a9d88a'; m.fillRect(23000, 0, 9000, H); m.fillStyle = '#cfe6f2'; m.fillRect(23000, 0, 9000, HOR); m.fillStyle = '#5f9fc8'; m.fillRect(23000, HOR, 1000, H); m.fillRect(24000, SEA_M, 8000, H);
-    m.fillStyle = '#b8b2aa'; m.beginPath(); m.moveTo(28500, 1330); for (let x = 28500; x <= W; x += 50) m.lineTo(x, mY(x)); m.lineTo(W, 1330); m.fill();
+    m.fillStyle = '#a9d88a'; m.fillRect(29000, 0, 12000, H); m.fillStyle = '#cfe6f2'; m.fillRect(29000, 0, 12000, HOR); m.fillStyle = '#5f9fc8'; m.fillRect(29000, HOR, 1000, H); m.fillRect(30000, SEA_M, 11000, H);
+    m.fillStyle = '#b8b2aa'; m.beginPath(); m.moveTo(34500, 1330); for (let x = 34500; x <= W; x += 50) m.lineTo(x, mY(x)); m.lineTo(W, 1330); m.fill();
     m.strokeStyle = '#5f9fc8'; m.lineWidth = 130; m.lineCap = 'round'; m.beginPath(); for (let y = RIV.y0; y <= RIV.y1; y += 60) y === RIV.y0 ? m.moveTo(riverX(y), y) : m.lineTo(riverX(y), y); m.stroke();
-    m.fillStyle = '#4f9e5a'; for (const t of TREES) if (t.x > 23000) { m.beginPath(); m.arc(t.x, t.y - 40, 45, 0, 7); m.fill(); }
-    m.fillStyle = '#c9d2dc'; m.fillRect(24300, ROAD_M - 50, 7600, 100); m.fillStyle = '#c3ccd6'; m.fillRect(M_AIR.x0, M_AIR.y - 40, M_AIR.x1 - M_AIR.x0, 80);
+    m.fillStyle = '#4f9e5a'; for (const t of TREES) if (t.x > 29000) { m.beginPath(); m.arc(t.x, t.y - 40, 45, 0, 7); m.fill(); }
+    m.fillStyle = '#c9d2dc'; m.fillRect(30300, ROAD_M - 50, 7600, 100); m.fillStyle = '#c3ccd6'; m.fillRect(M_AIR.x0, M_AIR.y - 40, M_AIR.x1 - M_AIR.x0, 80);
     for (const sh of SHOPS) if (sh.region === 'M') { m.fillStyle = sh.roof; m.fillRect(sh.x - sh.w / 2, sh.y - 200, sh.w, 200); }
-    m.fillStyle = '#f6c98a'; for (const B of [...SCHOOLS, ...OFFICES, ...CAFES]) if (B.x > 23000) m.fillRect(B.x - 200, B.y - 300, 400, 300);
-    m.strokeStyle = '#8a5a3c'; m.lineWidth = 40; m.beginPath(); m.moveTo(23000, TRACK_Y); m.lineTo(TRACK_X1, TRACK_Y); m.stroke();
+    m.fillStyle = '#f6c98a'; for (const B of [...SCHOOLS, ...OFFICES, ...CAFES]) if (B.x > 29000) m.fillRect(B.x - 200, B.y - 300, 400, 300);
+    m.strokeStyle = '#8a5a3c'; m.lineWidth = 40; m.beginPath(); m.moveTo(29000, TRACK_Y); m.lineTo(TRACK_X1, TRACK_Y); m.stroke();
     return cv2;
   }
   if (R === 'N') {
-    m.fillStyle = '#f2f8fc'; m.fillRect(0, 0, 10000, H); m.fillStyle = '#bfe0f4'; m.fillRect(0, 0, 10000, HOR);
-    m.fillStyle = '#5fa8d8'; m.fillRect(9000, HOR, 1000, H);
+    m.fillStyle = '#f2f8fc'; m.fillRect(0, 0, 13000, H); m.fillStyle = '#bfe0f4'; m.fillRect(0, 0, 13000, HOR);
+    m.fillStyle = '#5fa8d8'; m.fillRect(12000, HOR, 1000, H);
     m.fillStyle = '#ffffff'; m.beginPath(); m.moveTo(0, 1270); for (let x = 0; x <= 2800; x += 50) m.lineTo(x, hillY(x)); m.lineTo(2800, 1270); m.fill(); m.strokeStyle = '#a9cbe3'; m.lineWidth = 20; m.stroke();
     m.fillStyle = '#9fd0ee'; m.beginPath(); m.ellipse(LAKE.x, LAKE.y, LAKE.rx, LAKE.ry, 0, 0, 7); m.fill();
-    m.fillStyle = '#5fa8d8'; m.beginPath(); m.moveTo(4500, H); m.quadraticCurveTo(4800, 4880, 5400, 4890); m.lineTo(9000, 4890); m.lineTo(9000, H); m.fill();
+    m.fillStyle = '#5fa8d8'; m.beginPath(); m.moveTo(4500, H); m.quadraticCurveTo(4800, 4880, 5400, 4890); m.lineTo(12000, 4890); m.lineTo(12000, H); m.fill();
     m.strokeStyle = '#b9c4d0'; m.lineWidth = 90; m.beginPath(); m.moveTo(300, ROAD1); m.lineTo(8700, ROAD1); m.lineTo(8700, ROAD2); m.lineTo(300, ROAD2); m.closePath(); m.moveTo(6450, ROAD1); m.lineTo(6450, 1150); m.stroke();
     m.fillStyle = '#c3ccd6'; m.fillRect(RUNWAY.x0, RUNWAY.y - 40, RUNWAY.x1 - RUNWAY.x0, 80);
     m.fillStyle = '#dde8f2'; m.beginPath(); m.ellipse(SQUARE.x, SQUARE.y, SQUARE.rx, SQUARE.ry, 0, 0, 7); m.fill();
@@ -516,12 +515,12 @@ function mkMini(R) {
     for (const s of SHOPS) { m.fillStyle = s.roof; m.fillRect(s.x - s.w / 2, s.y - 200, s.w, 200); }
     m.fillStyle = '#e88a6a'; m.beginPath(); m.ellipse(STAD.x, STAD.y, STAD.rx + 110, STAD.ry + 80, 0, 0, 7); m.fill(); m.fillStyle = '#eef7fd'; m.fillRect(STAD.x - STAD.rx, STAD.y - STAD.ry, STAD.rx * 2, STAD.ry * 2);
   } else {
-    m.fillStyle = '#b6e290'; m.fillRect(10000, 0, 13000, H); m.fillStyle = '#ffe9b8'; m.fillRect(10000, 0, 13000, HOR); m.fillStyle = '#f0dba2'; m.fillRect(19150, 1260, 2900, SAND_Y - 1260);
-    m.fillStyle = '#f6e3a8'; m.fillRect(11000, SAND_Y, 11000, SEA_S - SAND_Y); m.fillStyle = '#4fc3e8'; m.fillRect(11000, SEA_S, 11000, H); m.fillRect(10000, HOR, 1000, H); m.fillRect(22000, HOR, 1000, H);
+    m.fillStyle = '#b6e290'; m.fillRect(13000, 0, 16000, H); m.fillStyle = '#ffe9b8'; m.fillRect(13000, 0, 16000, HOR); m.fillStyle = '#f0dba2'; m.fillRect(22150, 1260, 2900, SAND_Y - 1260);
+    m.fillStyle = '#f6e3a8'; m.fillRect(14000, SAND_Y, 14000, SEA_S - SAND_Y); m.fillStyle = '#4fc3e8'; m.fillRect(14000, SEA_S, 14000, H); m.fillRect(13000, HOR, 1000, H); m.fillRect(28000, HOR, 1000, H);
     m.fillStyle = '#c3ccd6'; m.fillRect(S_AIR.x0, S_AIR.y - 40, S_AIR.x1 - S_AIR.x0, 80);
-    m.fillStyle = '#f3e6c8'; m.fillRect(11300, 2290, 7400, 420); m.fillStyle = '#d8ccb0'; m.fillRect(11400, ROAD_S - 50, 7250, 100);
+    m.fillStyle = '#f3e6c8'; m.fillRect(14300, 2290, 7400, 420); m.fillStyle = '#d8ccb0'; m.fillRect(14400, ROAD_S - 50, 7250, 100);
     for (const sh of SHOPS) if (sh.region === 'S') { m.fillStyle = sh.roof; m.fillRect(sh.x - sh.w / 2, sh.y - 200, sh.w, 200); }
-    m.fillStyle = '#f6c98a'; for (const B of [...SCHOOLS, ...OFFICES, ...CAFES]) if (B.x > 10000) m.fillRect(B.x - 200, B.y - 300, 400, 300);
+    m.fillStyle = '#f6c98a'; for (const B of [...SCHOOLS, ...OFFICES, ...CAFES]) if (B.x > 13000) m.fillRect(B.x - 200, B.y - 300, 400, 300);
     for (const b of HOTELS) if (b.region === 'S') { m.fillStyle = b.roof; m.fillRect(b.x - b.w / 2, b.y - b.h, b.w, b.h); }
     m.fillStyle = '#5fb36a'; for (const p of PALMS) { m.beginPath(); m.arc(p.x, p.y - 150, 60, 0, 7); m.fill(); }
   }

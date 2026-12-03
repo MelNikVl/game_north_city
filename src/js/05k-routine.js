@@ -74,7 +74,7 @@ function lunchAct(c) {
 const HALLS = [];
 for (const R of REGS) {
   HALLS.push({ kind: 'rail', R, x: STN[R].x - 450, y: 1250, veh: TRAIN });
-  HALLS.push({ kind: 'air', R, x: { N: 8000, S: 16900, M: 26950 }[R], y: 1360, veh: JET });
+  HALLS.push({ kind: 'air', R, x: { N: 8000, S: 19900, M: 32950 }[R], y: 1360, veh: JET });
 }
 for (const h of HALLS) {
   h.seats = []; for (let b = 0; b < 3; b++) for (let s = 0; s < 2; s++) h.seats.push({ x: h.x - 120 + b * 120 + (s ? 22 : -22), y: h.y - 6, who: null });

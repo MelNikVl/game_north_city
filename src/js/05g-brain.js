@@ -7,15 +7,16 @@
 // night, storms and tiredness still come first. With no answer (no login, no key, no network)
 // nothing changes: the animals live by the usual rules.
 // MVP: northern town, first 5 animals. ?brain=0 turns it off.
-const BRAIN = { on: false, town: 'N', size: 5, day: 0, busy: false, tries: 0, retryT: 0,
+const BRAIN = { on: false, town: 'N', size: 5, day: 0, days: {}, tries: 0, tryN: {}, retryN: {}, busy: false, retryT: 0,
   stats: { asked: 0, ok: 0, fail: 0, steps: 0, done: 0, skipped: 0 }, last: null };
-const brainCast = () => chars.filter(c => c.homeReg === BRAIN.town && !c.newcomer).slice(0, BRAIN.size);
+// every town gets plans; each day five other animals of the town get one (so everybody gets a turn)
+const brainCast = (R = BRAIN.town) => { const L = chars.filter(c => c.homeReg === R && !c.newcomer); if (!L.length) return []; const o = (gameDay() * BRAIN.size) % L.length; return [...L, ...L].slice(o, o + Math.min(BRAIN.size, L.length)); };
 async function brainInit() {
   if (Q.get('brain') === '0') return;
   try { const r = await fetch('api/brain/status', { cache: 'no-store' }); if (r.ok) BRAIN.on = !!(await r.json()).on; } catch (e) { BRAIN.on = false; }
 }
-function brainState() {
-  const R = BRAIN.town, cast = brainCast();
+function brainState(R = BRAIN.town) {
+  const cast = brainCast(R);
   const acts = Object.values(ACT).filter(a => a.auto !== false && !a.event && a.short && cast.some(c => rg(c) === R && regionOk(a, c)))
     .map(a => ({ k: a.key, n: a.short }));
   const short = Object.keys(RES).filter(k => STORE[R][k] < RES[k].target * .4).map(k => RES[k].ru);
@@ -29,20 +30,20 @@ function brainState() {
       friends: bestFriends(c, 4).map(([o]) => o.name), mem: c.mem.slice(-5).map(m => m.text) })),
   };
 }
-async function brainAsk() {
-  BRAIN.busy = true; BRAIN.tries++; BRAIN.stats.asked++;
+async function brainAsk(R = BRAIN.town) {
+  BRAIN.busy = true; BRAIN.town = R; BRAIN.tryN[R] = (BRAIN.tryN[R] || 0) + 1; BRAIN.stats.asked++;
   const day = gameDay(); let res = null;
   try {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 40000);
     const r = await fetch('api/brain', { method: 'POST', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'plan', data: brainState() }) });
+      body: JSON.stringify({ kind: 'plan', data: brainState(R) }) });
     clearTimeout(to); res = r.ok ? await r.json() : null;
   } catch (e) { res = null; }
   BRAIN.busy = false; BRAIN.last = res;
-  if (!res || !res.plans) { BRAIN.stats.fail++; BRAIN.retryT = T + 90; if (res && res.error === 'limit') BRAIN.tries = 9; return; }
+  if (!res || !res.plans) { BRAIN.stats.fail++; BRAIN.retryN[R] = T + 90; if (res && res.error === 'limit') for (const r of REGS) BRAIN.tryN[r] = 9; return; }
   if (gameDay() !== day) return;            // the answer came too late: that day is over
-  BRAIN.stats.ok++; BRAIN.day = day;
-  brainApply(res);
+  BRAIN.stats.ok++; BRAIN.day = day; BRAIN.days[R] = day;
+  BRAIN.town = R; brainApply(res);
 }
 // check every step against the game once more and give it to the animal
 function brainApply(res) {
@@ -84,11 +85,11 @@ function brainTick() {
   talkTick();
   if (!BRAIN.on || !started || BRAIN.busy) return;
   const d = gameDay();
-  if (BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tries = 0; BRAIN.retryT = 0; DIRECTOR.tries = 0; DIRECTOR.retryT = 0; brainNewDay(); directorMorning(); }
+  if (BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tryN = {}; BRAIN.retryN = {}; DIRECTOR.tries = 0; DIRECTOR.retryT = 0; brainNewDay(); directorMorning(); }
   directorTick(); if (BRAIN.busy) return;
-  if (BRAIN.day === d || BRAIN.tries >= 2 || T < BRAIN.retryT) return;
-  if (tod(BRAIN.town).name === 'night') return;      // plans are made for the day ahead, not at night
-  brainAsk();
+  pulseTick(); if (BRAIN.busy || PULSE.busy) return;
+  // plans for every town, one town at a time; plans are made for the day ahead, not at night
+  for (const R of REGS) if (BRAIN.days[R] !== d && (BRAIN.tryN[R] || 0) < 2 && T >= (BRAIN.retryN[R] || 0) && tod(R).name !== 'night') { brainAsk(R); return; }
 }
 
 // ---------- talks: two animals have tea, the AI writes their talk ----------
@@ -201,4 +202,72 @@ function directorTick() {
   if (DIRECTOR.busy || DIRECTOR.day === gameDay() || DIRECTOR.tries >= 2 || T < DIRECTOR.retryT) return;
   if (tod().name !== 'evening') return;
   directorAsk();
+}
+
+// ---------- the town host: during the day the AI starts things on its own ----------
+// Every ~2.5 minutes of play (in the town on screen) the AI looks at who is free, who is sad,
+// who has quarrelled and what is going on, and starts one or two things right now: a show in
+// the park theatre, stories, a drawing lesson, games, the inventors' club, a ride in the park,
+// a visit, making up, a fair. Every name and every action is checked here again.
+const PULSE = { nextT: 90, busy: false, stats: { asked: 0, ok: 0, fail: 0, done: 0 }, last: null };
+function pulseMenu(R) {
+  const m = {}, free = s => SPOTS.some(p => p.R === R && SPOT_KINDS[p.type].includes(s) && !p.G);
+  if (PARKS[R] && !PARKS[R].stage.G) m.show = 'представление в театре парка (play — спектакль, magic — фокусы, concert — концерт)';
+  if (free('circle')) m.circle = 'посиделки с историями у костра или в беседке';
+  if (free('lesson')) m.lesson = 'урок рисования, первый — учитель';
+  if (free('game')) m.game = 'общие игры: море волнуется, прятки, догонялки';
+  if (free('lego')) m.lego = 'клуб изобретателей: собрать новое из конструктора';
+  if (PARKS[R]) m.park = 'пойти вместе кататься в парк развлечений';
+  m.visit = 'первый идёт в гости ко второму';
+  if (chars.some(c => c.homeReg === R && c.makeUpWith)) m.makeup = 'помирить двоих из quarrels: посидеть вместе';
+  if (!ev.type && !ev.prep) m.fair = 'ярмарка на площади';
+  return m;
+}
+function pulseFree(R) {
+  return chars.filter(c => rg(c) === R && !c.hidden && !c.sleeping && !c.trip && !c.ordered && !c.order && !c.hangG && !(c.act && c.act.event) && (isFree(c) || canInterrupt(c)));
+}
+function pulseTick() {
+  if (PULSE.busy || T < PULSE.nextT) return;
+  const R = viewRegion(); CUR_R = R; const tn = tod(R).name; CUR_R = viewRegionSafe();
+  if (tn === 'night' || weather(R).bad) { PULSE.nextT = T + 30; return; }
+  PULSE.nextT = T + 150; pulseAsk(R);
+}
+async function pulseAsk(R) {
+  const free = pulseFree(R); if (free.length < 3) return;
+  PULSE.busy = true; PULSE.stats.asked++; let res = null;
+  try {
+    CUR_R = R; const t = tod(R); CUR_R = viewRegionSafe();
+    const data = { lang: LANG, town: REG[R].name, time: TOD_RU[t.name][1], weather: weather(R).ru,
+      free: free.slice(0, 15).map(c => ({ name: c.name, species: c.spec.ru, traits: c.traits.map(x => TRAITS[x] ? TRAITS[x].ru : x), mood: mood(c)[1],
+        friends: bestFriends(c, 3).map(([o]) => o.name), lacks: NEEDS.filter(([k]) => c.needs[k] < .3).map(([, , ru]) => ru.toLowerCase()).join(', ') })),
+      quarrels: [...new Set(chars.filter(c => c.homeReg === R && c.makeUpWith).map(c => [c.name, c.makeUpWith.name].sort().join(' и ')))],
+      going_on: GS.filter(G => G.R === R && !G.done).map(G => `${HANG_NAME[G.kind]}: ${G.who.map(c => c.name).join(', ')}`),
+      news: STORY.filter(e => e.R === R).slice(-5).map(e => e.text), menu: pulseMenu(R) };
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+    const r = await fetch('api/brain', { method: 'POST', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'pulse', data }) });
+    clearTimeout(to); res = r.ok ? await r.json() : null;
+  } catch (e) { res = null; }
+  PULSE.busy = false; PULSE.last = res;
+  if (!res || !Array.isArray(res.do)) { PULSE.stats.fail++; if (res && res.error === 'limit') PULSE.nextT = T + 1e9; return; }
+  PULSE.stats.ok++; pulseApply(R, res.do);
+}
+function pulseApply(R, list) {
+  const byName = new Map(pulseFree(R).map(c => [c.name, c]));
+  for (const x of list) {
+    const who = (x.who || []).map(n => byName.get(n)).filter(Boolean); if (!who.length) continue;
+    const [a, b] = who; let ok = false; CUR_R = R;
+    try {
+      if (x.what === 'show' && PARKS[R] && !PARKS[R].stage.G) { SHOW_NEXT = x.sub || null; const G = hangStart(PARKS[R].stage, 'show', false, [a]); if (G) { for (const o of who.slice(1, G.sub === 'magic' ? 2 : 3)) if (!G.cast.includes(o)) G.cast.push(o); ok = true; } SHOW_NEXT = null; }
+      else if (['circle', 'lesson', 'game', 'lego'].includes(x.what)) { const sp = nearSpot(a, x.what); if (sp) ok = !!hangStart(sp, x.what, false, who); }
+      else if (x.what === 'park' && PARKS[R] && ACT.park.can(a)) { for (const o of who) { if (o.task && canInterrupt(o)) interrupt(o); o.invite = { act: ACT.park, target: null }; } ok = true; }
+      else if (x.what === 'visit' && b && ACT.visit.can(a, b)) { if (a.task && canInterrupt(a)) interrupt(a); a.invite = { act: ACT.visit, target: b }; ok = true; }
+      else if (x.what === 'makeup') {   // the two who quarrelled (and whoever else the AI named, to help)
+        const p = who.find(o => o.makeUpWith && who.includes(o.makeUpWith)), q = p && p.makeUpWith;
+        const sp = p && nearSpot(p, 'circle'); if (sp) ok = !!hangStart(sp, 'circle', false, [p, q, ...who.filter(o => o !== p && o !== q)]);
+      }
+      else if (x.what === 'fair' && !ev.type && !ev.prep) { startEvent('fair', null, R); ok = ev.type === 'fair'; }
+    } catch (e) { reportErr(e); }
+    CUR_R = viewRegionSafe();
+    if (ok) { PULSE.stats.done++; chronicle('✨', x.text || `${who.map(c => c.name).join(', ')}: ${x.what}`, R); }
+  }
 }

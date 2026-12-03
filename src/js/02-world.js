@@ -60,15 +60,15 @@ const chars = CAST.map(([sp, name, tr], i) => {
   else if (sp === 'bear') { hx = 3600 + k * 440; hy = 3300; }
   else if (sp === 'deer') { hx = 1300 + k * 440; hy = 3810; }
   else if (sp === 'seal') { hx = 5700 + k * 440; hy = 4720; }
-  else if (sp === 'monkey') { hx = 11800 + k * 700; hy = 3050; }
-  else if (sp === 'turtle') { hx = 15350 + k * 700; hy = 3050; }
-  else if (sp === 'panda') { hx = 19600 + k * 650; hy = 1950; }
-  else if (sp === 'camel') { hx = 19750 + k * 780; hy = 2720; }
-  else if (sp === 'snake') { hx = 19750 + k * 780; hy = 3320; }
-  else if (sp === 'fox') { hx = 24600 + k * 800; hy = 3400; }
-  else if (sp === 'hedgehog') { hx = 27800 + k * 800; hy = 3400; }
-  else if (sp === 'owl') { hx = 24600 + k * 800; hy = 4100; }
-  else { hx = 27800 + k * 800; hy = 4100; }
+  else if (sp === 'monkey') { hx = 14800 + k * 700; hy = 3050; }
+  else if (sp === 'turtle') { hx = 18350 + k * 700; hy = 3050; }
+  else if (sp === 'panda') { hx = 22600 + k * 650; hy = 1950; }
+  else if (sp === 'camel') { hx = 22750 + k * 780; hy = 2720; }
+  else if (sp === 'snake') { hx = 22750 + k * 780; hy = 3320; }
+  else if (sp === 'fox') { hx = 30600 + k * 800; hy = 3400; }
+  else if (sp === 'hedgehog') { hx = 33800 + k * 800; hy = 3400; }
+  else if (sp === 'owl') { hx = 30600 + k * 800; hy = 4100; }
+  else { hx = 33800 + k * 800; hy = 4100; }
   return mkChar(sp, name, tr, hx, hy, i);
 });
 // one animal with its own house (also used for newcomers who move in later)
@@ -120,29 +120,29 @@ addTrees(10, 5300, 2800, 5900, 4300, [[STAD.x, STAD.y, 650]]);
 addTrees(6, 100, 4500, 1200, 5100);
 TREES.push(...[[2050, 1450], [6000, 1300], [6300, 2000], [3950, 1350], [5100, 1350]].map(([x, y]) => ({ x, y, s: 1.1, ph: 1 })));
 const treeOkM = (x, y) => {
-  if (x < 24200 || x > 31900 || y > SEA_M - 60) return false;
-  if (x > 28500 && y < mY(x) + 120) return false;
+  if (x < 30200 || x > 37900 || y > SEA_M - 60) return false;
+  if (x > 34500 && y < mY(x) + 120) return false;
   if (inRiver(x, y, 130) || (y < RIV.y0 && Math.abs(x - RIV.x) < 140)) return false;   // keep the river banks clear
   if ([2200, 3790].some(by => Math.abs(y - by) < 170) && Math.abs(x - RIV.x) < 430) return false;   // and the footbridge places (05h-bridge.js)
-  const BL = [[24400, 1250, 26400, 1760], [25350, 1000, 25650, 3000], [26950, 1850, 28250, 2420], [26300, 1000, 28700, 1180], [24400, 2480, 27500, 2830], [29150, 1950, 29850, 2400], [28100, 1450, 28800, 1800],
-    [30700, 2050, 31700, 2420], [29800, 1500, 31600, 1880], [24300, ROAD_M - 90, 31900, ROAD_M + 90], [30600, 3020, 31950, 3200]];
+  const BL = [[30400, 1250, 32400, 1760], [31350, 1000, 31650, 3000], [32950, 1850, 34250, 2420], [32300, 1000, 34700, 1180], [30400, 2480, 33500, 2830], [35150, 1950, 35850, 2400], [34100, 1450, 34800, 1800],
+    [36700, 2050, 37700, 2420], [35800, 1500, 37600, 1880], [30300, ROAD_M - 90, 37900, ROAD_M + 90], [36600, 3020, 37950, 3200]];
   if (BL.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) return false;
   if (houses.some(h => h.region === 'M' && dist(x, y, h.x, h.y - 40) < 250)) return false;
   return true;
 };
-for (let tries = 0, n = 0; n < 75 && tries < 5000; tries++) { const x = srnd(24200, 31900), y = srnd(1250, 4500); if (treeOkM(x, y) && !TREES.some(t => dist(x, y, t.x, t.y) < 130)) { TREES.push({ x, y, s: srnd(.9, 1.35), ph: srnd(0, 6), leaf: srnd() < .45, col: ['#6bbf5a', '#7fcf6a', '#e8a04a', '#5fae58'][Math.floor(srnd(0, 4))], apples: srnd() < .2 }); n++; } }
+for (let tries = 0, n = 0; n < 75 && tries < 5000; tries++) { const x = srnd(30200, 37900), y = srnd(1250, 4500); if (treeOkM(x, y) && !TREES.some(t => dist(x, y, t.x, t.y) < 130)) { TREES.push({ x, y, s: srnd(.9, 1.35), ph: srnd(0, 6), leaf: srnd() < .45, col: ['#6bbf5a', '#7fcf6a', '#e8a04a', '#5fae58'][Math.floor(srnd(0, 4))], apples: srnd() < .2 }); n++; } }
 const LAMPS = [];
 for (let x = 500; x < 8700; x += 700) LAMPS.push({ x, y: 2598 }, { x: x + 350, y: 2725 });
 for (let x = 700; x < 8500; x += 800) LAMPS.push({ x, y: 3436 });
 for (const [x, y] of [[4000, 1860], [5000, 1860], [4000, 2260], [5000, 2260], [1700, 4120], [2900, 4120], [6600, 1500], [8000, 2420]]) LAMPS.push({ x, y });
 for (const l of LAMPS) l.pole = poleOf(l.x);
-const TORCHES = []; for (let x = 11700; x < 18600; x += 650) TORCHES.push({ x, y: 2740 }, { x: x + 320, y: 3345 });
+const TORCHES = []; for (let x = 14700; x < 21600; x += 650) TORCHES.push({ x, y: 2740 }, { x: x + 320, y: 3345 });
 for (const t of TORCHES) t.pole = poleOf(t.x);
 // palms in the summer town
 const PALMS = [];
 function palmOk(x, y) {
-  if (x < 11300 || x > 21900 || y > SEA_S - 40) return false;
-  if (dist(x, y, 20600, 1450) < 340 || (x > 19150 && y > 3380 && y < 3600) || (x > 19500 && x < 21000 && y > 3700 && y < 4150) || (x > 17700 && x < 18700 && y > 3700 && y < 4100)) return false;
+  if (x < 14300 || x > 24900 || y > SEA_S - 40) return false;
+  if (dist(x, y, 23600, 1450) < 340 || (x > 22150 && y > 3380 && y < 3600) || (x > 22500 && x < 24000 && y > 3700 && y < 4150) || (x > 20700 && x < 21700 && y > 3700 && y < 4100)) return false;
   if (houses.some(h => h.region === 'S' && dist(x, y, h.x, h.y - 40) < 260)) return false;
   if (HOTELS.some(b => b.region === 'S' && Math.abs(x - b.x) < b.w / 2 + 60 && y > b.y - 120 && y < b.y + 120)) return false;
   if (LOGHOUSES.some(l => l.region === 'S' && dist(x, y, l.x, l.y) < 260)) return false;
@@ -150,21 +150,21 @@ function palmOk(x, y) {
   if (Math.abs(y - SEA_S + 300) < 330 && x > SANDZONE[0] - 100 && x < SANDZONE[2] + 100) return false;
   const K = COURTS[1]; if (Math.abs(x - K.x) < K.w / 2 + 120 && Math.abs(y - K.y) < 200) return false;
   if (y < 1720 && y > 820) return false;
-  if ([[11550, 1880, 12050, 2300], [12500, 1880, 13000, 2300], [13650, 1880, 14150, 2300], [15650, 1880, 16350, 2300], [17850, 1950, 18550, 2450], [16650, 2080, 17950, 2780], [11300, 3380, 18800, 3700]].some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) return false;
-  if (y > 2200 && y < 2760 && x > 13700 && x < 15000) return false;
+  if ([[14550, 1880, 15050, 2300], [15500, 1880, 16000, 2300], [16650, 1880, 17150, 2300], [18650, 1880, 19350, 2300], [20850, 1950, 21550, 2450], [19650, 2080, 20950, 2780], [14300, 3380, 21800, 3700]].some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) return false;
+  if (y > 2200 && y < 2760 && x > 16700 && x < 18000) return false;
   return !PALMS.some(p => dist(x, y, p.x, p.y) < 150);
 }
-for (let tries = 0, n = 0; n < 60 && tries < 5000; tries++) { const x = srnd(11300, 21900), y = srnd(1750, SEA_S - 60); if (palmOk(x, y)) { PALMS.push({ x, y, s: srnd(.85, 1.25), ph: srnd(0, 6), g: 1 }); n++; } }
+for (let tries = 0, n = 0; n < 60 && tries < 5000; tries++) { const x = srnd(14300, 24900), y = srnd(1750, SEA_S - 60); if (palmOk(x, y)) { PALMS.push({ x, y, s: srnd(.85, 1.25), ph: srnd(0, 6), g: 1 }); n++; } }
 // mushrooms (north forest) & shells (beach)
 const MUSH = [];
-for (const t of TREES) if (MUSH.length < 60 && ((t.x < 2000 && t.y > 1400) || (t.x > 7800 && t.x < 9000 && t.y > 2850) || (t.x > 24000 && srnd() < .5)) && srnd() < .6) MUSH.push({ x: t.x + srnd(-70, 70), y: t.y + srnd(14, 46), on: srnd() < .7, t: srnd(10, 80), res: null, red: srnd() < .5 });
+for (const t of TREES) if (MUSH.length < 60 && ((t.x < 2000 && t.y > 1400) || (t.x > 7800 && t.x < 12000 && t.y > 2850) || (t.x > 30000 && srnd() < .5)) && srnd() < .6) MUSH.push({ x: t.x + srnd(-70, 70), y: t.y + srnd(14, 46), on: srnd() < .7, t: srnd(10, 80), res: null, red: srnd() < .5 });
 const BERRIES = [];
-for (let tries = 0; BERRIES.length < 22 && tries < 3000; tries++) { const x = srnd(24300, 31800), y = srnd(1300, 4450); if (treeOkM(x, y) && !TREES.some(t => dist(x, y, t.x, t.y) < 70)) BERRIES.push({ x, y, on: srnd() < .75, t: srnd(10, 80), res: null, red: srnd() < .6 }); }
+for (let tries = 0; BERRIES.length < 22 && tries < 3000; tries++) { const x = srnd(30300, 37800), y = srnd(1300, 4450); if (treeOkM(x, y) && !TREES.some(t => dist(x, y, t.x, t.y) < 70)) BERRIES.push({ x, y, on: srnd() < .75, t: srnd(10, 80), res: null, red: srnd() < .6 }); }
 const SHELLS = [];
-for (let i = 0; i < 36; i++) SHELLS.push({ x: srnd(11600, 21800), y: srnd(SEA_S - 150, SEA_S - 30), on: srnd() < .7, t: srnd(10, 80), res: null, red: srnd() < .5 });
+for (let i = 0; i < 36; i++) SHELLS.push({ x: srnd(14600, 24800), y: srnd(SEA_S - 150, SEA_S - 30), on: srnd() < .7, t: srnd(10, 80), res: null, red: srnd() < .5 });
 // flower beds
 const BEDS = houses.map(h => ({ x: h.x + 70, y: h.y + 46, w: 110, n: 5, f: [], who: null, region: h.region }));
-BEDS.push(...[[4250, 2330], [4750, 2330], [14050, 2620], [14550, 2620]].map(([x, y]) => ({ x, y, w: 160, n: 7, f: [], who: null, region: regionOf(x) })));
+BEDS.push(...[[4250, 2330], [4750, 2330], [17050, 2620], [17550, 2620]].map(([x, y]) => ({ x, y, w: 160, n: 7, f: [], who: null, region: regionOf(x) })));
 for (const b of BEDS) if (srnd() < .45) { const n = 2 + Math.floor(srnd(0, 3)); for (let k = 0; k < n; k++) b.f.push({ dx: -b.w / 2 + k * b.w / (b.n - 1), col: SCARF[Math.floor(srnd(0, 10))], kind: Math.floor(srnd(0, 3)), g: 1, life: srnd(60, 240) }); }
 
 // ---------- things that can break ----------
@@ -189,7 +189,7 @@ const PLANEFIX = addFix({ kind: 'plane', get x() { return plane.x; }, get y() { 
 for (const h of houses.filter(h => ['bear', 'monkey', 'turtle', 'panda', 'owl', 'beaver'].includes(h.sp))) h.fix = addFix({ kind: 'wood', h, x: h.x, y: h.y, wpos: () => [h.x + 160, h.y + 40, -1], fetchPos: () => [h.x + 255, h.y + 75], climbH: (h.sp === 'monkey' || h.sp === 'owl') ? 150 : 70 });
 for (const L of LOGHOUSES) L.fix = addFix({ kind: 'wood', h: L, lh: L, x: L.x, y: L.y, wpos: () => [L.x + 150, L.y + 40, -1], fetchPos: () => [L.x + 240, L.y + 70], climbH: 80 });
 function addCar(color, region = 'N') {
-  const i = cars.filter(k => k.region === region).length, hx = region === 'N' ? 620 + i * 200 : region === 'S' ? 11550 + i * 220 : 30780 + i * 220, hy = region === 'N' ? 2575 : region === 'S' ? 3640 : 3115;
+  const i = cars.filter(k => k.region === region).length, hx = region === 'N' ? 620 + i * 200 : region === 'S' ? 14550 + i * 220 : 36780 + i * 220, hy = region === 'N' ? 2575 : region === 'S' ? 3640 : 3115;
   const car = { x: hx, y: hy, home: { x: hx, y: hy }, region, dir: 1, color, rider: null, res: null, wheel: 0 };
   cars.push(car); car.fix = addFix({ kind: 'car', car, get x() { return car.x; }, get y() { return car.y; }, wpos: () => [car.x + 78, car.y + 8, -1] }); return car;
 }

@@ -135,7 +135,7 @@ ACT.hut = { label: '🌲 строит шалаш', icon: '🛖', short: 'Стр�
     } finally { s.spots[k] = null; c.prop = null; c.pose = 'stand'; }
   } };
 
-function carPath(car) { const hx = car.home.x; if (car.region === 'M') return [[hx, ROAD_M], [24400, ROAD_M], [31800, ROAD_M], [hx, ROAD_M], [hx, car.home.y]]; if (car.region === 'S') return [[hx, ROAD_S], [21800, ROAD_S], [11400, ROAD_S], [hx, ROAD_S], [hx, car.home.y]]; return [[hx, ROAD1], ...CAR_LOOP, [hx, ROAD1], [hx, car.home.y]]; }
+function carPath(car) { const hx = car.home.x; if (car.region === 'M') return [[hx, ROAD_M], [30400, ROAD_M], [37800, ROAD_M], [hx, ROAD_M], [hx, car.home.y]]; if (car.region === 'S') return [[hx, ROAD_S], [24800, ROAD_S], [14400, ROAD_S], [hx, ROAD_S], [hx, car.home.y]]; return [[hx, ROAD1], ...CAR_LOOP, [hx, ROAD1], [hx, car.home.y]]; }
 function* drive(car, c, tx, ty) {
   let v = 40;
   while (true) {
@@ -149,7 +149,7 @@ function* drive(car, c, tx, ty) {
   car.x = tx; car.y = ty;
 }
 const carsIn = c => cars.filter(k => !k.res && k.fix.state === 'ok' && k.region === rg(c));
-ACT.car = { label: '🚗 едет на машине', icon: '🚗', short: 'Машина', w: .9, interruptible: false, at: c => rg(c) === 'N' ? [700, 2575] : rg(c) === 'S' ? [11800, 3640] : [31000, 3115], can: c => carsIn(c).length > 0, *run(c, tg) {
+ACT.car = { label: '🚗 едет на машине', icon: '🚗', short: 'Машина', w: .9, interruptible: false, at: c => rg(c) === 'N' ? [700, 2575] : rg(c) === 'S' ? [14800, 3640] : [37000, 3115], can: c => carsIn(c).length > 0, *run(c, tg) {
   const car = (tg && !tg.res && tg.fix.state === 'ok') ? tg : nearest(carsIn(c), c); if (!car) return; car.res = c;
   try {
     yield* walkTo(c, car.x - 20, car.y - 6); c.hidden = true; car.rider = c; say(c, 'Би-би!'); yield* wait(.6);
@@ -190,12 +190,12 @@ ACT.plane = { label: '✈️ летит на самолёте', icon: '✈️', 
     c.hidden = false; c.x = 6960; c.y = 1125; c.pose = 'stand';
   }
 } };
-ACT.para = { label: '🪂 прыгает с парашютом', icon: '🪂', short: 'Парашют', w: .8, interruptible: false, at: c => rg(c) === 'N' ? [8600, 1100] : [17300, 1150], can: c => rg(c) !== 'M' && !dropPlane.res && !weather(rg(c)).bad, *run(c) {   // the mountains have no drop plane
+ACT.para = { label: '🪂 прыгает с парашютом', icon: '🪂', short: 'Парашют', w: .8, interruptible: false, at: c => rg(c) === 'N' ? [8600, 1100] : [20300, 1150], can: c => rg(c) !== 'M' && !dropPlane.res && !weather(rg(c)).bad, *run(c) {   // the mountains have no drop plane
   dropPlane.res = true; const R = rg(c);
   try {
-    if (R === 'N') yield* walkTo(c, 8650, 1110); else yield* walkTo(c, 17350, 1150); c.hidden = true; yield* wait(1.5);
-    const dx = R === 'N' ? rnd(3900, 5100) : rnd(13600, 16800), ly = R === 'N' ? rnd(1300, 1450) : rnd(2360, 2640);
-    dropPlane.on = true; dropPlane.x = R === 'N' ? 9200 : 19200; dropPlane.end = R === 'N' ? -300 : 10600; dropPlane.y = 220;
+    if (R === 'N') yield* walkTo(c, 8650, 1110); else yield* walkTo(c, 20350, 1150); c.hidden = true; yield* wait(1.5);
+    const dx = R === 'N' ? rnd(3900, 5100) : rnd(16600, 19800), ly = R === 'N' ? rnd(1300, 1450) : rnd(2360, 2640);
+    dropPlane.on = true; dropPlane.x = R === 'N' ? 12200 : 22200; dropPlane.end = R === 'N' ? -300 : 13600; dropPlane.y = 220;
     while (dropPlane.x > dx) { c.x = dropPlane.x; c.y = dropPlane.y; yield; }
     c.hidden = false; c.pose = 'para'; c.chute = 0; c.x = dx; c.y = dropPlane.y + 40; c.dir = -1; say(c, 'Прыгаю!');
     let ox = 0;
@@ -497,7 +497,7 @@ ACT.flowers = { label: '🌷 сажает цветы', icon: '🌷', short: 'С�
       say(c, 'Какая красивая клумба!'); c.pose = 'wave'; c.prop = null; yield* wait(1.5);
     } finally { b.who = null; c.prop = null; c.pose = 'stand'; }
   } };
-const PLANT_Z = { M: [[24300, 1300, 28400, 1600], [24300, 3480, 31800, 3650], [28250, 1900, 28750, 2600]], N: [[5960, 1720, 6380, 2360], [2560, 1300, 2950, 2150], [6600, 2780, 7700, 3380], [150, 2900, 1000, 4100]], S: [[11400, 3600, 18600, 4150], [11400, 1760, 18600, 2200]] };
+const PLANT_Z = { M: [[30300, 1300, 34400, 1600], [30300, 3480, 37800, 3650], [34250, 1900, 34750, 2600]], N: [[5960, 1720, 6380, 2360], [2560, 1300, 2950, 2150], [6600, 2780, 7700, 3380], [150, 2900, 1000, 4100]], S: [[14400, 3600, 21600, 4150], [14400, 1760, 21600, 2200]] };
 const plantedN = R => (R === 'S' ? PALMS : TREES).filter(t => t.planted && regionOf(t.x) === R).length;
 function plantSpot(R) {
   for (let i = 0; i < 30; i++) {
@@ -506,7 +506,7 @@ function plantSpot(R) {
   }
   return null;
 }
-ACT.trees = { label: '🌲 сажает деревья', icon: '🌱', short: 'Сажать деревья', w: .6, can: c => plantedN(rg(c)) < 30, at: c => rg(c) === 'N' ? [6150, 2000] : rg(c) === 'S' ? [14000, 3800] : [26000, 1450],
+ACT.trees = { label: '🌲 сажает деревья', icon: '🌱', short: 'Сажать деревья', w: .6, can: c => plantedN(rg(c)) < 30, at: c => rg(c) === 'N' ? [6150, 2000] : rg(c) === 'S' ? [17000, 3800] : [32000, 1450],
   labelFn: c => rg(c) === 'S' ? '🌴 сажает пальмы' : rg(c) === 'M' ? '🌳 сажает деревья' : '🌲 сажает ёлочки',
   *run(c) {
     const R = rg(c);
@@ -661,7 +661,7 @@ function updateCourt(K) {
 }
 // ---------- summer town ----------
 function* swimTo(c, x, y) { while (true) { const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy), sp = c.speed * .55 * DT; if (d <= sp) { c.x = x; c.y = y; return; } c.x += dx / d * sp; c.y += dy / d * sp; if (Math.abs(dx) > 1) c.dir = dx > 0 ? 1 : -1; c.pose = 'swim'; yield; } }
-ACT.swim = { label: '🏊 купается в море', icon: '🏊', short: 'Купаться', w: 1.4, region: 'S', at: () => [14000, 4500], can: () => !isNight(), *run(c) {
+ACT.swim = { label: '🏊 купается в море', icon: '🏊', short: 'Купаться', w: 1.4, region: 'S', at: () => [17000, 4500], can: () => !isNight(), *run(c) {
   try {
     const x0 = clamp(c.x + rnd(-600, 600), SWIM[0], SWIM[2]);
     yield* walkTo(c, x0, SEA_S + 50); say(c, pick(['Плюх!', 'Водичка тёплая!', 'Ура, море!']));
@@ -675,7 +675,7 @@ ACT.swim = { label: '🏊 купается в море', icon: '🏊', short: '�
     yield* swimTo(c, c.x, SEA_S + 50); c.pose = 'stand'; say(c, 'Хорошо искупался!'); yield* wait(1);
   } finally { c.pose = 'stand'; if (c.y > SEA_S + 30) c.y = SEA_S - 10; }
 } };
-ACT.sunbathe = { label: '😎 загорает на пляже', icon: '😎', short: 'Загорать', w: 1.1, region: 'S', at: () => [12800, 3880], can: () => SUNBEDS.some(s => !s.who) && !isNight(), *run(c, tg) {
+ACT.sunbathe = { label: '😎 загорает на пляже', icon: '😎', short: 'Загорать', w: 1.1, region: 'S', at: () => [15800, 3880], can: () => SUNBEDS.some(s => !s.who) && !isNight(), *run(c, tg) {
   const s = tg && SUNBEDS.includes(tg) && !tg.who ? tg : pick(SUNBEDS.filter(s => !s.who)); if (!s) return; s.who = c;
   try {
     yield* walkTo(c, s.x + 44, s.y + 8); c.x = s.x; c.y = s.y; c.pose = 'lie'; c.hat = 'shades'; c.dir = 1;
@@ -683,7 +683,7 @@ ACT.sunbathe = { label: '😎 загорает на пляже', icon: '😎', s
     yield* chatter(c, rnd(18, 28), ['Ммм, тепло…', 'Солнышко!', 'Хр-р… ой, задремал', 'Красота!'], .04);
   } finally { s.who = null; c.pose = 'stand'; c.hat = null; c.y = s.y + 16; }
 } };
-ACT.sandcastle = { label: '🏰 строит замок из песка', icon: '🏰', short: 'Замок из песка', w: 1, region: 'S', at: () => [15300, 3900], can: () => true, *run(c) {
+ACT.sandcastle = { label: '🏰 строит замок из песка', icon: '🏰', short: 'Замок из песка', w: 1, region: 'S', at: () => [18300, 3900], can: () => true, *run(c) {
   let sm = null;
   try {
     let x, y, tries = 0;
@@ -721,7 +721,7 @@ ACT.prepare = { label: '🎀 готовит праздник', icon: '🎀', sho
     } finally { c.prop = null; c.pose = 'stand'; }
   } };
 // ---------- football in two towns (at least 4 players), spectators ----------
-const STAD_S = { x: 20250, y: 3940, rx: 360, ry: 140, beach: true, ball: { x: 20250, y: 3940, vx: 0, vy: 0, z: 0, vz: 0, last: null }, score: [0, 0], team: [[], []], idle: 0, goalFx: 0, watchers: 0 };
+const STAD_S = { x: 23250, y: 3940, rx: 360, ry: 140, beach: true, ball: { x: 23250, y: 3940, vx: 0, vy: 0, z: 0, vz: 0, last: null }, score: [0, 0], team: [[], []], idle: 0, goalFx: 0, watchers: 0 };
 STAD_S.goals = [STAD_S.x - STAD_S.rx + 14, STAD_S.x + STAD_S.rx - 14];
 STAD.watchers = 0;
 const STADS = [STAD, STAD_S], stadOf = R => STADS.find(S => regionOf(S.x) === R);
@@ -792,7 +792,7 @@ ACT.watch = { label: '📣 болеет за команду', icon: '📣', auto
   } finally { S.watchers--; if (seat) seat.who = null; c.pose = 'stand'; }
 } };
 // ---------- basketball (summer town) ----------
-const BASK = { x: 18250, y: 3910, w: 440, d: 150, sides: [[], []], ball: null, hold: null, score: [0, 0], wait: 0, idle: 0, watchers: 0, fx: 0, region: 'S' };
+const BASK = { x: 21250, y: 3910, w: 440, d: 150, sides: [[], []], ball: null, hold: null, score: [0, 0], wait: 0, idle: 0, watchers: 0, fx: 0, region: 'S' };
 const hoopPos = (K, sd) => [K.x + (sd ? -1 : 1) * (K.w / 2 - 14), K.y - 150];
 ACT.basket = { label: '🏀 играет в баскетбол', icon: '🏀', short: 'Баскетбол', w: .9, region: 'S', at: () => [BASK.x, BASK.y], can: () => BASK.sides[0].length + BASK.sides[1].length < 4, *run(c) {
   const K = BASK, sd = K.sides[0].length <= K.sides[1].length ? 0 : 1; K.sides[sd].push(c); c.bside = sd; c.hat = 'band'; c.jersey = sd ? '#4d96ff' : '#ffb347';
@@ -834,12 +834,12 @@ function updateBasket(K) {
   }
 }
 // ---------- mountains: hiking & stars ----------
-ACT.hike = { label: '🥾 идёт в поход на вершину', icon: '🥾', short: 'Поход в горы', w: 1, region: 'M', at: () => [28800, 1300], can: () => dayOnly(), *run(c) {
+ACT.hike = { label: '🥾 идёт в поход на вершину', icon: '🥾', short: 'Поход в горы', w: 1, region: 'M', at: () => [34800, 1300], can: () => dayOnly(), *run(c) {
   try {
-    c.prop = 'backpack'; yield* walkTo(c, 28800, mY(28800) + 16); say(c, 'Вперёд, на вершину!');
-    for (let x = 28800; x < 30470;) { x += c.speed * .5 * DT; c.x = x; c.y = mY(x) + 16; c.dir = 1; c.pose = 'walk'; if (!c.bubble && Math.random() < DT * .06) say(c, pick(['Уф, высоко!', 'Какой вид!', 'Ещё чуть-чуть!', 'Вижу облака!'])); yield; }
+    c.prop = 'backpack'; yield* walkTo(c, 34800, mY(34800) + 16); say(c, 'Вперёд, на вершину!');
+    for (let x = 34800; x < 36470;) { x += c.speed * .5 * DT; c.x = x; c.y = mY(x) + 16; c.dir = 1; c.pose = 'walk'; if (!c.bubble && Math.random() < DT * .06) say(c, pick(['Уф, высоко!', 'Какой вид!', 'Ещё чуть-чуть!', 'Вижу облака!'])); yield; }
     c.pose = 'wave'; say(c, 'Я на вершине! Ура!', 3); stat('summit'); postcard(c, 'summit'); yield* wait(3.5);
-    for (let x = 30470; x > 28800;) { x -= c.speed * .8 * DT; c.x = x; c.y = mY(x) + 16; c.dir = -1; c.pose = 'walk'; yield; }
+    for (let x = 36470; x > 34800;) { x -= c.speed * .8 * DT; c.x = x; c.y = mY(x) + 16; c.dir = -1; c.pose = 'walk'; yield; }
   } finally { c.prop = null; c.pose = 'stand'; }
 } };
 ACT.stars = { label: '🔭 смотрит на звёзды', icon: '🔭', short: 'Обсерватория', w: 1.2, region: 'M', at: () => [OBS.x, OBS.y], can: () => darkOf(tod('M')) > .3, *run(c) {
@@ -850,7 +850,7 @@ ACT.stars = { label: '🔭 смотрит на звёзды', icon: '🔭', shor
   } finally { c.pose = 'stand'; }
 } };
 // ---------- holidays: carnival & campfire ----------
-function paradeLead() { const u = (ev.time * .011) % 2, f = u < 1 ? u : 2 - u; return [12300 + f * 5600, u < 1 ? 1 : -1]; }
+function paradeLead() { const u = (ev.time * .011) % 2, f = u < 1 ? u : 2 - u; return [15300 + f * 5600, u < 1 ? 1 : -1]; }
 ACT.carnival = { label: '🎭 на карнавале', icon: '🎭', event: 'carnival', can: c => ev.type === 'carnival' && rg(c) === 'S', *run(c) {
   const C = ev.carn, i = C.n++; c.hat = 'mask'; c.maskCol = pick(SCARF); if (Math.random() < .6) c.prop = 'maracas';
   try {
@@ -880,7 +880,7 @@ ACT.campfire = { label: '🔥 сидит у костра', icon: '🔥', event: 
   } finally { const k = C.sit.indexOf(c); if (k >= 0) C.sit.splice(k, 1); c.prop = null; c.pose = 'stand'; }
 } };
 // ---------- beach contests ----------
-const CONT_POD = { surfcup: [14700, 3730], snorkel: [14700, 3730], volleycup: [17000, 3700] };
+const CONT_POD = { surfcup: [17700, 3730], snorkel: [17700, 3730], volleycup: [20000, 3700] };
 function* contestEnd(c, C) {
   while (C.phase === 'go') yield;
   if (C.phase !== 'done') return;
@@ -899,9 +899,9 @@ ACT.surfcup = { label: '🏄 на соревнованиях по сёрфинг
   try {
     if (C.phase === 'gather' && C.players.length < 5 && keen(c)) {
       const i = C.players.push(c) - 1; c.contester = true; c.prop = 'board'; c.hat = 'band'; c.jersey = SCARF[(i * 3) % 10];
-      yield* walkTo(c, 13500 + i * 170, SEA_S - 30, 1.2); c.atStart = true; say(c, pick(['Я готов к волнам!', 'Поймаю большую волну!']));
+      yield* walkTo(c, 16500 + i * 170, SEA_S - 30, 1.2); c.atStart = true; say(c, pick(['Я готов к волнам!', 'Поймаю большую волну!']));
       while (C.phase === 'gather') yield; if (C.phase !== 'go') return;
-      c.prop = null; const y0 = SEA_S + 220 + i * 45, bx = 13500 + i * 170; yield* swimTo(c, bx, y0);
+      c.prop = null; const y0 = SEA_S + 220 + i * 45, bx = 16500 + i * 170; yield* swimTo(c, bx, y0);
       let t = 0, falls = 0, tricks = 0; c.pose = 'surf';
       while (t < 20 && C.phase === 'go') {
         t += DT; const ph = t * .5 + i; c.x = bx + Math.sin(ph) * 380; c.y = y0 + Math.sin(t * 2.2 + i) * 14; c.dir = Math.cos(ph) > 0 ? 1 : -1;
@@ -912,7 +912,7 @@ ACT.surfcup = { label: '🏄 на соревнованиях по сёрфинг
       C.score.set(c, Math.round(clamp(rnd(6, 8.5) + (has(c, 'sporty') ? 1 : 0) + tricks * .3 - falls * 1.1, 3, 10) * 10) / 10); say(c, `Мои баллы: ${C.score.get(c)}!`, 3);
       yield* swimTo(c, c.x, SEA_S + 40); c.pose = 'stand'; C.done++;
       yield* contestEnd(c, C);
-    } else yield* spectate(c, 13300, 15300, SEA_S - 230, SEA_S - 70, ['Давай!', 'Какая волна!', 'Ого!', 'Молодец!'], 'surfcup');
+    } else yield* spectate(c, 16300, 18300, SEA_S - 230, SEA_S - 70, ['Давай!', 'Какая волна!', 'Ого!', 'Молодец!'], 'surfcup');
   } finally { c.contester = false; c.atStart = false; c.climb = 0; c.medal = 0; c.hat = null; c.jersey = null; c.prop = null; c.pose = 'stand'; if (c.y > SEA_S + 30) c.y = SEA_S - 10; }
 } };
 ACT.snorkel = { label: '🤿 на соревнованиях по снорклингу', icon: '🤿', event: 'snorkel', can: c => ev.type === 'snorkel' && rg(c) === 'S', labelFn: c => c.contester ? '🤿 ищет сокровища под водой' : '📣 болеет на пляже', *run(c) {
@@ -920,17 +920,17 @@ ACT.snorkel = { label: '🤿 на соревнованиях по сноркли
   try {
     if (C.phase === 'gather' && C.players.length < 5 && keen(c)) {
       const i = C.players.push(c) - 1; c.contester = true; c.hat = 'snorkel';
-      yield* walkTo(c, 13500 + i * 170, SEA_S - 30, 1.2); c.atStart = true; say(c, 'Найду больше всех ракушек!');
+      yield* walkTo(c, 16500 + i * 170, SEA_S - 30, 1.2); c.atStart = true; say(c, 'Найду больше всех ракушек!');
       while (C.phase === 'gather') yield; if (C.phase !== 'go') return;
       let found = 0, t = 0; C.score.set(c, 0);
       while (t < 24 && C.phase === 'go') {
-        yield* swimTo(c, clamp(13500 + i * 170 + rnd(-400, 400), SWIM[0], SWIM[2]), rnd(SEA_S + 150, SEA_S + 520)); t += 3;
+        yield* swimTo(c, clamp(16500 + i * 170 + rnd(-400, 400), SWIM[0], SWIM[2]), rnd(SEA_S + 150, SEA_S + 520)); t += 3;
         c.diving = true; yield* wait(rnd(1.5, 2.5)); c.diving = false; t += 2;
         if (Math.random() < (has(c, 'curious') ? .75 : .55)) { found++; C.score.set(c, found); say(c, pick(['Ракушка!', 'Жемчужина!', 'Морская звезда!', 'Красивый камешек!']) + ` (${found})`); }
       }
       say(c, `Я нашёл ${found}!`, 3); yield* swimTo(c, c.x, SEA_S + 40); c.pose = 'stand'; C.done++;
       yield* contestEnd(c, C);
-    } else yield* spectate(c, 13300, 15300, SEA_S - 230, SEA_S - 70, ['Ныряй глубже!', 'Что нашёл?', 'Ура!'], 'snorkel');
+    } else yield* spectate(c, 16300, 18300, SEA_S - 230, SEA_S - 70, ['Ныряй глубже!', 'Что нашёл?', 'Ура!'], 'snorkel');
   } finally { c.contester = false; c.diving = false; c.atStart = false; c.climb = 0; c.medal = 0; c.hat = null; c.prop = null; c.pose = 'stand'; if (c.y > SEA_S + 30) c.y = SEA_S - 10; }
 } };
 ACT.volleycup = { label: '🏐 на турнире по волейболу', icon: '🏐', event: 'volleycup', can: c => ev.type === 'volleycup' && rg(c) === 'S', labelFn: c => c.contester ? '🏐 играет в турнире' : '📣 болеет за команду', *run(c) {
@@ -983,7 +983,7 @@ for (const k of ['igloo', 'hut', 'plane', 'sled', 'skate', 'snowman', 'snowball'
 const EVENTS = {
   movie:    { regions: ['N', 'S', 'M'], ru: 'Кино', icon: '🎬', dur: 120, start: '🎬 На площади начинается кино! Все идут смотреть.', end: '🎬 Кино закончилось.', prep: '🎬 Вечером кино! Надо расставить скамейки — кто поможет?' },
   fest:     { regions: ['N', 'M'], ru: 'Масленица', icon: '🥞', dur: 80, start: '🥞 Масленица на площади! Блины, хоровод и веселье!', end: '🥞 Масленица закончилась.', prep: '🥞 Скоро Масленица! Надо украсить площадь лентами — кто поможет?' },
-  fair:     { regions: ['N', 'M'], ru: 'Новогодняя ярмарка', icon: '🎪', dur: 120, start: '🎪 Новогодняя ярмарка на площади! Пряники, шарфы, игрушки на ёлку и горячее какао!', end: '🎪 Ярмарка закрывается. До новых встреч!' },
+  fair:     { regions: ['N', 'S', 'M'], ru: 'Новогодняя ярмарка', icon: '🎪', dur: 120, start: '🎪 Новогодняя ярмарка на площади! Пряники, шарфы, игрушки на ёлку и горячее какао!', end: '🎪 Ярмарка закрывается. До новых встреч!' },
   newyear:  { regions: ['N', 'S', 'M'], ru: 'Новый год', icon: '🎄', dur: 90, start: '🎄 Скоро Новый год! Все к ёлке на площадь!', end: '🎄 Праздник закончился. С Новым годом!', prep: '🎄 Скоро Новый год! Надо нарядить ёлку — кто поможет?' },
   birthday: { ru: 'День рождения', icon: '🎂', dur: 75, start: '', end: '' },
   carnival: { ru: 'Карнавал', icon: '🎭', dur: 100, start: '🎭 Карнавал! Маски, перья, барабаны — все на парад!', end: '🎭 Карнавал закончился. Было так весело!', regions: ['S'] },

@@ -4,18 +4,18 @@
 // =====================================================================
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');   // let: postcards (10d-postcards.js) borrow the drawing helpers for a small canvas
-const W = 32000, H = 5200, HOR = 700, INK = '#2b3a55';
-const NX1 = 9000, SX0 = 11000, SX1 = 22000, MX0 = 24000;   // north 0..9000 | sea | summer 11000..22000 | sea | mountains 24000..32000
-const regionOf = x => x < 10000 ? 'N' : x < 23000 ? 'S' : 'M';
+const W = 41000, H = 5200, HOR = 700, INK = '#2b3a55';
+const NX1 = 12000, SX0 = 14000, SX1 = 28000, MX0 = 30000;   // north 0..12000 (park at the east end) | sea | summer 14000..28000 (park at the east end) | sea | mountains 30000..41000 (park at the east end)
+const regionOf = x => x < 13000 ? 'N' : x < 29000 ? 'S' : 'M';
 const REGS = ['N', 'S', 'M'];
 const REG = {
-  N: { x0: 0, x1: 9000, cx: 4500, cy: 2300, ic: '❄️', name: 'Северный городок', short: 'Север', to: 'на север', at: 'на севере', next: 'S' },
-  S: { x0: 11000, x1: 22000, cx: 16300, cy: 2600, ic: '🌴', name: 'Летний город', short: 'Юг', to: 'на юг', at: 'на юге', next: 'M' },
-  M: { x0: 24000, x1: 32000, cx: 28000, cy: 2600, ic: '⛰️', name: 'Горный городок', short: 'Горы', to: 'в горы', at: 'в горах', next: 'N' } };
-const mY = x => 1310 - 980 * Math.exp(-Math.pow((x - 30500) / 720, 2));
+  N: { x0: 0, x1: 12000, cx: 4500, cy: 2300, ic: '❄️', name: 'Северный городок', short: 'Север', to: 'на север', at: 'на севере', next: 'S' },
+  S: { x0: 14000, x1: 28000, cx: 19300, cy: 2600, ic: '🌴', name: 'Летний город', short: 'Юг', to: 'на юг', at: 'на юге', next: 'M' },
+  M: { x0: 30000, x1: 41000, cx: 34000, cy: 2600, ic: '⛰️', name: 'Горный городок', short: 'Горы', to: 'в горы', at: 'в горах', next: 'N' } };
+const mY = x => 1310 - 980 * Math.exp(-Math.pow((x - 36500) / 720, 2));
 const ROAD_M = 2990, SEA_M = 4600;
 // the mountain river: from a spring at the foot of the mountain down to the sea (between the house rows)
-const RIV = { x: 29000, y0: 1480, y1: SEA_M + 30, w: 62 };
+const RIV = { x: 35000, y0: 1480, y1: SEA_M + 30, w: 62 };
 const riverX = y => RIV.x + 70 * Math.sin((y - 1500) / 380);
 const inRiver = (x, y, pad = 0) => y > RIV.y0 - pad && y < RIV.y1 && Math.abs(x - riverX(Math.min(y, RIV.y1))) < RIV.w + pad;
 // places to cross it: the road bridge always; footbridges once they are built (05h-bridge.js)
@@ -194,7 +194,7 @@ const mkSchool = (x, y) => ({ id: 'school', x, y, door: { x: x + 157, y: y + 14 
   slots: [[-25, -84], [45, -84], [-55, -38], [10, -38], [75, -38]].map(([x, y]) => ({ x, y, who: null })) });
 const mkOffice = (x, y) => ({ id: 'office', x, y, door: { x: x + 120, y: y + 14 }, slots: [-125, -65, -5, 55].map(x => ({ x, y: -42, who: null })) });
 const SCHOOL = mkSchool(3300, 1650), OFFICE = mkOffice(5700, 1650);
-const SCHOOLS = [SCHOOL, mkSchool(14900, 1600), mkSchool(24800, 1720)], OFFICES = [OFFICE, mkOffice(16300, 1650), mkOffice(26050, 1720)];
+const SCHOOLS = [SCHOOL, mkSchool(17900, 1600), mkSchool(30800, 1720)], OFFICES = [OFFICE, mkOffice(19300, 1650), mkOffice(32050, 1720)];
 const inR = (list, R) => list.find(o => regionOf(o.x) === R);
 const SQUARE = { x: 4500, y: 2050, rx: 540, ry: 235 };
 const SCREEN = { x: 4500, y: 1880 };
@@ -202,12 +202,12 @@ const SEATS = [];
 for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) SEATS.push({ x: 4300 + k * 100 + (r % 2 ? 25 : 0), y: 1965 + r * 52, who: null });
 const FEST = { x: 4500, y: 2095, rx: 280, ry: 95 };
 // event squares: one per town; FEST/SCREEN/SEATS/SUPPLY are moved to the square where the holiday happens
-const PLACES = { N: { fest: [4500, 2095], screen: [4500, 1880] }, S: { fest: [17300, 2500], screen: [17300, 2285] }, M: { fest: [27600, 2150], screen: [27600, 1935] } };
+const PLACES = { N: { fest: [4500, 2095], screen: [4500, 1880] }, S: { fest: [20300, 2500], screen: [20300, 2285] }, M: { fest: [33600, 2150], screen: [33600, 1935] } };
 const mkVote = (fx, fy) => ({ x: fx, booth: { x: fx - 440, y: fy - 25 }, box: { x: fx - 350, y: fy + 15 }, who: null, flash: 0, count: 0 });
-const VOTES = [mkVote(4500, 2095), mkVote(17300, 2500), mkVote(27600, 2150)], VOTE = VOTES[0];
-const BOOTHS = [{ x: 4950, y: 2170, who: null }, { x: 17750, y: 2575, who: null }, { x: 28050, y: 2225, who: null }], BOOTH = BOOTHS[0];
+const VOTES = [mkVote(4500, 2095), mkVote(20300, 2500), mkVote(33600, 2150)], VOTE = VOTES[0];
+const BOOTHS = [{ x: 4950, y: 2170, who: null }, { x: 20750, y: 2575, who: null }, { x: 34050, y: 2225, who: null }], BOOTH = BOOTHS[0];
 const mkCafe = (x, y, name) => { const b = { id: 'cafe', x, y, name, seats: [] }; for (const dx of [-190, 0, 190]) for (const s of [-1, 1]) b.seats.push({ x: x + dx + s * 46, y: y + 105, dir: -s, who: null }); return b; };
-const CAFE = mkCafe(5560, 2440, 'КАФЕ «КАКАО»'), CAFES = [CAFE, mkCafe(18200, 2240, 'КАФЕ «КОКОС»'), mkCafe(29500, 2260, 'КАФЕ «ШИШКА»')];
+const CAFE = mkCafe(5560, 2440, 'КАФЕ «КАКАО»'), CAFES = [CAFE, mkCafe(21200, 2240, 'КАФЕ «КОКОС»'), mkCafe(35500, 2260, 'КАФЕ «ШИШКА»')];
 const TOILETS = [].map(t => ({ ...t, state: 'ok', stage: 0, prog: 0, who: null, puddle: 0, shine: 0 }));
 const TSTAGES = [{ t: 'Перекрывает воду', prop: 'wrench', d: 4 }, { t: 'Открывает бачок', prop: null, d: 3.5 }, { t: 'Меняет трубу', prop: 'pipe', d: 5 }, { t: 'Проверяет смыв', prop: null, d: 3.5 }];
 const IG_ROWS = [7, 6, 5, 4, 2, 1], IG_N = IG_ROWS.reduce((a, b) => a + b, 0);
@@ -216,11 +216,11 @@ const igloos = IGLOO_SLOTS.map(([x, y], i) => ({ id: 'ig' + i, x, y, state: i < 
   spots: [null, null, null, null], builtAt: -100 + i, fade: 1, flag: SCARF[i % SCARF.length], pop: -9 }));
 const HUT_N = 12, HUT_B = 6;
 const HUT_STYLE = { N: 'spruce', S: 'palm', M: 'spruce' };
-const huts = [[700, 1820, 'N'], [1250, 2180, 'N'], [520, 2480, 'N'], [11550, 4040, 'S', 'palm'], [21150, 3950, 'S', 'bamboo'], [21750, 4130, 'S', 'palm'], [31250, 3800, 'M'], [31700, 4330, 'M']].map(([x, y, r, st], i) => ({ id: 'hut' + i, x, y, region: r, style: st || 'spruce', state: (i === 1 || i === 4) ? 'built' : ((i === 0 || i === 3 || i === 6) ? 'site' : 'empty'),
+const huts = [[700, 1820, 'N'], [1250, 2180, 'N'], [520, 2480, 'N'], [14550, 4040, 'S', 'palm'], [24150, 3950, 'S', 'bamboo'], [24750, 4130, 'S', 'palm'], [37250, 3800, 'M'], [37700, 4330, 'M']].map(([x, y, r, st], i) => ({ id: 'hut' + i, x, y, region: r, style: st || 'spruce', state: (i === 1 || i === 4) ? 'built' : ((i === 0 || i === 3 || i === 6) ? 'site' : 'empty'),
   sticks: (i === 1 || i === 4) ? HUT_N : 4, branches: (i === 1 || i === 4) ? HUT_B : 0, spots: [null, null, null], builtAt: -50 + i }));
 const LAKE = { x: 2300, y: 4400, rx: 1000, ry: 330 };
 const RINK = { x: 1850, y: 4420, rx: 400, ry: 165 };
-const PIERS = [{ x: 8020, y: 4900 }, { x: 13300, y: 4310 }, { x: 29300, y: 4612 }];
+const PIERS = [{ x: 8020, y: 4900 }, { x: 16300, y: 4310 }, { x: 35300, y: 4612 }];
 const HOLES = [[2760, 4280], [2990, 4430], [2720, 4570], [3120, 4310]].map(([x, y]) => ({ x, y, who: null, jump: 0, splash: 0 }))
   .concat(PIERS.flatMap(P => [[P.x - 60, P.y + 8], [P.x + 90, P.y + 8]]).map(([x, y]) => ({ x, y, who: null, jump: 0, splash: 0, pier: true })));
 const FIELD = { x: 7000, y: 3700, rx: 460, ry: 220 };
@@ -236,39 +236,39 @@ const cars = [];
 const boat = { x: 6000, y: 5080, dir: 1 };
 const ZONES = [[3700, 1250, 5300, 1480], [2600, 2250, 3950, 2560], [5050, 2280, 5150, 2560], [1300, 3340, 5400, 3420], [1300, 3850, 3200, 3980],
   [3650, 3980, 5300, 4620], [6000, 2800, 7700, 3400], [6300, 2400, 8500, 2560], [6000, 4400, 7600, 4560], [2400, 1400, 2900, 2200]];
-const ZONES_S = [[11500, 2280, 18500, 2700], [11600, 3250, 18500, 3450], [11600, 3600, 14600, 3760], [12000, 1250, 15500, 1640], [16000, 1300, 18500, 1700], [19300, 2150, 21900, 2450], [19300, 2900, 21900, 3150], [19300, 3600, 21900, 3760]];
-const ZONES_M = [[24300, 1300, 28400, 1600], [24300, 2300, 30600, 2600], [24300, 3060, 30500, 3200], [24300, 3460, 31800, 3620], [24300, 4170, 31800, 4480]];
+const ZONES_S = [[14500, 2280, 21500, 2700], [14600, 3250, 21500, 3450], [14600, 3600, 17600, 3760], [15000, 1250, 18500, 1640], [19000, 1300, 21500, 1700], [22300, 2150, 24900, 2450], [22300, 2900, 24900, 3150], [22300, 3600, 24900, 3760]];
+const ZONES_M = [[30300, 1300, 34400, 1600], [30300, 2300, 36600, 2600], [30300, 3060, 36500, 3200], [30300, 3460, 37800, 3620], [30300, 4170, 37800, 4480]];
 function randSpot(R = 'N') {
   for (let i = 0; ; i++) { const z = pick(R === 'S' ? ZONES_S : R === 'M' ? ZONES_M : ZONES), p = [rnd(z[0], z[2]), rnd(z[1], z[3])]; if (R !== 'M' || i > 8 || !inRiver(p[0], p[1], 90)) return p; }
 }
 function spotNear(c) { const R = rg(c); let best = null, bd = 1e9; for (let i = 0; i < 3; i++) { const p = randSpot(R), d = dist(p[0], p[1], c.x, c.y); if (d < bd) { bd = d; best = p; } } return best; }
 
 // ---------- new places ----------
-const TRACK_Y = 962, TRACK_X0 = 3700, TRACK_X1 = 26300;
-const STN_N = { x: 4500, y: 935, side: 'N' }, STN_S = { x: 12300, y: 935, side: 'S' }, STN_M = { x: 25500, y: 935, side: 'M' };
+const TRACK_Y = 962, TRACK_X0 = 3700, TRACK_X1 = 32300;
+const STN_N = { x: 4500, y: 935, side: 'N' }, STN_S = { x: 15300, y: 935, side: 'S' }, STN_M = { x: 31500, y: 935, side: 'M' };
 const SHOPS = [
   { id: 'grocery', name: 'Продукты', sign: 'ПРОДУКТЫ', x: 1760, y: 2990, w: 380, wall: '#c9ecd2', roof: '#4f9e78', item: 'bag', icon: '🛒' },
   { id: 'flowers', name: 'Цветы', sign: 'ЦВЕТЫ', x: 2480, y: 2990, w: 360, wall: '#ffdbe6', roof: '#f07acb', item: 'flowers', icon: '💐' },
   { id: 'post', name: 'Почта', sign: 'ПОЧТА', x: 3220, y: 2990, w: 360, wall: '#dbe8ff', roof: '#4d96ff', item: 'mailbag', icon: '✉️' },
   { id: 'autos', name: 'Автосалон', sign: 'АВТОСАЛОН', x: 4220, y: 2990, w: 600, wall: '#edf2f7', roof: '#ff8a65', item: 'keys', icon: '🚘' },
-  { id: 'grocery_s', name: 'Продукты', sign: 'ФРУКТЫ', x: 11800, y: 2240, w: 380, wall: '#fff0c8', roof: '#ff8a65', item: 'bag', icon: '🛒' },
-  { id: 'flowers_s', name: 'Цветы', sign: 'ЦВЕТЫ', x: 12750, y: 2240, w: 360, wall: '#ffdbe6', roof: '#f07acb', item: 'flowers', icon: '💐' },
-  { id: 'post_s', name: 'Почта', sign: 'ПОЧТА', x: 13900, y: 2240, w: 360, wall: '#dbe8ff', roof: '#34c3c9', item: 'mailbag', icon: '✉️' },
-  { id: 'autos_s', name: 'Автосалон', sign: 'АВТОСАЛОН', x: 16000, y: 2240, w: 600, wall: '#fff6e8', roof: '#ffb347', item: 'keys', icon: '🚘' },
+  { id: 'grocery_s', name: 'Продукты', sign: 'ФРУКТЫ', x: 14800, y: 2240, w: 380, wall: '#fff0c8', roof: '#ff8a65', item: 'bag', icon: '🛒' },
+  { id: 'flowers_s', name: 'Цветы', sign: 'ЦВЕТЫ', x: 15750, y: 2240, w: 360, wall: '#ffdbe6', roof: '#f07acb', item: 'flowers', icon: '💐' },
+  { id: 'post_s', name: 'Почта', sign: 'ПОЧТА', x: 16900, y: 2240, w: 360, wall: '#dbe8ff', roof: '#34c3c9', item: 'mailbag', icon: '✉️' },
+  { id: 'autos_s', name: 'Автосалон', sign: 'АВТОСАЛОН', x: 19000, y: 2240, w: 600, wall: '#fff6e8', roof: '#ffb347', item: 'keys', icon: '🚘' },
 ];
 for (const s of SHOPS) { s.type = s.id.replace('_s', ''); s.region = regionOf(s.x); }
 const shopOf = (type, R) => SHOPS.find(s => s.type === type && s.region === R);
 for (const s of SHOPS) { s.kind = 'shop'; s.door = { x: s.x + s.w / 2 - 60, y: s.y + 6 }; s.seller = { x: -s.w / 2 + 70, y: -40, who: null }; s.slots = [{ x: -s.w / 2 + 150, y: -38, who: null }, { x: -s.w / 2 + 215, y: -38, who: null }]; }
 SHOPS.push(...[
-  { id: 'grocery_m', name: 'Продукты', sign: 'ЛЕСНАЯ ЛАВКА', x: 24700, y: 2780, w: 400, wall: '#f3e2c8', roof: '#8a5a3c', item: 'bag', icon: '🛒' },
-  { id: 'flowers_m', name: 'Цветы', sign: 'ЦВЕТЫ', x: 25460, y: 2780, w: 360, wall: '#ffdbe6', roof: '#f07acb', item: 'flowers', icon: '💐' },
-  { id: 'post_m', name: 'Почта', sign: 'ПОЧТА', x: 26200, y: 2780, w: 360, wall: '#dbe8ff', roof: '#4d96ff', item: 'mailbag', icon: '✉️' },
-  { id: 'autos_m', name: 'Автосалон', sign: 'АВТОСАЛОН', x: 27150, y: 2780, w: 600, wall: '#edf2f7', roof: '#6bcb77', item: 'keys', icon: '🚘' }].map(s => {
+  { id: 'grocery_m', name: 'Продукты', sign: 'ЛЕСНАЯ ЛАВКА', x: 30700, y: 2780, w: 400, wall: '#f3e2c8', roof: '#8a5a3c', item: 'bag', icon: '🛒' },
+  { id: 'flowers_m', name: 'Цветы', sign: 'ЦВЕТЫ', x: 31460, y: 2780, w: 360, wall: '#ffdbe6', roof: '#f07acb', item: 'flowers', icon: '💐' },
+  { id: 'post_m', name: 'Почта', sign: 'ПОЧТА', x: 32200, y: 2780, w: 360, wall: '#dbe8ff', roof: '#4d96ff', item: 'mailbag', icon: '✉️' },
+  { id: 'autos_m', name: 'Автосалон', sign: 'АВТОСАЛОН', x: 33150, y: 2780, w: 600, wall: '#edf2f7', roof: '#6bcb77', item: 'keys', icon: '🚘' }].map(s => {
     s.type = s.id.replace('_m', ''); s.region = 'M'; s.kind = 'shop'; s.door = { x: s.x + s.w / 2 - 60, y: s.y + 6 }; s.seller = { x: -s.w / 2 + 70, y: -40, who: null }; s.slots = [{ x: -s.w / 2 + 150, y: -38, who: null }, { x: -s.w / 2 + 215, y: -38, who: null }]; return s; }));
-const CAMPFIRES = { N: { x: 2250, y: 1520 }, S: { x: 19200, y: 3900 }, M: { x: 28450, y: 1660 } };
+const CAMPFIRES = { N: { x: 2250, y: 1520 }, S: { x: 22200, y: 3900 }, M: { x: 34450, y: 1660 } };
 // later modules add their own things to draw: f(add) is called from render() with its add(x, y, draw, pad)
-const EXTRA_DRAW = [];
-const OBS = { x: 31400, y: 1118 };
+const EXTRA_DRAW = [], EXTRA_GROUND = [], EXTRA_GLOW = [];   // hooks: objects (y-sorted), ground (under everything), night lights
+const OBS = { x: 37400, y: 1118 };
 const SHOP = Object.fromEntries(SHOPS.map(s => [s.id, s]));
 function mkHotel(id, name, x, y, cols, floors, col, roof, region) {
   const b = { id, kind: 'hotel', name, x, y, cols, floors, col, roof, region, door: { x, y: y + 6 }, rooms: [] };
@@ -280,35 +280,35 @@ function mkHotel(id, name, x, y, cols, floors, col, roof, region) {
   return b;
 }
 const HOTELS = [mkHotel('hN', 'Гостиница «Сосулька»', 5960, 3020, 3, 2, '#dcf0fb', '#7fb8e0', 'N'),
-  mkHotel('hP', 'Отель «Пальма»', 13300, 2060, 4, 3, '#ffdcc0', '#ff8a65', 'S'), mkHotel('hM', 'Гостиница «Шишка»', 31200, 2380, 3, 2, '#f3e2c8', '#8a5a3c', 'M'), mkHotel('hR', 'Гостиница «Ракушка»', 15300, 2060, 3, 3, '#cdeef7', '#34c3c9', 'S')];
+  mkHotel('hP', 'Отель «Пальма»', 16300, 2060, 4, 3, '#ffdcc0', '#ff8a65', 'S'), mkHotel('hM', 'Гостиница «Шишка»', 37200, 2380, 3, 2, '#f3e2c8', '#8a5a3c', 'M'), mkHotel('hR', 'Гостиница «Ракушка»', 18300, 2060, 3, 3, '#cdeef7', '#34c3c9', 'S')];
 const STAD = { x: 5950, y: 4010, rx: 400, ry: 165, ball: { x: 5950, y: 4010, vx: 0, vy: 0, z: 0, vz: 0, last: null }, score: [0, 0], team: [[], []], idle: 0, goalFx: 0, flag: -1 };
 STAD.goals = [STAD.x - STAD.rx + 14, STAD.x + STAD.rx - 14];
 const BLEACH = []; for (let r = 0; r < 2; r++) for (let k = 0; k < 8; k++) BLEACH.push({ x: STAD.x - 300 + k * 80 + r * 40, y: STAD.y - STAD.ry - 110 + r * 34, who: null });
-const COURTS = [{ x: 3300, y: 2420, region: 'N' }, { x: 16400, y: 3830, region: 'S' }].map(o => ({ ...o, w: 520, d: 150, sides: [[], []], ball: null, score: [0, 0], serve: 0, wait: 0, idle: 0 }));
+const COURTS = [{ x: 3300, y: 2420, region: 'N' }, { x: 19400, y: 3830, region: 'S' }].map(o => ({ ...o, w: 520, d: 150, sides: [[], []], ball: null, score: [0, 0], serve: 0, wait: 0, idle: 0 }));
 const courtOf = R => COURTS.find(k => k.region === R);
-const CHESS = [{ x: 2760, y: 2380 }, { x: 2760, y: 2530 }, { x: 13950, y: 2560 }].map(o => ({ ...o, a: null, b: null, game: false, pieces: [], turn: 1, mvT: 1, mv: null, winner: null }));
+const CHESS = [{ x: 2760, y: 2380 }, { x: 2760, y: 2530 }, { x: 16950, y: 2560 }].map(o => ({ ...o, a: null, b: null, game: false, pieces: [], turn: 1, mvT: 1, mv: null, winner: null }));
 const LOG_N = 10, BOARD_N = 6;
-const LOGPILES = { N: { x: 6900, y: 1470 }, S: { x: 14250, y: 1620 }, M: { x: 31450, y: 1830 } };
-const LOGHOUSES = [[7250, 1530, 'N'], [7830, 1530, 'N'], [8410, 1530, 'N'], [13000, 1560, 'S'], [13650, 1560, 'S'], [30000, 1760, 'M'], [30650, 1760, 'M']].map(([x, y, r], i) => {
+const LOGPILES = { N: { x: 6900, y: 1470 }, S: { x: 17250, y: 1620 }, M: { x: 37450, y: 1830 } };
+const LOGHOUSES = [[7250, 1530, 'N'], [7830, 1530, 'N'], [8410, 1530, 'N'], [16000, 1560, 'S'], [16650, 1560, 'S'], [36000, 1760, 'M'], [36650, 1760, 'M']].map(([x, y, r], i) => {
   const L = { id: 'log' + i, kind: 'log', x, y, region: r, state: (i === 0 || i === 3 || i === 5) ? 'site' : 'empty', logs: i === 0 ? 3 : 0, boards: 0, spots: [null, null, null], pop: -9, builtAt: 0,
     roof: ['#e06a5a', '#4d96ff', '#6bcb77', '#ffb347', '#b983ff', '#e06a5a', '#6bcb77'][i], door: { x: x + 55, y: y + 6 }, pile: LOGPILES[r], rooms: [] };
   L.rooms.push({ b: L, rx: -55, ry: -40, who: null }); return L;
 });
-const POLES = [{ x: 2000, y: 2588 }, { x: 4850, y: 2588 }, { x: 7700, y: 2588 }, { x: 12900, y: 3412 }, { x: 16800, y: 3412 }, { x: 25650, y: 2925 }, { x: 29650, y: 2925 }].map((p, i) => ({ ...p, i }));
-const poleOf = x => x < 3300 ? 0 : x < 6200 ? 1 : x < 10000 ? 2 : x < 15000 ? 3 : x < 23000 ? 4 : x < 28000 ? 5 : 6;
+const POLES = [{ x: 2000, y: 2588 }, { x: 4850, y: 2588 }, { x: 7700, y: 2588 }, { x: 15900, y: 3412 }, { x: 19800, y: 3412 }, { x: 31650, y: 2925 }, { x: 35650, y: 2925 }].map((p, i) => ({ ...p, i }));
+const poleOf = x => x < 3300 ? 0 : x < 6200 ? 1 : x < 13000 ? 2 : x < 18000 ? 3 : x < 29000 ? 4 : x < 34000 ? 5 : 6;
 const SUPPLY = { x: 4830, y: 2245 };
 // summer town
 const SAND_Y = 3560, SEA_S = 4300;
-const SUNBEDS = []; for (let i = 0; i < 8; i++) SUNBEDS.push({ x: 11950 + i * 330, y: 3870 + (i % 2) * 70, who: null, col: SCARF[(i * 3) % 10] });
-const KIOSK = { x: 14720, y: 2470 }, FOUNTAIN = { x: 14300, y: 2470 };
-const SANDZONE = [14900, 3700, 15800, 4150], SWIM = [11600, 4430, 18600, 4950];
-const S_AIR = { x0: 15800, x1: 18800, y: 1080 };
-const castles = [{ x: 15200, y: 3950, stage: 3, flag: '#ff6b6b', by: 'Бонго' }];
+const SUNBEDS = []; for (let i = 0; i < 8; i++) SUNBEDS.push({ x: 14950 + i * 330, y: 3870 + (i % 2) * 70, who: null, col: SCARF[(i * 3) % 10] });
+const KIOSK = { x: 17720, y: 2470 }, FOUNTAIN = { x: 17300, y: 2470 };
+const SANDZONE = [17900, 3700, 18800, 4150], SWIM = [14600, 4430, 21600, 4950];
+const S_AIR = { x0: 18800, x1: 21800, y: 1080 };
+const castles = [{ x: 18200, y: 3950, stage: 3, flag: '#ff6b6b', by: 'Бонго' }];
 // trains & planes between the towns
 const STN = { N: STN_N, S: STN_S, M: STN_M };
 const TRAIN = { x: STN_N.x, y: TRACK_Y, v: 0, dir: 1, state: 'stop', at: 'N', t: 8, pax: [], wheel: 0, dest: 0, order: ['N', 'S', 'M'], step: 1,
   gate: r => [STN[r].x, 996], spread: 240, icon: '🚂', ru: 'Поезд' };
-const STANDS = { N: 8300, S: 17200, M: 27200 };
+const STANDS = { N: 8300, S: 20200, M: 33200 };
 const JET = { x: 8300, y: 1095, dir: 1, ang: 0, prop: 0, air: false, state: 'stop', at: 'N', t: 22, pax: [], path: null, pi: 0,
   gate: r => [STANDS[r], 1150], spread: 70, icon: '✈️', ru: 'Самолёт' };
 const JET_NEXT = { N: 'S', S: 'M', M: 'N' };
@@ -316,12 +316,12 @@ function jetPath(a, b) {
   const x0 = STANDS[a], x1 = STANDS[b], d = Math.sign(x1 - x0);
   return [[x0 + d * 560, 1095, 0, 230], [x0 + d * 1400, 380, 1, 380], [x1 - d * 1700, 380, 1, 480], [x1 - d * 520, 1095, 1, 330], [x1, 1095, 0, 170]];
 }
-const M_AIR = { x0: 26300, x1: 28600, y: 1080 };
-const DOCKS = { N: { x: 8650, y: 4905 }, S: { x: 11700, y: 4312 }, M: { x: 25200, y: 4612 } };
+const M_AIR = { x0: 32300, x1: 34600, y: 1080 };
+const DOCKS = { N: { x: 8650, y: 4905 }, S: { x: 14700, y: 4312 }, M: { x: 31200, y: 4612 } };
 const SHIP = { x: DOCKS.N.x, y: DOCKS.N.y + 150, dir: 1, state: 'stop', at: 'N', t: 12, pax: [], path: null, pi: 0, order: ['N', 'S', 'M'], step: 1,
   gate: r => [DOCKS[r].x - 160, DOCKS[r].y - 28], spread: 50, icon: '⛴️', ru: 'Корабль' };
 function shipPath(a, b) {
-  const mids = { NS: [[9300, 5040], [10600, 4720]], SM: [[12700, 4600], [16000, 4960], [22200, 4860], [23800, 4860]] };
+  const mids = { NS: [[12300, 5040], [13600, 4720]], SM: [[15700, 4600], [19000, 4960], [28200, 4860], [29800, 4860]] };
   let mid = mids[a + b] || (mids[b + a] || []).slice().reverse();
   return [...mid, [DOCKS[b].x, DOCKS[b].y + 150]];
 }

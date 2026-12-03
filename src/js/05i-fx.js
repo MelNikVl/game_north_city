@@ -24,7 +24,7 @@ function fxTick() {
 }
 // ground pass: footprints and sparkles on the snow
 function drawSnowFx(v) {
-  if (v.x0 > 9200) return;
+  if (v.x0 > 12200) return;
   for (const p of PRINTS) {
     if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
     const a = .28 * (1 - (T - p.t) / PRINT_LIFE);
@@ -34,7 +34,7 @@ function drawSnowFx(v) {
   }
   if (SUN.dark > .5) return;
   // sparkles: fixed spots on a grid, each one twinkles now and then
-  const G = 150, x0 = Math.floor(Math.max(0, v.x0) / G), x1 = Math.floor(Math.min(9100, v.x1) / G), y0 = Math.floor(Math.max(HOR + 40, v.y0) / G), y1 = Math.floor(Math.min(H, v.y1) / G);
+  const G = 150, x0 = Math.floor(Math.max(0, v.x0) / G), x1 = Math.floor(Math.min(12100, v.x1) / G), y0 = Math.floor(Math.max(HOR + 40, v.y0) / G), y1 = Math.floor(Math.min(H, v.y1) / G);
   for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
     const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, r = h - Math.floor(h);
     const tw = Math.sin(T * (1.5 + r * 2) + r * 40); if (tw < .7) continue;
@@ -53,15 +53,34 @@ function drawPuffs(v) {
 }
 // lights pass ('lighter'): fireflies over the grass and palms on warm nights
 function drawFireflies(v, a) {
-  if (v.x1 < 10000 || a < .35) return;
+  if (v.x1 < 13000 || a < .35) return;
   for (let i = 0; i < 640; i++) {
-    const bx = 10200 + ((i * 2671.3) % 21600), by = 1300 + ((i * 1597.7) % 2900);
-    if (bx > 23000 && inRiver(bx, by, 40)) continue;
+    const bx = 13200 + ((i * 2671.3) % 24600), by = 1300 + ((i * 1597.7) % 2900);
+    if (bx > 29000 && inRiver(bx, by, 40)) continue;
     const x = bx + Math.sin(T * .37 + i) * 60 + Math.sin(T * .9 + i * 3) * 18, y = by + Math.cos(T * .29 + i * 2) * 40;
     if (x < v.x0 || x > v.x1 || y < v.y0 || y > v.y1) continue;
     const on = Math.max(0, Math.sin(T * 1.7 + i * 5.1)); if (on < .1) continue;
     const g = ctx.createRadialGradient(x, y, 0, x, y, 26); g.addColorStop(0, `rgba(230,255,140,${.75 * on * a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(x - 26, y - 26, 52, 52); el(x, y, 2.2, 2.2, `rgba(255,255,200,${on})`, null);
+  }
+}
+// daytime life: butterflies over the summer and mountain meadows, glints on the snow in the north
+function drawDayLife(v) {
+  const DK = SUN.darkR || { N: SUN.dark, S: SUN.dark, M: SUN.dark };
+  if (v.x0 < 12200 && DK.N < .3) for (let i = 0; i < 420; i++) {
+    const x = 150 + ((i * 3571.7) % 11900), y = 900 + ((i * 1733.3) % 3900); if (x < v.x0 || x > v.x1 || y < v.y0 || y > v.y1) continue;
+    const tw = Math.sin(T * 2.3 + i * 7.7); if (tw < .82) continue; star5(x, y, 2 + (tw - .82) * 30, `rgba(255,255,255,${(tw - .82) * 5.5})`, null);
+  }
+  for (const [R, x0, w, y0, h, n] of [['S', 13300, 14600, 1300, 2200, 70], ['M', 30300, 10600, 1500, 3000, 70]]) {
+    if (v.x1 < x0 || v.x0 > x0 + w || DK[R] > .3 || weather(R).rain || weather(R).bad) continue;
+    for (let i = 0; i < n; i++) {
+      const bx = x0 + ((i * 2389.3) % w), by = y0 + ((i * 977.1) % h), x = bx + Math.sin(T * .31 + i) * 140 + Math.sin(T * 1.3 + i * 2) * 20, y = by + Math.cos(T * .23 + i * 3) * 70 - Math.abs(Math.sin(T * 2 + i)) * 12;
+      if (x < v.x0 || x > v.x1 || y < v.y0 || y > v.y1 || (R === 'M' && inRiver(x, y, 20))) continue;
+      const f = Math.abs(Math.sin(T * 11 + i * 1.3)), col = SCARF[(i * 7) % 10];
+      ctx.save(); ctx.translate(x, y); ctx.scale(f * .9 + .15, 1);
+      el(-6, -4, 7, 5, col, INK, 1); el(6, -4, 7, 5, col, INK, 1); el(-5, 3, 5, 4, col, INK, 1); el(5, 3, 5, 4, col, INK, 1); ctx.restore();
+      line(x, y - 6, x, y + 5, INK, 1.6);
+    }
   }
 }
 // screen pass: soft vignette and a whisper of paper grain (storybook feel)
@@ -84,7 +103,7 @@ const GRADE = {
   S: { morning: [255, 190, 140, .16], day: [255, 205, 100, .14], evening: [255, 120, 50, .22], night: [170, 110, 255, .16] },
   M: { morning: [255, 200, 150, .14], day: [140, 230, 170, .10], evening: [255, 165, 80, .18], night: [80, 200, 190, .14] },
 };
-const REG_X = { N: [0, 10000], S: [10000, 23000], M: [23000, 32000] };
+const REG_X = { N: [0, 13000], S: [13000, 29000], M: [29000, 41000] };
 function drawGrade(v) {
   const tn = SUN.t.name;
   ctx.globalCompositeOperation = 'soft-light';
@@ -157,18 +176,18 @@ function drawEventDecor(v) {
 const PATH_G = 100, PATH_W = Math.ceil(W / PATH_G), PATH = new Float32Array(PATH_W * Math.ceil(H / PATH_G));
 let pathDecay = 0;
 function pathTick() {
-  for (const c of chars) if (c.pose === 'walk' && !c.inside && !c.hidden && c.x > 10000) { const i = Math.floor(c.y / PATH_G) * PATH_W + Math.floor(c.x / PATH_G); if (i >= 0 && i < PATH.length) PATH[i] = Math.min(240, PATH[i] + DT); }
+  for (const c of chars) if (c.pose === 'walk' && !c.inside && !c.hidden && c.x > 13000) { const i = Math.floor(c.y / PATH_G) * PATH_W + Math.floor(c.x / PATH_G); if (i >= 0 && i < PATH.length) PATH[i] = Math.min(240, PATH[i] + DT); }
   pathDecay += DT; if (pathDecay > 5) { pathDecay = 0; for (let i = 0; i < PATH.length; i++) if (PATH[i]) PATH[i] *= .995; }
 }
 function drawPaths(v) {
-  if (v.x1 < 10000) return;
+  if (v.x1 < 13000) return;
   const i0 = Math.max(100, Math.floor(v.x0 / PATH_G)), i1 = Math.min(PATH_W - 1, Math.floor(v.x1 / PATH_G)), j0 = Math.max(0, Math.floor(v.y0 / PATH_G)), j1 = Math.min(Math.floor(H / PATH_G) - 1, Math.floor(v.y1 / PATH_G));
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const p = PATH[j * PATH_W + i]; if (p < 4) continue;
     const x = i * PATH_G + 50, y = j * PATH_G + 50;
-    if (Math.abs(y - ROAD_M) < 80 && x > 23000 || Math.abs(y - ROAD_S) < 80 && x < 23000 || (x > 23000 && inRiver(x, y, 30))) continue;
+    if (Math.abs(y - ROAD_M) < 80 && x > 29000 || Math.abs(y - ROAD_S) < 80 && x < 29000 || (x > 29000 && inRiver(x, y, 30))) continue;
     const a = Math.min(.28, (p - 4) / 50);
-    ctx.fillStyle = x > 23000 ? `rgba(170,140,95,${a})` : `rgba(190,150,100,${a * .8})`;
+    ctx.fillStyle = x > 29000 ? `rgba(170,140,95,${a})` : `rgba(190,150,100,${a * .8})`;
     ctx.beginPath(); ctx.ellipse(x + Math.sin(i * 3.1 + j) * 12, y + Math.cos(i + j * 2.3) * 10, 62, 34, 0, 0, 7); ctx.fill();
   }
 }

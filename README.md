@@ -27,6 +27,10 @@ Languages: Russian, English, Kazakh, Spanish, Chinese. Live at https://game01.ai
 - **Under the click menu** you see what the animal is doing now (▶) and what it will do next (⏭).
 - **🙋 Help requests:** now and then an animal raises its hand. Click it and press 🙋: count fish or coconuts, find a lost mitten on the map (it sparkles ✨), pick a present for a friend, or choose a colour for its house.
 - **Quarrels:** the news has a «🤝 Make up» button (it is also in the animal's click menu). Choose how: gather friends around a campfire, visit each other, or travel to another town together with a couple of friends.
+- **🎡 An amusement park in every town** (at its east end, the towns are bigger now): a Ferris wheel, a carousel, a roller coaster, water slides into a pool (south, mountains) or ice slides on rubber rings (north; the old sledding hill is gone), fair stalls with candy floss, balloons and ice cream or cocoa. Animals go there in their free time; click a ride to send somebody, or the park gate for «Everyone to the park!». At night the park is closed and lit up.
+- **🎭 A theatre in every park:** plays, magic shows and concerts. Actors go up on the stage, the audience sits on the benches, claps and makes friends with the actors. With the AI on, the AI writes the script.
+- **Squares:** planters around every square; a fountain in the south and the mountains (when there is no holiday on the square), the big snowman in the north. Butterflies over the summer and mountain meadows, sparkles on the snow.
+- **Fairs** can now happen in all three towns.
 - **Cozy places:** click a campfire, the gazebo (north), the veranda (south) or the picnic glade (mountains) to start story time, a drawing lesson or a group game. Click an inventors' club to build with bricks, or the mountain workshop to make a wooden craft.
 - **📸 Postcards:** when an animal does something special (catches a fish, gathers cones, gets a coconut, builds an igloo or a sandcastle, wins a race, has a birthday…), a drawn postcard pops up next to it and then flies into the 📸 album. The cards are drawn by the game itself, in its own style; no AI and no internet are needed. Click a card in the album to go to that animal. Each town gives a few cards a day, so the album does not fill up with fish.
 
@@ -43,7 +47,7 @@ Languages: Russian, English, Kazakh, Spanish, Chinese. Live at https://game01.ai
 - **15 animals in every town.** Older saves are converted when loaded.
 - **Waiting halls** at every station and airport: travellers wait on benches, and anyone without a free room sleeps there.
 - **Life and talk:** needs, friendships, memories, birthdays with wishes and stories, holidays, contests and a town economy.
-- **AI (optional):** when a player is logged in, an AI director plans the days, writes talks and proposes projects. It also writes new cartoons for the cinema and new campfire stories (see `docs/AI_WORLD.md`).
+- **AI (optional):** when a player is logged in, the AI plans the day in every town, writes talks, proposes projects, writes cartoons for the cinema, campfire stories and theatre scripts. During the day an AI host starts things by itself in the town on screen: a show, stories, a lesson, games, a park outing, a visit, making up after a quarrel, a fair (marked ✨ in the chronicle). See `docs/AI_WORLD.md`.
 - **Cinema:** a big screen with curtains and soft red armchairs, and a near-full-screen view. A cartoon is 8–10 scenes. The AI picks the scenes, the animals and the subtitles; the game draws them (the AI model cannot draw pictures).
 
 ## Run
@@ -73,6 +77,7 @@ python3 server.py 45371      # http://localhost:45371
   - `10c-radio` music and radio
   - `10d-postcards` postcards and the album
   - `10e-hangouts` cozy places, story time, lessons, games, the club, the workshop, help requests
+  - `10f-park` amusement parks, the theatre, square décor
 - `src/i18n/<lang>.json`: translations (key = Russian text). `tools/i18n_extract.py` lists the missing ones.
 - `server.py`, `accounts.py`, `ai.py`, `brain.py`: the server, logins, AI stories, talk and the AI director.
 - `docs/AI_WORLD.md`: how the AI part of the world works.

@@ -7,7 +7,7 @@ const stars = Array.from({ length: 440 }, () => ({ x: rnd(0, W), y: rnd(0, HOR -
 const flakes = Array.from({ length: 420 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(1.2, 3.4), v: rnd(.6, 1.4), ph: rnd(0, 6) }));
 const drops = Array.from({ length: 360 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(.8, 1.3), l: rnd(10, 22) }));
 let seaFish = 4, breakT = 45, mailT = 30, readT = 1, dolphin = 6;
-const yacht = { x: 13000, y: 4700, dir: 1 };
+const yacht = { x: 16000, y: 4700, dir: 1 };
 
 // ---------- achievements ----------
 const STATS = {};
@@ -113,7 +113,7 @@ function update() {
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
   CUR_R = viewRegionSafe();
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick(); decorTick(); hangTick(); helpTick();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick(); decorTick(); hangTick(); helpTick(); parkTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {
@@ -157,7 +157,7 @@ function update() {
   for (const k of clouds) { k.x += (k.v + WIND * 60) * DT; if (k.x > W + 300) k.x = -300; if (k.x < -300) k.x = W + 300; }
   for (const b of birds) { b.x += (b.v + WIND * 30) * DT; if (b.x > W + 200) { b.x = -200; b.y = rnd(150, 500); } if (b.x < -300) b.x = W + 100; }
   boat.x += boat.dir * 40 * DT; if (boat.x > 8700) boat.dir = -1; if (boat.x < 5200) boat.dir = 1;
-  yacht.x += yacht.dir * 35 * DT; if (yacht.x > 18200) yacht.dir = -1; if (yacht.x < 11800) yacht.dir = 1;
+  yacht.x += yacht.dir * 35 * DT; if (yacht.x > 21200) yacht.dir = -1; if (yacht.x < 14800) yacht.dir = 1;
   seaFish -= DT; if (seaFish < -1.4) seaFish = rnd(5, 10);
   dolphin -= DT; if (dolphin < -2) dolphin = rnd(5, 12);
 }

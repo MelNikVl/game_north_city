@@ -11,7 +11,7 @@ function riverHit(x0, y0, x1, y1) {   // does a straight walk get wet?
 }
 function riverVia(x0, y0, x1, y1) {
   if (Math.max(x0, x1) < RIV.x - 200 || Math.min(x0, x1) > RIV.x + 200) return null;   // both on one side, far from the water
-  if (x0 < 24000 || x1 < 24000 || !riverHit(x0, y0, x1, y1)) return null;
+  if (x0 < 30000 || x1 < 30000 || !riverHit(x0, y0, x1, y1)) return null;
   let s0 = riverSide(x0, y0), s1 = riverSide(x1, y1); if (!s0) s0 = -s1; if (!s1) s1 = -s0; if (!s0) return null;
   let best = null, bd = 1e12;
   for (const k of CROSS) {
@@ -27,7 +27,7 @@ const RIVSTAT = { detour: 0 };
 function* walkTo(c, x, y, mul = 1) {
   // towns are separated by the sea: nobody walks to another town (they take the train)
   if (!c.hidden && !c.inside && regionOf(x) !== regionOf(c.x)) { RIVSTAT.blocked = (RIVSTAT.blocked || 0) + 1; return; }
-  if (c.x > 24000 && x > 24000 && !c.inside) { const via = riverVia(c.x, c.y, x, y); if (via) for (const p of via) yield* walkRaw(c, p[0], p[1], mul); }
+  if (c.x > 30000 && x > 30000 && !c.inside) { const via = riverVia(c.x, c.y, x, y); if (via) for (const p of via) yield* walkRaw(c, p[0], p[1], mul); }
   yield* walkRaw(c, x, y, mul);
 }
 function* walkRaw(c, x, y, mul = 1) {

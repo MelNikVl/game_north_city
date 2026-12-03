@@ -209,7 +209,7 @@ function wireAcc(root) {
 const noSave = Q.has('auto') && !Q.has('save');
 function snapshot() {
   return {
-    v: 3, cast: 2, clockT, wx: WX.key, wxT: WX.t, wxS: SWX.key, wxM: MWX.key, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
+    v: 3, cast: 2, map: 2, clockT, wx: WX.key, wxT: WX.t, wxS: SWX.key, wxM: MWX.key, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
     chars: chars.map(c => { let x = c.x, y = c.y; if (c.trip) { const g = c.trip.veh.gate(c.hidden ? c.trip.to : c.trip.from); x = g[0]; y = g[1] + 12; } else if (c.inside) { x = c.inside.door.x; y = c.inside.door.y + 14; } if (x > NX1 - 50 && x < SX0 + 50) { const g = TRAIN.gate(c.homeReg); x = g[0]; y = g[1] + 12; } return [Math.round(x), Math.round(y)]; }),
     igloos: igloos.map(g => [g.state === 'melting' ? 'built' : g.state, g.blocks, g.pile]), huts: huts.map(h => [h.state, h.sticks, h.branches]),
     logs: LOGHOUSES.map(l => [l.state, l.logs, l.boards]), bridges: BRIDGES.map(b => [b.state, b.planks]), paths: pathSave(), fix: FIX.map(f => [f.id, f.state === 'fixing' ? 'broken' : f.state, f.stage]), roofs: houses.map(h => h.roof),
@@ -247,10 +247,21 @@ function castMigrate(s) {
   s.fix = (s.fix || []).filter(e => !/^wood/.test(e[0]));   // roof numbers moved: start with whole roofs
   s.cast = 2;
 }
+// saves made before the towns grew (every town got an amusement park at its east end, so
+// everything east of the north moved right by 3000, east of the south by 6000)
+function mapMigrate(s) {
+  if (s.map === 2) return;
+  const X = x => !isFinite(x) ? x : x >= 22000 ? x + 6000 : x >= 9000 ? x + 3000 : x;
+  for (const p of s.chars || []) if (Array.isArray(p)) p[0] = X(p[0]);
+  for (const b of s.born || []) if (Array.isArray(b)) b[3] = X(b[3]);
+  for (const key of ['sites', 'snowmen', 'castles', 'trees', 'palms']) for (const e of s[key] || []) if (Array.isArray(e)) e[0] = X(e[0]);
+  s.paths = null;   // the trodden paths grid has a new size: start fresh
+  s.map = 2;
+}
 function loadGame(s) {
   if (!s || s.v !== 3) return false;
   try {
-    castMigrate(s);
+    castMigrate(s); mapMigrate(s);
     for (const c of chars) if (c.task) interrupt(c);
     for (const c of chars) { c.order = null; c.invite = null; }
     // newcomers and building sites first, so that per-animal data below lines up by index

@@ -22,10 +22,10 @@ function addSpot(o) {
 const SPOT_IC = { fire: '🔥', gazebo: '🫖', veranda: '🏖️', glade: '🧺', club: '🧱', workshop: '🪚' };
 for (const R in CAMPFIRES) { const P = CAMPFIRES[R]; addSpot({ type: 'fire', x: P.x, y: P.y, name: '🔥 Костёр', seats: ringSeats(P.x, P.y, 8, 175, 66, .2), clear: R === 'S' ? 280 : 0 }); }
 addSpot({ type: 'gazebo', x: 7300, y: 4500, name: '🫖 Тёплая беседка', seats: ringSeats(7300, 4500, 6, 125, 52, .5), clear: 330 });
-addSpot({ type: 'veranda', x: 18900, y: 2900, name: '🏖️ Веранда с пуфами', seats: [-150, -50, 50, 150].map(dx => ({ x: 18900 + dx, y: 2930, who: null })).concat([-100, 0, 100].map(dx => ({ x: 18900 + dx, y: 2860, who: null }))), clear: 360 });
-addSpot({ type: 'glade', x: 26700, y: 2000, name: '🧺 Полянка с пледами', seats: [[-150, 10], [-70, 30], [-110, -30], [80, 20], [160, 0], [120, -36]].map(([dx, dy]) => ({ x: 26700 + dx, y: 2000 + dy, who: null })), clear: 330 });
-for (const [x, y] of [[6700, 3060], [16700, 2000], [25500, 1600]]) addSpot({ type: 'club', x, y, name: '🧱 Клуб изобретателей', seats: [[-60, 30], [60, 30], [-60, 112], [60, 112]].map(([dx, dy]) => ({ x: x + dx, y: y + dy, who: null })), clear: 300 });
-const WORKSHOP = addSpot({ type: 'workshop', x: 27800, y: 2600, name: '🪚 Мастерская', seats: [-110, 0, 110].map(dx => ({ x: 27800 + dx, y: 2668, who: null })), clear: 300 });
+addSpot({ type: 'veranda', x: 21900, y: 2900, name: '🏖️ Веранда с пуфами', seats: [-150, -50, 50, 150].map(dx => ({ x: 21900 + dx, y: 2930, who: null })).concat([-100, 0, 100].map(dx => ({ x: 21900 + dx, y: 2860, who: null }))), clear: 360 });
+addSpot({ type: 'glade', x: 32700, y: 2000, name: '🧺 Полянка с пледами', seats: [[-150, 10], [-70, 30], [-110, -30], [80, 20], [160, 0], [120, -36]].map(([dx, dy]) => ({ x: 32700 + dx, y: 2000 + dy, who: null })), clear: 330 });
+for (const [x, y] of [[6700, 3060], [19700, 2000], [31500, 1600]]) addSpot({ type: 'club', x, y, name: '🧱 Клуб изобретателей', seats: [[-60, 30], [60, 30], [-60, 112], [60, 112]].map(([dx, dy]) => ({ x: x + dx, y: y + dy, who: null })), clear: 300 });
+const WORKSHOP = addSpot({ type: 'workshop', x: 33800, y: 2600, name: '🪚 Мастерская', seats: [-110, 0, 110].map(dx => ({ x: 33800 + dx, y: 2668, who: null })), clear: 300 });
 const spotAt = (R, type) => SPOTS.filter(s => s.R === R && (!type || s.type === type));
 const SPOT_KINDS = { fire: ['circle', 'game'], gazebo: ['circle', 'lesson', 'game'], veranda: ['circle', 'lesson', 'game'], glade: ['circle', 'lesson', 'game'], club: ['lego'], workshop: [] };
 const INVENT = { N: [], S: [], M: [] }, CRAFTED = [];
@@ -45,7 +45,7 @@ ACT_KIND.hang = 'social';
 const seated = G => G.who.filter(c => c.seat && G.spot.seats.includes(c.seat));
 function hangPeople(R, n, lead, must = [], at = null) {
   const far = c => at ? dist(c.x, c.y, at.x, at.y) : 0;
-  const L = chars.filter(c => rg(c) === R && far(c) < 4200 && !must.includes(c) && !c.hidden && !c.sleeping && !c.trip && !c.ordered && !c.order && !c.hangG && !(c.act && c.act.event) && (isFree(c) || canInterrupt(c)) && !c.ask);
+  const L = chars.filter(c => rg(c) === R && far(c) < ((at && at.far) || 4200) && !must.includes(c) && !c.hidden && !c.sleeping && !c.trip && !c.ordered && !c.order && !c.hangG && !(c.act && c.act.event) && (isFree(c) || canInterrupt(c)) && !c.ask);
   const sc = c => (lead ? relOf(lead, c) * 1.5 : 0) + (isFree(c) ? 1 : 0) + Math.random() * .5 - far(c) / 900;
   return [...must, ...L.sort((a, b) => sc(b) - sc(a))].slice(0, n);
 }
@@ -57,7 +57,7 @@ function hangStart(spot, kind, byPlayer, must = []) {
   if (ev.type && evRegion() === R && (ev.type === 'campfire' || spot.type === 'fire')) return fail('Сейчас праздник — давай потом!');
   if (isNight() && kind !== 'circle') return fail('Уже ночь — все спят. Утром!');
   if (weather(R).bad) return fail('На улице непогода — все сидят по домам.');
-  const n = { circle: 6, lesson: 5, game: 5, lego: 4 }[kind];
+  const n = { circle: 6, lesson: 5, game: 5, lego: 4, show: 9 }[kind] || 5;
   const ppl = hangPeople(R, n, must[0], must, spot); if (ppl.length < 2) return fail('Сейчас никто не может прийти.');
   const lead = must[0] || ppl.find(c => kind === 'lesson' ? has(c, 'pretty') || has(c, 'smart') : kind === 'circle' ? has(c, 'smart') || has(c, 'curious') || has(c, 'cheerful') : kind === 'lego' ? has(c, 'smart') || has(c, 'curious') || has(c, 'worker') : has(c, 'sporty') || has(c, 'cheerful')) || ppl[0];
   const G = { spot, kind, R, who: [], max: n + 2, lead, phase: 'gather', t: 0, k: 0, done: false, byPlayer };
@@ -315,7 +315,7 @@ function hangTick() {
     if (weather(R).bad || isNight() || (ev.type && evRegion() === R) || GS.filter(G => G.R === R && G.kind !== 'lego').length >= 2) continue;
     const evening = b[3] === 'друзья и игры' || b[3] === 'тихий вечер', after = b[3] === 'дела', work = b[3] === 'работа', lunch = b[3] === 'обед';
     if (Math.random() > (evening ? .7 : after ? .55 : work ? .3 : lunch ? .25 : 0)) continue;
-    const kind = evening ? pick(['circle', 'circle', 'game']) : after ? pick(['lesson', 'game', 'lego']) : work ? pick(['lego', 'lesson']) : 'game';
+    const kind = evening ? pick(['circle', 'circle', 'game', 'show', 'show']) : after ? pick(['lesson', 'game', 'lego', 'show']) : work ? pick(['lego', 'lesson']) : pick(['game', 'show']);
     if (kind === 'lego' && GS.some(G => G.R === R && G.kind === 'lego')) continue;
     const L = SPOTS.filter(s => s.R === R && SPOT_KINDS[s.type].includes(kind) && !s.G && !(s.type === 'fire' && h < 17));
     if (L.length) hangStart(pick(L), kind, false);

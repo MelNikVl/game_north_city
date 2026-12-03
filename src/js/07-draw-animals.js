@@ -159,6 +159,8 @@ function drawHand(c) {
     case 'flowers': for (let k = 0; k < 3; k++) { line(hx + 2, hy, hx - 4 + k * 6, hy - 18, '#3f8f6b', 1.5); el(hx - 4 + k * 6, hy - 20, 4.5, 4.5, ['#ff6b6b', '#ffd93d', '#ff8fab'][k], INK, 1); } poly([[hx - 4, hy - 6], [hx + 8, hy - 6], [hx + 4, hy + 4], [hx, hy + 4]], '#b983ff', INK, 1); break;
     case 'keys': el(hx + 4, hy - 6, 4, 4, null, '#ffd93d', 2); line(hx + 7, hy - 4, hx + 14, hy + 2, '#ffd93d', 2.5); break;
     case 'cup': rr(hx - 2, hy - 10, 12, 10, 3, '#fff', INK, 1.2); el(hx + 12, hy - 6, 3, 3, null, INK, 1.2); { const p = (T * .8) % 1; el(hx + 4, hy - 14 - p * 10, 2.5, 3, `rgba(255,255,255,${1 - p})`, null); } break;
+    case 'balloon': { const bx = hx + 6 + Math.sin(T * 1.6 + c.seed) * 4, by = hy - 92; ctx.beginPath(); ctx.moveTo(hx + 2, hy - 2); ctx.quadraticCurveTo(hx + 12, hy - 40, bx, by + 22); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); el(bx, by, 15, 19, c.scarf, INK, 1.5); el(bx - 5, by - 7, 4, 6, 'rgba(255,255,255,.55)', null); poly([[bx - 3, by + 19], [bx + 3, by + 19], [bx, by + 24]], c.scarf, INK, 1); break; }
+    case 'cotton': line(hx + 3, hy + 2, hx + 3, hy - 16, '#e8d5b0', 2); el(hx + 3, hy - 24, 11, 10, '#ffb3d1', INK, 1.2); el(hx - 1, hy - 27, 5, 4, '#ffd1e4', null); break;
     case 'icecream': poly([[hx - 2, hy - 14], [hx + 10, hy - 14], [hx + 4, hy + 2]], '#e8b878', INK, 1.2); el(hx + 4, hy - 17, 6, 5, '#ff8fab', INK, 1.2); el(hx + 4, hy - 23, 5, 4, '#fff3d6', INK, 1.2); break;
     case 'medal': line(tx - 6, ty + 14, tx + 2, ty + 26, '#4d96ff', 2.5); line(tx + 10, ty + 14, tx + 2, ty + 26, '#ff6b6b', 2.5); el(tx + 2, ty + 30, 6, 6, ['#ffd93d', '#d7dde4', '#e0a060'][(c.medal || 1) - 1], INK, 1.3); break;
     case 'ginger': ctx.save(); ctx.translate(hx + 5, hy - 10); el(0, -7, 5, 5, '#c98a4b', INK, 1.1); rr(-5, -3, 10, 11, 4, '#c98a4b', INK, 1.1); line(-8, 0, 8, 0, '#c98a4b', 3.5); line(-3, 2, 3, 2, '#fff', 1.2); el(-1.8, -8, .9, .9, '#fff', null); el(1.8, -8, .9, .9, '#fff', null); ctx.restore(); break;
@@ -189,7 +191,7 @@ function drawChar(c, x = c.x, y = c.y, s = 1) {
   if (c.pose === 'surf' && s === 1) { el(0, 4, 40, 9, 'rgba(255,255,255,.3)', 'rgba(255,255,255,.9)', 2); ctx.save(); ctx.rotate(Math.sin(T * 2 + c.seed) * .08); el(0, 0, 44, 7, c.jersey || '#ff8a65', INK, 2); line(-36, 0, 36, 0, '#fff', 2); ctx.restore(); ctx.translate(0, -6); }
   const swim = c.pose === 'swim' && s === 1;
   if (swim) { const r = 26 + Math.sin(T * 4 + c.seed) * 3; el(0, 2, r, 8, 'rgba(255,255,255,.25)', 'rgba(255,255,255,.85)', 2); el(0, 2, r + 14, 11, null, 'rgba(255,255,255,.4)', 1.5); }
-  else if (c.pose !== 'para' && c.pose !== 'ride' && c.pose !== 'lie') shadow(0, 0, 24 * s * (s === 1 ? CHAR_K : 1), 6 * s);
+  else if (!c.riding && c.pose !== 'para' && c.pose !== 'ride' && c.pose !== 'lie') shadow(0, 0, 24 * s * (s === 1 ? CHAR_K : 1), 6 * s);
   if (c === selObj()) el(0, 0, 32 * s, 10 * s, null, '#ff8a65', 3.5);
   if (c.climb) ctx.translate(0, -c.climb * s);
   if (c.ordered) star5(0, -c.spec.h * s - 8, 7, '#ffd93d');

@@ -56,13 +56,13 @@ ACT.cones = { key: 'cones', label: '🌰 собирает шишки', icon: '�
   } };
 // a sunbed: a nap, or a book
 const sunbedFor = (c, tg) => tg && SUNBEDS.includes(tg) && !tg.who ? tg : nearFree(SUNBEDS, c);
-ACT.nap = { key: 'nap', label: '💤 дремлет на лежаке', icon: '💤', short: 'Вздремнуть', w: .2, region: 'S', at: () => [12800, 3880], can: () => SUNBEDS.some(s => !s.who),
+ACT.nap = { key: 'nap', label: '💤 дремлет на лежаке', icon: '💤', short: 'Вздремнуть', w: .2, region: 'S', at: () => [15800, 3880], can: () => SUNBEDS.some(s => !s.who),
   *run(c, tg) {
     const s = sunbedFor(c, tg); if (!s) return; s.who = c;
     try { yield* walkTo(c, s.x + 44, s.y + 8); c.x = s.x; c.y = s.y; c.pose = 'lie'; c.dir = 1; say(c, 'Ааах… немножко подремлю.'); c.sleeping = true; yield* wait(rnd(14, 20)); c.sleeping = false; say(c, 'Ой, я уснул(а)!'); yield* wait(1.5); }
     finally { s.who = null; c.sleeping = false; c.pose = 'stand'; c.y = s.y + 16; }
   } };
-ACT.read = { key: 'read', label: '📖 читает на лежаке', icon: '📖', short: 'Почитать книжку', w: .3, region: 'S', at: () => [12800, 3880], can: () => !isNight() && SUNBEDS.some(s => !s.who),
+ACT.read = { key: 'read', label: '📖 читает на лежаке', icon: '📖', short: 'Почитать книжку', w: .3, region: 'S', at: () => [15800, 3880], can: () => !isNight() && SUNBEDS.some(s => !s.who),
   *run(c, tg) {
     const s = sunbedFor(c, tg); if (!s) return; s.who = c;
     try { yield* walkTo(c, s.x + 44, s.y + 8); c.x = s.x; c.y = s.y - 4; c.pose = 'sit'; c.prop = 'book'; c.dir = 1; say(c, pick(['Интересная книжка!', 'Сказки!', 'Ещё одну страничку…']));

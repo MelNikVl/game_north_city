@@ -50,14 +50,14 @@ const OBJS = [];
 function mkObj(o) { o.region = regionOf(o.x); o.users = []; o.w = o.w || 300; OBJS.push(o); return o; }
 // farms (greenhouse in the north), bakeries, sawmills, the orchard and cafe kitchens
 mkObj({ kind: 'farm', x: 7300, y: 2300, name: '🌾 Теплица', sign: 'ТЕПЛИЦА', w: 420, cap: 3, glass: true });
-mkObj({ kind: 'farm', x: 15600, y: 1550, name: '🌾 Рисовое поле', sign: 'ПОЛЕ', w: 460, cap: 3 });
-mkObj({ kind: 'farm', x: 30300, y: 2800, name: '🌾 Огород', sign: 'ОГОРОД', w: 420, cap: 3 });
+mkObj({ kind: 'farm', x: 18600, y: 1550, name: '🌾 Рисовое поле', sign: 'ПОЛЕ', w: 460, cap: 3 });
+mkObj({ kind: 'farm', x: 36300, y: 2800, name: '🌾 Огород', sign: 'ОГОРОД', w: 420, cap: 3 });
 mkObj({ kind: 'bakery', x: 5250, y: 2990, name: '🍞 Пекарня «Булочка»', sign: 'ПЕКАРНЯ', w: 340, cap: 2, wall: '#ffe9c8', roof: '#d9823b' });
-mkObj({ kind: 'bakery', x: 14600, y: 2240, name: '🍞 Пекарня «Лепёшка»', sign: 'ПЕКАРНЯ', w: 340, cap: 2, wall: '#fff3d6', roof: '#e8a05a' });
-mkObj({ kind: 'bakery', x: 28400, y: 2780, name: '🍞 Пекарня «Каравай»', sign: 'ПЕКАРНЯ', w: 340, cap: 2, wall: '#f3e2c8', roof: '#a8683c' });
+mkObj({ kind: 'bakery', x: 17600, y: 2240, name: '🍞 Пекарня «Лепёшка»', sign: 'ПЕКАРНЯ', w: 340, cap: 2, wall: '#fff3d6', roof: '#e8a05a' });
+mkObj({ kind: 'bakery', x: 34400, y: 2780, name: '🍞 Пекарня «Каравай»', sign: 'ПЕКАРНЯ', w: 340, cap: 2, wall: '#f3e2c8', roof: '#a8683c' });
 mkObj({ kind: 'sawmill', x: 3300, y: 2050, name: '🪓 Лесопилка', sign: 'ЛЕСОПИЛКА', w: 380, cap: 2 });
-mkObj({ kind: 'sawmill', x: 25300, y: 2300, name: '🪓 Лесопилка', sign: 'ЛЕСОПИЛКА', w: 380, cap: 2 });
-mkObj({ kind: 'orchard', x: 17600, y: 1750, name: '🍌 Фруктовый сад', sign: 'САД', w: 460, cap: 3 });
+mkObj({ kind: 'sawmill', x: 31300, y: 2300, name: '🪓 Лесопилка', sign: 'ЛЕСОПИЛКА', w: 380, cap: 2 });
+mkObj({ kind: 'orchard', x: 20600, y: 1750, name: '🍌 Фруктовый сад', sign: 'САД', w: 460, cap: 3 });
 for (const B of CAFES) mkObj({ kind: 'kitchen', x: B.x + 150, y: B.y + 20, name: '🍲 Кухня кафе', w: 200, cap: 2, hidden: true });
 const objOf = (kind, R) => OBJS.find(o => o.kind === kind && o.region === R);
 const objFree = o => o && o.users.length < o.cap;

@@ -1018,7 +1018,7 @@ function drawPodium(px = STAD.x, py = STAD.y + 8) {
 }
 function drawCrate() { ctx.save(); ctx.translate(SUPPLY.x, SUPPLY.y); shadow(0, 2, 50, 8); rr(-44, -50, 88, 50, 6, '#d9a06e', INK, 2); line(-44, -25, 44, -25, '#9b6b43', 3); for (let k = 0; k < 5; k++) el(-30 + k * 15, -54, 6, 6, SCARF[k * 2], INK, 1); text('🎀', 0, -78, 20); ctx.restore(); }
 function drawSAirport() {
-  ctx.save(); ctx.translate(17750, 1040); shadow(0, 4, 220, 14);
+  ctx.save(); ctx.translate(20750, 1040); shadow(0, 4, 220, 14);
   rr(-200, -120, 400, 120, 12, '#fff3e0'); rr(-190, -100, 380, 46, 8, '#bfe3f5', INK, 1.5); rr(-210, -134, 420, 20, 8, '#34c3c9');
   rr(-130, -176, 260, 36, 12, '#fff'); text('АЭРОПОРТ «ЛЕТО»', 0, -158, 20, '#ff6b3b');
   rr(220, -230, 50, 230, 6, '#e8f1f8'); rr(204, -270, 82, 44, 10, '#bfe3f5', INK, 2.5); el(245, -284, 6, 6, Math.sin(T * 4) > 0 ? '#ff6b6b' : '#7a2a2a', INK, 1.5);

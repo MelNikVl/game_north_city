@@ -371,3 +371,79 @@ def story(d):
     if len(st) < 3:
         return None, 'no story'
     return {'title': _s(res.get('title'), 40), 'story': st, 'talk': talk}, None
+
+
+def play(d):
+    """A show on the park stage: a little play, a magic show or a concert. Returns (result, error)."""
+    c = conf()
+    actors = [_s(n, 20) for n in (d.get('actors') or [])[:3] if _s(n, 20)]
+    audience = [_s(n, 20) for n in (d.get('audience') or [])[:8] if _s(n, 20)]
+    sub = d.get('sub') if d.get('sub') in ('play', 'magic', 'concert') else 'play'
+    if not actors:
+        return None, 'empty'
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    what = {'play': "короткий добрый спектакль-сказку: 6–8 реплик актёров по очереди (диалог, у каждого своя роль), с забавным поворотом и хорошим концом",
+            'magic': "представление фокусника: 4–5 реплик — фокусник объявляет фокусы (кролик из шляпы, цветы, голуби, карты, шарики, конфеты), помощник подыгрывает",
+            'concert': "концерт: 4–6 строчек весёлой детской песенки, которые артисты поют по очереди (свои слова, в рифму)"}[sub]
+    data = {'town': _s(d.get('town'), 30), 'actors': actors, 'audience': audience}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              f"\n\nЗвери из детской игры (дети 6–9 лет) выступают на сцене театра в парке. Напиши {what}. "
+              "Каждая реплика до 14 слов, who — только имя из actors. Потом 2–4 реплики зрителей или актёров после представления (talk): "
+              "что понравилось, что было смешно. Пиши в настоящем времени или от первого лица без рода, у зверей нет пола.\n"
+              'Формат: {"title":"...","lines":[{"who":"Имя","say":"..."}],"talk":[{"who":"Имя","say":"..."}]}\n'
+              f"Язык всех текстов: {lang}.")
+    res, err = _chat(c['fast_model'], prompt, 1000)
+    if not res:
+        return None, err
+    # a fast model sometimes slips a word of another language into Russian text: drop such lines
+    foreign = (lambda t: bool(re.search(r'[A-Za-z]{3,}', t))) if str(d.get('lang') or 'ru') in ('ru', 'kk') else (lambda t: False)
+    lines = [{'who': x['who'], 'say': _s(x.get('say'), 120)} for x in (res.get('lines') or [])[:9]
+             if isinstance(x, dict) and x.get('who') in actors and _s(x.get('say'), 120) and not foreign(_s(x.get('say'), 120))]
+    talk = [{'who': x['who'], 'say': _s(x.get('say'), 110)} for x in (res.get('talk') or [])[:4]
+            if isinstance(x, dict) and x.get('who') in actors + audience and _s(x.get('say'), 110)]
+    if len(lines) < 3:
+        return None, 'no lines'
+    return {'title': _s(res.get('title'), 40), 'lines': lines, 'talk': talk}, None
+
+
+PULSE_DO = ('show', 'circle', 'lesson', 'game', 'lego', 'park', 'visit', 'makeup', 'fair')
+
+
+def pulse(d):
+    """The host of a town, during the day: picks one or two things to start right now. Returns (result, error)."""
+    c = conf()
+    free = []
+    for x in (d.get('free') or [])[:15]:
+        if isinstance(x, dict) and _s(x.get('name'), 20):
+            free.append({'name': _s(x.get('name'), 20), 'species': _s(x.get('species'), 20), 'traits': [_s(t, 20) for t in (x.get('traits') or [])[:3]],
+                         'mood': _s(x.get('mood'), 20), 'friends': [_s(n, 20) for n in (x.get('friends') or [])[:3]], 'lacks': _s(x.get('lacks'), 60)})
+    if len(free) < 2:
+        return None, 'empty'
+    names = {f['name'] for f in free}
+    lang = LANG_NAMES.get(str(d.get('lang') or 'ru'), LANG_NAMES['ru'])
+    data = {'town': _s(d.get('town'), 30), 'time': _s(d.get('time'), 20), 'weather': _s(d.get('weather'), 20),
+            'free_now': free, 'quarrels': [_s(q, 50) for q in (d.get('quarrels') or [])[:4]],
+            'going_on': [_s(q, 60) for q in (d.get('going_on') or [])[:6]], 'news': [_s(q, 120) for q in (d.get('news') or [])[:5]],
+            'can_start': {k: _s(v, 80) for k, v in (d.get('menu') or {}).items() if k in PULSE_DO}}
+    prompt = ("Данные игры (JSON):\n" + json.dumps(data, ensure_ascii=False) +
+              "\n\nТы — добрый ведущий детского городка зверей (игра для детей 6–9 лет). Сейчас день, жители свободны. "
+              "Придумай 1–2 дела, которые начнутся прямо сейчас и сделают жизнь интереснее: помири поссорившихся, развесели грустных, "
+              "сведи тех, кто давно не виделся, устрой представление или урок. what — только из can_start; who — 1–3 имени из free_now "
+              "(первый — ведущий дела: рассказчик, учитель, артист, гость); для show укажи sub: play, magic или concert; "
+              "для visit и makeup — ровно два имени. text — новость для игрока до 14 слов, почему это происходит (настоящее время, без рода).\n"
+              'Формат: {"do":[{"what":"show","sub":"magic","who":["Имя"],"text":"..."}]}\n'
+              f"Язык всех текстов: {lang}.")
+    res, err = _chat(c['fast_model'], prompt, 700)
+    if not res:
+        return None, err
+    out = []
+    for x in (res.get('do') or [])[:2]:
+        if not isinstance(x, dict) or x.get('what') not in PULSE_DO or x.get('what') not in data['can_start']:
+            continue
+        who = [n for n in (x.get('who') or [])[:3] if n in names]
+        if not who or (x['what'] in ('visit', 'makeup') and len(who) < 2):
+            continue
+        out.append({'what': x['what'], 'sub': x.get('sub') if x.get('sub') in ('play', 'magic', 'concert') else None, 'who': who, 'text': _s(x.get('text'), 120)})
+    if not out:
+        return None, 'nothing'
+    return {'do': out}, None
