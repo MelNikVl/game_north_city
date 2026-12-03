@@ -33,6 +33,7 @@ function* walkTo(c, x, y, mul = 1) {
 function* walkRaw(c, x, y, mul = 1) {
   c.pose = 'walk';
   while (true) {
+    if (holdStill(c)) { c.pose = 'stand'; yield; c.pose = 'walk'; continue; }   // waits while the player is choosing for it (10b-ring.js)
     const dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy), sp = c.speed * mul * DT;
     if (d <= sp) { c.x = x; c.y = y; break; }
     c.x += dx / d * sp; c.y += dy / d * sp;

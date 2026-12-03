@@ -111,9 +111,9 @@ const NIGHT_OK = () => [ACT.sleep, ACT.bake, ACT.prepare, ACT.stars, ACT.trip, A
 let bedT = 0;
 function bedTick() {
   bedT -= DT; if (bedT > 0) return; bedT = 1;
-  if (!isNight()) { for (const c of chars) c.bedDone = false; return; }
   const ok = NIGHT_OK();
   for (const c of chars) {
+    CUR_R = rg(c); if (!isNight()) { c.bedDone = false; continue; }
     if (c.bedDone || c.sleeping || c.hidden || c.ordered || c.order || c.trip || !pastBedtime(c)) continue;
     if (ok.includes(c.act)) continue;
     if ((ev.type && evRegion() === rg(c)) || (ev.prep && (ev.prep.region || 'N') === rg(c) && c.act === ACT.prepare)) continue;   // a holiday: stay up!
@@ -121,6 +121,7 @@ function bedTick() {
     c.bedDone = true; interrupt(c);
     if (!c.bubble && Math.random() < .5) say(c, pick(['Ой, уже поздно!', 'Пора в кроватку!', 'Ааах… спать хочется']));
   }
+  CUR_R = viewRegionSafe();
 }
 function chooseActivity(c) {
   const R = rg(c);

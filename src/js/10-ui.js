@@ -12,8 +12,9 @@ for (const B of OFFICES) addB({ x: B.x, y: B.y, w: 340, h: 380, name: '🏢 Оф
 for (const B of CAFES) addB({ x: B.x, y: B.y + 100, w: 520, h: 440, name: '☕ ' + ({ N: 'Кафе «Какао»', S: 'Кафе «Кокос»', M: 'Кафе «Шишка»' })[regionOf(B.x)], info: () => `Сидят: ${who(B.seats.map(s => s.who))}\nРыбы: ${town.fish}`, acts: () => [['☕', 'Кто пойдёт в кафе?', ACT.cafe]] });
 for (const R of REGS) {
   const [sx, sy] = PLACES[R].screen, [fx, fy] = PLACES[R].fest, here = () => evRegion() === R && (ev.type || ev.prep);
-  addB({ x: sx, y: sy, w: 460, h: 320, name: '🎬 Кинотеатр' + RU(R), info: () => here() && ev.type === 'movie' ? `Идёт фильм «${filmAt(Math.max(0, ev.time - 2)).film.title}»\nСмотрят: ${SEATS.filter(s => s.who).length}` : 'Сейчас фильма нет',
-    acts: () => [['🍿', 'Смотреть на весь экран', 'cinema'], ['🎬', 'Начать кино', 'movie:' + R]] });
+  const movieOn = () => ev.type === 'movie' && evRegion() === R;
+  addB({ x: sx, y: sy, w: 460, h: 320, R, name: '🎬 Кинотеатр' + RU(R), info: () => movieOn() ? `Идёт фильм «${filmAt(Math.max(0, ev.time - 2)).film.title}»\nСмотрят: ${SEATS.filter(s => s.who).length}` : 'Сейчас фильма нет. Нажми «Включить кино» — зрители придут на площадь, и ты посмотришь мультфильм вместе с ними.',
+    acts: () => movieOn() ? [['🍿', 'Смотреть кино', 'cinema'], ['✋', 'Выключить кино', 'endmovie']] : [['🎬', 'Включить кино', 'cinema']] });
   addB({ x: fx, y: fy + 60, w: 600, h: 200, name: ({ N: '⛲ Городская площадь', S: '🌴 Площадь летнего города', M: '⛰️ Площадь горного городка' })[R], info: () => here() ? `Сейчас: ${EVENTS[ev.type || ev.prep.type].ru}` : 'Пока тихо. Можно устроить праздник!',
     acts: () => [['🥞', 'Масленица', 'fest:' + R], ['🎄', 'Новый год', 'newyear:' + R], ['🎬', 'Кино', 'movie:' + R], ['🗳️', 'Голосовать', ACT.vote]] });
 }
@@ -126,11 +127,13 @@ function setMode(m) {
   hintEl.style.display = 'flex';
 }
 document.getElementById('hintX').onclick = () => setMode(null);
+let downChar = null;
 const pointers = new Map(); let dragMoved = 0, pinchD = 0, lastX = 0, lastY = 0;
 cv.addEventListener('pointerdown', e => {
   if (e.button === 2) return;   // right click opens the helper menu (contextmenu below)
   cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   dragMoved = 0; lastX = e.clientX; lastY = e.clientY; cv.classList.add('drag'); hideMenu();
+  downChar = pointers.size === 1 ? charAt(cam.x + e.clientX / cam.s, cam.y + e.clientY / cam.s) : null;
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
 });
 cv.addEventListener('pointermove', e => {
@@ -143,7 +146,7 @@ cv.addEventListener('pointermove', e => {
   }
   const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
   dragMoved += Math.abs(dx) + Math.abs(dy);
-  if (dragMoved > 8) { if (follow) { follow = null; cardFor(null); } cam.x -= dx / cam.s; cam.y -= dy / cam.s; clampCam(); }
+  if (dragMoved > 8) { if (follow) { follow = null; cardFor(null); } closeRing(); cam.x -= dx / cam.s; cam.y -= dy / cam.s; clampCam(); }
 });
 function endPointer(e) {
   if (!pointers.has(e.pointerId)) return;
@@ -159,10 +162,11 @@ cv.addEventListener('contextmenu', e => {
   e.preventDefault(); if (cinemaView) return;
   const wx = cam.x + e.clientX / cam.s, wy = cam.y + e.clientY / cam.s;
   const br = FIX.filter(f => f.state === 'broken' && !f.who).map(f => [f, Math.min(dist(f.x, f.y, wx, wy), dist(f.x, f.y - 120, wx, wy))]).sort((a, b) => a[1] - b[1])[0];
-  if (br && br[1] < 260) return helperMenu(e, `${FIXK[br[0].kind].icon} Кто починит?`, ACT.repair, br[0], regionOf(br[0].x));
-  const b = bldAt(wx, wy), job = b && b.acts && b.acts().find(x => x[2] && typeof x[2] === 'object' && x[2].run);
-  if (job) return helperMenu(e, `${job[0]} ${job[1]}`, job[2], job[3], regionOf(b.x));
-  news('Нажми правой кнопкой на то, что сломалось, — и выбери, кто пойдёт чинить');
+  if (br && br[1] < 260) {   // something broken: straight to "who will fix it?"
+    const f = br[0], fb = { x: f.x, y: f.y + 20, w: 200, h: 200, name: `${FIXK[f.kind].icon} Сломалось`, acts: () => fixAct(f) };
+    return openRing({ kind: 'bld', o: fb }, whoItems(ACT.repair, f, regionOf(f.x), `${FIXK[f.kind].icon} Кто починит?`));
+  }
+  clickAt(e.clientX, e.clientY);   // anything else: the same menu as a left click
 });
 function helperMenu(e, title, act, tg, R) {
   const L = chars.filter(c => !c.hidden && !c.trip && !c.sleeping && rg(c) === R && !(act.region && typeof act.region === 'string' && act.region !== R))
@@ -180,7 +184,7 @@ function helperMenu(e, title, act, tg, R) {
 }
 document.addEventListener('pointerdown', e => { if (menu.style.display === 'block' && !menu.contains(e.target) && !(e.target.closest && e.target.closest('#tr'))) hideMenu(); });
 function charAt(wx, wy) {
-  let best = null, bd = 70 / Math.min(1, cam.s);
+  let best = null, bd = Math.max(90, 64 / cam.s);   // generous: a walking animal is easy to catch
   for (const c of chars) {
     const s = c.inside ? .5 : CHAR_K, cy = c.hidden ? c.y - 30 : c.y - c.spec.h * s / 2;
     const d = Math.hypot(c.x - wx, cy - wy); if (d < bd) { bd = d; best = c; }
@@ -200,11 +204,11 @@ function clickAt(sx, sy) {
     if (inGap(wx) || (regionOf(wx) === 'S' && wy > SEA_S + 40) || (regionOf(wx) === 'M' && wy > SEA_M + 40)) { say(c, inGap(wx) ? 'Туда не дойти — там море! Можно поехать на поезде или корабле.' : 'Там море! Можно только купаться.'); return; }
     giveOrder(c, ACT.goto, { x: wx, y: wy }); setMode(null); select({ kind: 'char', o: c }); return;
   }
-  const c = charAt(wx, wy);
-  if (mode && mode.type === 'assign') { if (c) { giveOrder(c, mode.act, mode.tg); setMode(null); select({ kind: 'char', o: c }); } return; }
-  if (c) { select({ kind: 'char', o: c }); return; }
+  const c = (downChar && !downChar.hidden ? downChar : null) || charAt(wx, wy);   // the animal that was under the finger when it pressed
+  if (mode && mode.type === 'assign') { if (c) { giveOrder(c, mode.act, mode.tg); setMode(null); focusOn({ kind: 'char', o: c }); } return; }
+  if (c) { openRing({ kind: 'char', o: c }); return; }
   const b = bldAt(wx, wy);
-  select(b ? { kind: 'bld', o: b } : null);
+  if (b) openRing({ kind: 'bld', o: b }); else { closeRing(); select(null); }
 }
 function select(f) {
   follow = f;
@@ -222,9 +226,11 @@ document.getElementById('bRegion').onclick = () => { select(null); const N2 = RE
 const store = { get(k, d) { try { const v = localStorage.getItem('npg_' + k); return v == null ? d : v === '1'; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('npg_' + k, v ? '1' : '0'); } catch (e) { } } };
 function togglePanel(id, force) {
   const e = document.getElementById(id); const show = force != null ? force : e.classList.contains('hidden');
-  e.classList.toggle('hidden', !show); store.set(id, show);
+  e.classList.toggle('hidden', !show); store.set(id === 'mini' ? 'mini2' : id, show);
 }
-for (const id of ['tasksPanel', 'whoPanel', 'feedPanel', 'mini']) togglePanel(id, store.get(id, id !== 'whoPanel'));
+// the map starts closed (a fresh setting, so it is closed for old players too); 🗺️ opens it
+for (const id of ['tasksPanel', 'whoPanel', 'feedPanel', 'mini']) togglePanel(id, id === 'mini' ? store.get('mini2', false) : store.get(id, id !== 'whoPanel'));
+document.getElementById('miniX').onclick = () => togglePanel('mini', false);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => togglePanel(b.dataset.close, false));
 document.getElementById('bTasks').onclick = () => togglePanel('tasksPanel');
 document.getElementById('bWho').onclick = () => togglePanel('whoPanel');
@@ -383,14 +389,7 @@ function cardFor(f) {
     const acts = card.querySelector('.acts');
     for (const [ic, label, a, tg] of b.acts()) {
       const btn = document.createElement('button'); btn.className = 'act main'; btn.innerHTML = `${ic} ${label}`;
-      btn.onclick = () => {
-        if (a === 'cinema') setCinema(true);
-        else if (typeof a === 'string' && EVENTS[a.split(':')[0]]) { const [e, R] = a.split(':'); startEvent(e, null, R); }
-        else if (a === 'bday') startEvent('birthday', tg);
-        else if (a === 'project') { projectStart(tg); select(f); }
-        else if (a === 'callhome') { giveOrder(tg, ACT.home); select({ kind: 'char', o: tg }); }
-        else setMode({ type: 'assign', act: a, tg, text: `${ic} ${label}` });
-      };
+      btn.onclick = () => bldAction(f, ic, label, a, tg);
       acts.appendChild(btn);
     }
   }
@@ -466,7 +465,9 @@ function updatePanel(force) {
       tasksEl.appendChild(d);
     }
   }
-  const tt = SUN.t, hh = Math.floor(tt.hour), mm = Math.floor((tt.hour - hh) * 6) * 10;
+  const hm = t => { const h = Math.floor(t.hour); return `${String(h).padStart(2, '0')}:${String(Math.floor((t.hour - h) * 6) * 10).padStart(2, '0')}`; };
+  document.querySelectorAll('[data-tz]').forEach(e => { const t = tod(e.dataset.tz), x = `${TOD_RU[t.name][0]}${hm(t)}`; if (e.textContent !== x) e.textContent = x; });   // each town has its own time
+  const tt = tod(viewRegion()), hh = Math.floor(tt.hour), mm = Math.floor((tt.hour - hh) * 6) * 10;
   document.getElementById('clock').textContent = `${TOD_RU[tt.name][0]} ${TOD_RU[tt.name][1]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
   const w = weather(viewRegion()); document.getElementById('wchip').textContent = `${w.icon} ${w.ru}${Math.abs(WIND) > .6 ? ' 💨' : ''}`;
   { const S = STORE[viewRegion()]; document.getElementById('fchip').textContent = `🍲 ${S.meal}  🍞 ${S.bread}  🌾 ${S.grain}  🪵 ${S.wood}  ✉️ ${town.mail}`; document.getElementById('fchip').title = storeText(viewRegion()); }

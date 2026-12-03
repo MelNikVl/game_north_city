@@ -90,12 +90,30 @@ const SEG = [['morning', 6, 9, 50], ['day', 9, 18, 230], ['evening', 18, 21, 50]
 const DAY_LEN = SEG.reduce((s, x) => s + x[3], 0);
 const TOD_RU = { morning: ['🌅', 'Утро'], day: ['☀️', 'День'], evening: ['🌇', 'Вечер'], night: ['🌙', 'Ночь'] };
 let clockT = 70;
-function tod() {
+// time zones: every town is 8 hours later than the one before, so together they cover the whole day
+// (when it is noon in the north it is evening in the south and early morning in the mountains).
+// CUR_R is the town whose time tod() / isNight() answer for: the update loop sets it to each
+// animal's town, rendering sets it to the town on screen.
+const TZ = { N: 0, S: 8, M: 16 };
+let CUR_R = 'N';
+function hourN() {
   let t = ((clockT % DAY_LEN) + DAY_LEN) % DAY_LEN;
-  for (const [n, h0, h1, len] of SEG) { if (t < len) { const f = t / len; return { name: n, f, hour: (h0 + (h1 - h0) * f) % 24 }; } t -= len; }
+  for (const [, h0, h1, len] of SEG) { if (t < len) return (h0 + (h1 - h0) * t / len) % 24; t -= len; }
+  return 12;
+}
+function todAt(h) {
+  h = ((h % 24) + 24) % 24; const x = h < 6 ? h + 24 : h;
+  for (const [n, h0, h1] of SEG) if (x >= h0 && x < h1) return { name: n, f: (x - h0) / (h1 - h0), hour: h };
   return { name: 'day', f: 0, hour: 12 };
 }
-const isNight = () => tod().name === 'night';
+function tod(R = CUR_R) { return todAt(hourN() + (TZ[R] || 0)); }
+const isNight = (R = CUR_R) => tod(R).name === 'night';
+const darkOf = t => t.name === 'night' ? .55 : t.name === 'evening' ? .55 * t.f : t.name === 'morning' ? .55 * (1 - t.f) : 0;
+// the sun or moon of one town, for the sky
+function sunOf(R) {
+  const t = tod(R); let h = t.hour; if (h < 6) h += 24; const u = (h - 6) / 15;
+  return { t, up: u >= 0 && u <= 1, u: clamp(u, 0, 1), y: 640 - Math.sin(clamp(u, 0, 1) * Math.PI) * 520, dark: darkOf(t) };
+}
 const SUN = { x: 0, y: 0, up: true, dark: 0, sx: 0, t: { name: 'day', f: 0, hour: 12 } };
 function updateSun() {
   const t = tod();
@@ -104,8 +122,8 @@ function updateSun() {
   SUN.up = u >= 0 && u <= 1;
   SUN.x = 300 + clamp(u, 0, 1) * 8400; SUN.y = 640 - Math.sin(clamp(u, 0, 1) * Math.PI) * 520;
   SUN.sx = SUN.up ? (u - .5) * -2 : 0;
-  SUN.dark = t.name === 'night' ? .55 : t.name === 'evening' ? .55 * t.f : t.name === 'morning' ? .55 * (1 - t.f) : 0;
-  SUN.t = t;
+  SUN.dark = darkOf(t);
+  SUN.t = t; SUN.darkR = { N: darkOf(tod('N')), S: darkOf(tod('S')), M: darkOf(tod('M')) };
 }
 const WEATHERS = {
   clear:    { ru: 'Ясно', icon: '☀️', snow: 0, rain: 0, wind: .05, cloud: 0, bad: false },

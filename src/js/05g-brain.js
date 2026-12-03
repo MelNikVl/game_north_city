@@ -87,7 +87,7 @@ function brainTick() {
   if (BRAIN.lastDay !== d) { BRAIN.lastDay = d; BRAIN.tries = 0; BRAIN.retryT = 0; DIRECTOR.tries = 0; DIRECTOR.retryT = 0; brainNewDay(); directorMorning(); }
   directorTick(); if (BRAIN.busy) return;
   if (BRAIN.day === d || BRAIN.tries >= 2 || T < BRAIN.retryT) return;
-  if (tod().name === 'night') return;      // plans are made for the day ahead, not at night
+  if (tod(BRAIN.town).name === 'night') return;      // plans are made for the day ahead, not at night
   brainAsk();
 }
 

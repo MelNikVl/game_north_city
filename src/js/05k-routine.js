@@ -22,8 +22,8 @@ const ROUTINE = [
   [18, 21, '🫖', 'друзья и игры', { social: 2.3, play: 2, food: 1.3, work: .4, chores: .7 }],
   [21, 30, '🌙', 'тихий вечер', { social: 1.3, rest: 2, play: .7, work: .3, chores: .4 }],
 ];
-const lateHour = () => { const h = SUN.t.hour; return h >= 20 || h < 6; };
-function routineBlock(h = SUN.t.hour) { const x = h < 6 ? h + 24 : h; return ROUTINE.find(b => x >= b[0] && x < b[1]) || ROUTINE[1]; }
+const lateHour = () => { const h = tod().hour; return h >= 20 || h < 6; };
+function routineBlock(h = tod().hour) { const x = h < 6 ? h + 24 : h; return ROUTINE.find(b => x >= b[0] && x < b[1]) || ROUTINE[1]; }
 // the favourite job: the work this animal likes most among what its town offers
 function favJob(c) {
   if (c.job && ACT[c.job]) return ACT[c.job];
@@ -46,10 +46,12 @@ function routineMul(c, a) {
 }
 // when a block begins: lunch break at 13, the working day ends at 18
 const RT = { blk: null };
-function routineTick() {
-  const b = routineBlock(); if (RT.blk === b) return; const prev = RT.blk; RT.blk = b; if (!prev || !started) return;
+function routineTick() { for (const R of REGS) { CUR_R = R; routineTick1(R); } CUR_R = viewRegionSafe(); }
+function routineTick1(R) {
+  const b = routineBlock(); if (RT[R] === b) return; const prev = RT[R]; RT[R] = b; if (!prev || !started) return;
   if (b[3] !== 'обед' && b[3] !== 'друзья и игры') return;
   for (const c of chars) {
+    if (rg(c) !== R) continue;
     if (c.hidden || c.sleeping || c.ordered || c.order || c.trip || !c.act || ACT_KIND[c.act.key] !== 'work' || !canInterrupt(c)) continue;
     if (Math.random() < (has(c, 'worker') ? .45 : .8)) {
       interrupt(c); if (b[3] === 'обед') c.lunch = true;

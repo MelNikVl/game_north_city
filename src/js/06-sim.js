@@ -92,9 +92,9 @@ function rescue(c) {
 }
 function safeUpdate() { try { update(); } catch (e) { reportErr(e); } }
 function update() {
-  clockT += DT; updateSun(); updateWeather(); updateEvent();
+  clockT += DT; CUR_R = viewRegionSafe(); updateSun(); CUR_R = ev.region || CUR_R; updateWeather(); updateEvent();
   for (const c of chars) {
-    let r;
+    let r; CUR_R = rg(c);
     try {
       if (!c.task) {
         c.pose = 'stand'; c.prop = null; c.hat = null; c.ordered = false; c.note = null; c.climb = 0; c.taskT = 0;
@@ -112,7 +112,8 @@ function update() {
     if (c.grade) { c.grade.t -= DT; if (c.grade.t <= 0) c.grade = null; }
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick();
+  CUR_R = viewRegionSafe();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick(); bedTick(); etalkTick(); routineTick(); decorTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {

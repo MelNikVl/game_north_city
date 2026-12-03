@@ -83,7 +83,7 @@ function mkChar(sp, name, tr, hx, hy, i) {
 }
 function traitLine(c) { return pick(TRAITS[pick(c.traits)].lines); }
 function traitMul(c, a) { let m = 1; for (const t of c.traits) m *= (TRAITS[t].w[a.key] || 1); return m; }
-const has = (c, t) => c.traits.includes(t);
+const has = (c, t) => !!c.traits && c.traits.includes(t);
 function say(c, t, sec = 2.6) { c.bubble = t; c.bubbleT = sec; }
 const town = { fish: 6, fixed: 0, built: 0, mush: 0, mail: 3 };
 

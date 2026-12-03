@@ -52,7 +52,7 @@ function setMusic(on) {
     nextBar = Math.max(nextBar, actx.currentTime + .1); scheduleMusic();
   } else { master.gain.cancelScheduledValues(actx.currentTime); master.gain.linearRampToValueAtTime(0, actx.currentTime + .8); }
 }
-document.getElementById('music').onclick = () => setMusic(!musicOn);
+document.getElementById('music').onclick = e => musicMenu(e.currentTarget);   // the town's tune or radio by mood (10c-radio.js)
 document.getElementById('music').classList.add('off');
 
 // =====================================================================
@@ -351,7 +351,7 @@ document.getElementById('bMenu').onclick = () => gm.style.display === 'block' ? 
 function startGame(data) {
   started = true; const st = document.getElementById('start'); if (st) st.remove(); gm.style.display = 'none';
   if (data && loadGame(data)) toast(`С возвращением${player ? ', ' + player.name : ''}! 😊`, 3); else toast(`✨ Новая игра${player ? ' — ' + player.name : ''}!`, 2.5);
-  setPause(false); setMusic(true); saveGame(false);
+  setPause(false); saveGame(false);   // music stays off until the player turns it on
 }
 async function renderStart() {
   const box = document.querySelector('#start .box'); if (!box) return;
@@ -454,7 +454,7 @@ function frame(now) {
     if (started && !paused && !mathOpen && mathMode !== 'off' && !document.getElementById('start')) { mathT -= DT; if (mathT <= 0) askMath(); }
     camFollow(); updatePanel(false);
   } catch (e) { reportErr(e); }
-  try { render(); } catch (e) { reportErr(e); try { ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); } catch (e2) { } }
+  try { render(); } catch (e) { reportErr(e); try { if (ctx.reset) ctx.reset(); else { for (let i = 0; i < 30; i++) ctx.restore(); } ctx.setTransform(1, 0, 0, 1, 0, 0); } catch (e2) { } }   // drop every save/clip left by a failed frame, or the picture freezes
   try { drawMini(); } catch (e) { reportErr(e); }
 }
 requestAnimationFrame(frame);

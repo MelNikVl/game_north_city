@@ -46,6 +46,9 @@ function filmAt(time) {
 }
 function drawFilm(w, h, time) {
   const { film, t } = filmAt(time);
+  ctx.save(); try { drawFilm1(w, h, film, t); } catch (e) { reportErr(e); } finally { ctx.restore(); }
+}
+function drawFilm1(w, h, film, t) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
   const sc = w / 408; ctx.scale(sc, sc); const ww = w / sc, hh = h / sc;
   if (t < TITLE_LEN) { fSky(ww, hh, '#2d3550', '#4a5680'); star5(ww / 2, hh * .28, 22, '#ffd93d'); text(film.title, ww / 2, hh * .55, 28, '#ffd93d'); text('мультфильм', ww / 2, hh * .72, 14, '#fff', 700); }
@@ -66,8 +69,8 @@ function mix(a, b, t) {
   const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16));
   return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('');
 }
-function skyCols(cloud = WX.cloud) {
-  const t = SUN.t; let top = '8ecdf0', bot = 'dff3fc';
+function skyCols(cloud = WX.cloud, R) {
+  const t = R ? tod(R) : SUN.t; let top = '8ecdf0', bot = 'dff3fc';
   if (t.name === 'night') { top = '1d2a5c'; bot = '4a4f8a'; }
   else if (t.name === 'morning') { top = mix('1d2a5c', '8ecdf0', t.f).slice(1); bot = mix('ffb38a', 'dff3fc', t.f).slice(1); }
   else if (t.name === 'evening') { top = mix('8ecdf0', '2c3e78', t.f).slice(1); bot = mix('ffc48a', 'b06a9a', t.f).slice(1); }
@@ -83,32 +86,32 @@ const wxOf = R => R === 'N' ? WX : R === 'S' ? SWX : MWX;
 const SKY_SPAN = { N: [0, 10000], S: [10000, 23000], M: [23000, W] };
 function drawSky(v) {
   const x0 = Math.max(0, v.x0), x1 = Math.min(W, v.x1);
-  const paint = (a, b, cloud, al) => { a = Math.max(a, x0); b = Math.min(b, x1); if (b <= a) return; const [top, bot] = skyCols(cloud), g = ctx.createLinearGradient(0, 0, 0, HOR); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.globalAlpha = al; ctx.fillStyle = g; ctx.fillRect(a, 0, b - a, HOR + 5); ctx.globalAlpha = 1; };
-  paint(0, 10500, WX.cloud, 1);
-  for (let i = 0; i < 10; i++) paint(9500 + i * 100, 9600 + i * 100, SWX.cloud, (i + .5) / 10);
-  paint(10500, 23500, SWX.cloud, 1);
-  for (let i = 0; i < 10; i++) paint(22500 + i * 100, 22600 + i * 100, MWX.cloud, (i + .5) / 10);
-  paint(23500, W, MWX.cloud, 1);
-  if (SUN.dark > .25) for (const s of stars) if (s.x > x0 - 10 && s.x < x1 + 10) { const cl = wxOf(regionOf(s.x)).cloud; el(s.x, s.y, s.r, s.r, `rgba(255,255,240,${(SUN.dark - .25) * 2 * (1 - cl) * (.6 + .4 * Math.sin(T * 2 + s.ph))})`, null); }
-  if (SUN.t.name === 'night' && x0 < 10000) {
+  const paint = (a, b, cloud, al, R) => { a = Math.max(a, x0); b = Math.min(b, x1); if (b <= a) return; const [top, bot] = skyCols(cloud, R), g = ctx.createLinearGradient(0, 0, 0, HOR); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.globalAlpha = al; ctx.fillStyle = g; ctx.fillRect(a, 0, b - a, HOR + 5); ctx.globalAlpha = 1; };
+  paint(0, 10500, WX.cloud, 1, 'N');
+  for (let i = 0; i < 10; i++) paint(9500 + i * 100, 9600 + i * 100, SWX.cloud, (i + .5) / 10, 'S');
+  paint(10500, 23500, SWX.cloud, 1, 'S');
+  for (let i = 0; i < 10; i++) paint(22500 + i * 100, 22600 + i * 100, MWX.cloud, (i + .5) / 10, 'M');
+  paint(23500, W, MWX.cloud, 1, 'M');
+  const DK = SUN.darkR || { N: SUN.dark, S: SUN.dark, M: SUN.dark };
+  for (const s of stars) if (s.x > x0 - 10 && s.x < x1 + 10) { const R = regionOf(s.x), dk = DK[R]; if (dk <= .25) continue; const cl = wxOf(R).cloud; el(s.x, s.y, s.r, s.r, `rgba(255,255,240,${(dk - .25) * 2 * (1 - cl) * (.6 + .4 * Math.sin(T * 2 + s.ph))})`, null); }
+  if (tod('N').name === 'night' && x0 < 10000) {
     for (let b = 0; b < 3; b++) {
       ctx.beginPath();
       for (let x = 0; x <= 10000; x += 60) { const y = 120 + b * 60 + Math.sin(x * .0012 + T * .25 + b) * 60; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
       ctx.strokeStyle = b === 1 ? `rgba(180,140,255,${.2 * (1 - WX.cloud)})` : `rgba(120,255,190,${.25 * (1 - WX.cloud)})`; ctx.lineWidth = 60 - b * 10; ctx.lineCap = 'round'; ctx.stroke();
     }
   }
-  const u = (SUN.x - 300) / 8400;
   for (const R of REGS) {
-    const a = R === 'N' ? 0 : REG[R].x0 - 500, span = R === 'N' ? 9000 : REG[R].x1 - REG[R].x0 + 1000, cl = wxOf(R).cloud;
+    const a = R === 'N' ? 0 : REG[R].x0 - 500, span = R === 'N' ? 9000 : REG[R].x1 - REG[R].x0 + 1000, cl = wxOf(R).cloud, Su = sunOf(R), u = Su.u;
     if (a + span < x0 - 300 || a > x1 + 300) continue;
-    if (SUN.up) drawSun(a + 300 + u * (span - 600), SUN.y, cl);
-    else { const mu = SUN.t.f, mx = a + 300 + mu * (span - 600), my = 600 - Math.sin(mu * Math.PI) * 480; el(mx, my, 80, 80, 'rgba(255,255,230,.12)', null); el(mx, my, 50, 50, '#fffbe6', null); el(mx + 20, my - 12, 44, 44, skyCols(cl)[0], null); }
+    if (Su.up) drawSun(a + 300 + u * (span - 600), Su.y, cl);
+    else { const mu = Su.t.f, mx = a + 300 + mu * (span - 600), my = 600 - Math.sin(mu * Math.PI) * 480; el(mx, my, 80, 80, 'rgba(255,255,230,.12)', null); el(mx, my, 50, 50, '#fffbe6', null); el(mx + 20, my - 12, 44, 44, skyCols(cl, R)[0], null); }
   }
   for (const k of clouds) {
     if (k.x < x0 - 300 || k.x > x1 + 300) continue;
     const cl = wxOf(regionOf(k.x)).cloud;
     ctx.save(); ctx.translate(k.x, k.y); ctx.scale(k.s * (1 + cl), k.s * (1 + cl * .6));
-    const cc = cl > .5 ? 'rgba(150,160,180,.9)' : SUN.dark > .3 ? 'rgba(200,205,235,.75)' : 'rgba(255,255,255,.92)';
+    const cc = cl > .5 ? 'rgba(150,160,180,.9)' : DK[regionOf(k.x)] > .3 ? 'rgba(200,205,235,.75)' : 'rgba(255,255,255,.92)';
     el(0, 0, 60, 26, cc, null); el(-45, 9, 38, 19, cc, null); el(45, 9, 40, 20, cc, null); el(10, -19, 38, 24, cc, null);
     ctx.restore();
   }
@@ -116,17 +119,17 @@ function drawSky(v) {
   if (x0 < 9900) {
     ctx.beginPath(); ctx.moveTo(0, HOR + 5);
     for (let x = 0; x <= 9300; x += 300) ctx.lineTo(x, HOR - 80 - Math.abs(Math.sin(x * .0031)) * 160 - (x % 600 ? 0 : 40));
-    ctx.lineTo(9900, HOR + 5); ctx.closePath(); ctx.fillStyle = mix('c9e4f4', '6d78a8', SUN.dark * 1.5); ctx.fill();
+    ctx.lineTo(9900, HOR + 5); ctx.closePath(); ctx.fillStyle = mix('c9e4f4', '6d78a8', DK.N * 1.5); ctx.fill();
   }
   if (x1 > 10100 && x0 < 22600) {
     ctx.beginPath(); ctx.moveTo(10100, HOR + 5);
     for (let x = 10600; x <= 22000; x += 200) ctx.lineTo(x, HOR - 50 - Math.abs(Math.sin(x * .0023)) * 110);
-    ctx.lineTo(22600, HOR + 5); ctx.closePath(); ctx.fillStyle = mix('8fcf8a', '4d6a78', SUN.dark * 1.5); ctx.fill();
-    poly([[16300, HOR + 5], [16700, HOR - 260], [16800, HOR - 260], [17250, HOR + 5]], mix('a98a7a', '5a4e60', SUN.dark * 1.5), null);
+    ctx.lineTo(22600, HOR + 5); ctx.closePath(); ctx.fillStyle = mix('8fcf8a', '4d6a78', DK.S * 1.5); ctx.fill();
+    poly([[16300, HOR + 5], [16700, HOR - 260], [16800, HOR - 260], [17250, HOR + 5]], mix('a98a7a', '5a4e60', DK.S * 1.5), null);
     for (let k = 0; k < 3; k++) { const p = (T * .08 + k / 3) % 1; el(16750 + p * 60, HOR - 280 - p * 120, 30 + p * 40, 20 + p * 26, `rgba(240,240,245,${.6 * (1 - p)})`, null); }
   }
   if (x1 > 23400) {
-    const rock = mix('8f9cb3', '4a5070', SUN.dark * 1.5), snow = mix('ffffff', 'b8bedc', SUN.dark * 1.5);
+    const rock = mix('8f9cb3', '4a5070', DK.M * 1.5), snow = mix('ffffff', 'b8bedc', DK.M * 1.5);
     for (const [px, ph, pw] of PEAKS) {
       if (px + pw < x0 || px - pw > x1) continue;
       poly([[px - pw, HOR + 5], [px - pw * .25, HOR - ph * .7], [px, HOR - ph], [px + pw * .3, HOR - ph * .75], [px + pw, HOR + 5]], rock, null);
@@ -307,6 +310,8 @@ let follow = null;   // {kind:'char'|'bld', o}
 function selObj() { return follow && follow.kind === 'char' ? follow.o : null; }
 let cinemaView = false;
 function render() {
+  CUR_R = viewRegion();   // the town on screen: its time of day decides lamps, signs and the sky
+  if (ctx.reset) ctx.reset();   // a clean state every frame: a drawing error can never leave a clip behind
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#cfe9f7'; ctx.fillRect(0, 0, cv.width, cv.height);
   const k = dpr * cam.s; ctx.setTransform(k, 0, 0, k, -cam.x * k, -cam.y * k);
   const v = { x0: cam.x - 200, y0: cam.y - 60, x1: cam.x + VW / cam.s + 200, y1: cam.y + VH / cam.s + 460 };
@@ -469,7 +474,8 @@ function render() {
       text(c.bubble, c.x, by + h / 2 + 1, bf, INK, 800);
     }
   }
-  if (follow && follow.kind === 'bld') { const bb = BBOX(follow.o); ctx.setLineDash([12, 8]); rr(bb.x0, bb.y0, bb.x1 - bb.x0, bb.y1 - bb.y0, 18, null, '#ff8a65', 4); ctx.setLineDash([]); }
+  drawHover();
+  if (follow && follow.kind === 'bld' && !follow.o.small) { const bb = BBOX(follow.o); ctx.setLineDash([12, 8]); rr(bb.x0, bb.y0, bb.x1 - bb.x0, bb.y1 - bb.y0, 18, null, '#ff8a65', 4); ctx.setLineDash([]); }
 
   // weather (screen space)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -499,7 +505,8 @@ function drawCinemaView() {
   const w = Math.min(VW * .86, (VH - 140) / .54, 1100), h = w * .54, x = (VW - w) / 2, y = (VH - h) / 2;
   rr(x - 10, y - 10, w + 20, h + 20, 14, '#2d3550', '#ffd93d', 4);
   if (ev.type === 'movie' && ev.time > 2) { ctx.save(); ctx.translate(x, y); drawFilm(w, h, ev.time - 2); ctx.restore(); }
-  else { rr(x, y, w, h, 8, '#1d2a5c', null); text(ev.type === 'movie' ? 'Скоро начнётся…' : 'Сейчас кино не идёт. Нажми 🎉 → Кино!', VW / 2, VH / 2, 26, '#fff'); }
+  else { rr(x, y, w, h, 8, '#1d2a5c', null); text(ev.type === 'movie' ? 'Скоро начнётся…' : 'Сейчас кино не идёт. Нажми на экран кинотеатра → «Включить кино»', VW / 2, VH / 2, 24, '#fff'); }
+  if (ev.type === 'movie') text(`🍿 Зрителей: ${SEATS.filter(s => s.who).length}`, VW / 2, y + h + 34, 20, '#fff');
   text('🍿 Кино на площади', VW / 2, y - 34, 24, '#ffd93d');
 }
 

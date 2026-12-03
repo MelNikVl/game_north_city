@@ -126,5 +126,5 @@ function etalkTick() {
   const R = viewRegion();
   if ((ev.type && evRegion() === R)) { ETALK.nextT = T + rnd(4, 7); if (eventTalk(R)) return; }
   ETALK.nextT = T + rnd(7, 12);
-  if (!isNight() || SUN.dark < .5) friendsTalk(R);
+  if (!isNight(R)) friendsTalk(R);
 }

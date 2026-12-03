@@ -10,6 +10,7 @@ function drawTree(t) {
     poly([[-w, y], [0, y - 50], [w, y]], '#4f9e78');
     poly([[-w * .45, y - 28], [0, y - 50], [w * .45, y - 28], [w * .15, y - 24], [-w * .1, y - 29]], '#fff', null);
   }
+  if (t.decor) drawTreeDecor(t);   // toys on a decorated fir tree (05l-objects.js)
   ctx.restore();
 }
 function insideDraw(b, slots, furniture) {
@@ -512,7 +513,8 @@ function drawScreen(R) {
   line(-215, 0, -215, -260, '#6d4c41', 8); line(215, 0, 215, -260, '#6d4c41', 8);
   rr(-210, -258, 420, 230, 8, '#fff', INK, 3);
   if (on && ev.type === 'movie' && ev.time > 2) { ctx.save(); ctx.translate(-204, -252); drawFilm(408, 218, ev.time - 2); ctx.restore(); }
-  else text(on && ev.type === 'movie' ? 'Скоро начнётся…' : 'КИНОТЕАТР', 0, -145, on && ev.type === 'movie' ? 26 : 36, '#c4d4e3');
+  else if (on && ev.type === 'movie') text('Скоро начнётся…', 0, -145, 26, '#c4d4e3');
+  else { text('КИНОТЕАТР', 0, -165, 36, '#c4d4e3'); text('👆 Нажми, чтобы включить кино', 0, -112, 17, '#8fa6bd'); }
   rr(-90, -300, 180, 36, 12, '#2d3550'); for (let k = 0; k < 9; k++) el(-72 + k * 18, -282, 4, 4, (Math.floor(T * 3) + k) % 2 ? '#ffd93d' : '#ff8a65', null);
   ctx.restore();
 }
@@ -858,7 +860,7 @@ function drawPalmShape(s, ph) {
   for (const [x, y] of [[-8, 8], [6, 12], [12, 2]]) el(x, y, 7, 7, '#8a5a3c', INK, 1.3);
   ctx.restore();
 }
-function drawPalm(p) { ctx.save(); ctx.translate(p.x, p.y); shadow(0, 2, 40 * p.s, 9); drawPalmShape(p.s * (p.g == null ? 1 : .25 + .75 * p.g), p.ph); ctx.restore(); }
+function drawPalm(p) { ctx.save(); ctx.translate(p.x, p.y); shadow(0, 2, 40 * p.s, 9); if (p.shake && T - p.shake < 2) ctx.rotate(Math.sin((T - p.shake) * 22) * .05 * (1 - (T - p.shake) / 2)); drawPalmShape(p.s * (p.g == null ? 1 : .25 + .75 * p.g), p.ph); if (p.coco) drawPalmFx(p); ctx.restore(); }
 function drawSunbed(s) {
   ctx.save(); ctx.translate(s.x, s.y); shadow(0, 4, 60, 9);
   rr(-48, -14, 96, 10, 4, '#fff', INK, 1.5); line(-40, -4, -40, 2, INK, 2); line(40, -4, 40, 2, INK, 2); rr(-48, -26, 22, 14, 4, '#fff', INK, 1.5);

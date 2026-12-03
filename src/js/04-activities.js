@@ -672,8 +672,8 @@ ACT.swim = { label: '🏊 купается в море', icon: '🏊', short: '�
     yield* swimTo(c, c.x, SEA_S + 50); c.pose = 'stand'; say(c, 'Хорошо искупался!'); yield* wait(1);
   } finally { c.pose = 'stand'; if (c.y > SEA_S + 30) c.y = SEA_S - 10; }
 } };
-ACT.sunbathe = { label: '😎 загорает на пляже', icon: '😎', short: 'Загорать', w: 1.1, region: 'S', at: () => [12800, 3880], can: () => SUNBEDS.some(s => !s.who) && !isNight(), *run(c) {
-  const s = pick(SUNBEDS.filter(s => !s.who)); if (!s) return; s.who = c;
+ACT.sunbathe = { label: '😎 загорает на пляже', icon: '😎', short: 'Загорать', w: 1.1, region: 'S', at: () => [12800, 3880], can: () => SUNBEDS.some(s => !s.who) && !isNight(), *run(c, tg) {
+  const s = tg && SUNBEDS.includes(tg) && !tg.who ? tg : pick(SUNBEDS.filter(s => !s.who)); if (!s) return; s.who = c;
   try {
     yield* walkTo(c, s.x + 44, s.y + 8); c.x = s.x; c.y = s.y; c.pose = 'lie'; c.hat = 'shades'; c.dir = 1;
     say(c, pick(['Загораю!', 'Ах, солнышко!', 'Как хорошо…']));
@@ -839,7 +839,7 @@ ACT.hike = { label: '🥾 идёт в поход на вершину', icon: '�
     for (let x = 30470; x > 28800;) { x -= c.speed * .8 * DT; c.x = x; c.y = mY(x) + 16; c.dir = -1; c.pose = 'walk'; yield; }
   } finally { c.prop = null; c.pose = 'stand'; }
 } };
-ACT.stars = { label: '🔭 смотрит на звёзды', icon: '🔭', short: 'Обсерватория', w: 1.2, region: 'M', at: () => [OBS.x, OBS.y], can: () => SUN.dark > .3, *run(c) {
+ACT.stars = { label: '🔭 смотрит на звёзды', icon: '🔭', short: 'Обсерватория', w: 1.2, region: 'M', at: () => [OBS.x, OBS.y], can: () => darkOf(tod('M')) > .3, *run(c) {
   try {
     yield* walkTo(c, OBS.x - 90, OBS.y + 12); c.dir = 1; say(c, 'Смотрю в телескоп!');
     yield* chatter(c, rnd(14, 22), ['Вижу Сатурн с кольцами!', 'Падающая звезда! Загадываю желание!', 'Вон Большая Медведица!', 'Луна такая большая!', 'Звёзды мигают!'], .08);
@@ -1197,7 +1197,7 @@ function updateEvent() {
   if (!ev.type) {
     if (ev.t <= 0) {
       if (ev.forced) { startEvent(ev.forced); ev.forced = null; return; }
-      const night = isNight() || SUN.t.name === 'evening', type = night ? pick(['movie', 'newyear', 'campfire', 'campfire', 'carnival', 'fair']) : pick(['movie', 'fest', 'fair', 'fair', 'birthday', 'birthday', 'newyear', 'sports', 'carnival', 'surfcup', 'snorkel', 'volleycup', 'campfire']);
+      const night = isNight() || tod().name === 'evening', type = night ? pick(['movie', 'newyear', 'campfire', 'campfire', 'carnival', 'fair']) : pick(['movie', 'fest', 'fair', 'fair', 'birthday', 'birthday', 'newyear', 'sports', 'carnival', 'surfcup', 'snorkel', 'volleycup', 'campfire']);
       const RS = (EVENTS[type].regions || REGS).filter(r => !weather(r).bad); if (!RS.length) { ev.t = 20; return; }
       const R = pick(RS);
       if ((type === 'movie' || type === 'fest' || type === 'newyear') && Math.random() < .7) startPrep(type, R); else startEvent(type, null, R);
