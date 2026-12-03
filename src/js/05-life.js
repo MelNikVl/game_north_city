@@ -110,6 +110,7 @@ function chooseActivity(c) {
   if (R !== c.homeReg && c.awayT > 150 && Math.random() < .55 && ACT.trip.can(c)) return ACT.trip;
   // exhausted: go rest (home, or a hotel when away)
   if (c.needs.energy < .12 && Math.random() < .8) { const a = R === c.homeReg ? ACT.home : ACT.hotel; if (a.can(c)) return a; }
+  const planned = brainPick(c); if (planned) return planned;   // a step of the AI's plan for today (05g-brain.js)
   const list = Object.values(ACT).filter(a => a.auto !== false && !a.event && a !== c.lastAct && regionOk(a, c) && a.can(c));
   const ws = list.map(a => { const p = a.at && a.at(c); const d = p ? dist(p[0], p[1], c.x, c.y) : 0; return a.w * traitMul(c, a) * needMul(c, a) * econMul(c, a) / (1 + d / 2600); });
   let r = Math.random() * ws.reduce((s, w) => s + w, 0);

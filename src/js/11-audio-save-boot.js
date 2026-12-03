@@ -454,5 +454,5 @@ function frame(now) {
   try { drawMini(); } catch (e) { reportErr(e); }
 }
 requestAnimationFrame(frame);
-aiInit();
+aiInit(); brainInit();
 window.__game = { chars, ev, igloos, huts, TOILETS, town, startEvent, setWeather, STATS, ACHS, FIX, TRAIN, JET, snapshot, loadGame, ERRS };

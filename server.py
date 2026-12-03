@@ -13,6 +13,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 from http.cookies import SimpleCookie
 import ai
+import brain
 import accounts as A
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -226,6 +227,20 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {'error': 'ИИ на сегодня устал. Завтра поговорим!'})
             text, err = (ai.diary if b['kind'] == 'diary' else ai.talk)(b['data'])
             return self.send(200, {'text': text} if text else {'error': err})
+        # ---- the world's brain (AI plans for the animals): only with an account
+        if p == 'brain/status' and method == 'GET':
+            return self.send(200, {'on': bool(aid) and brain.status()['on']})
+        if p == 'brain' and method == 'POST':
+            if not aid:
+                return self.send(401, {'error': 'login'})
+            b = self.body() or {}
+            if not isinstance(b, dict) or b.get('kind') != 'plan' or not isinstance(b.get('data'), dict):
+                raise ValueError('bad brain request')
+            lim = A.LIM.setdefault('brain_acc', A.Limiter(int(brain.conf()['daily_calls_per_account']), 86400))
+            if aid != 'admin' and not lim.hit(aid):
+                return self.send(200, {'error': 'limit'})
+            res, err = brain.plan(b['data'])
+            return self.send(200, res if res else {'error': err})
         # ---- players and saves: only with an account, each account sees only its own
         if not aid:
             return self.send(401, {'error': 'login'})
