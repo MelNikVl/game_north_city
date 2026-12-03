@@ -4056,6 +4056,10 @@
 "file": "05f-ai.js"
 },
 {
+"ru": "💬 Чтобы поговорить с жителями, войди в меню ☰",
+"file": "05f-ai.js"
+},
+{
 "ru": "Спроси у {0}…",
 "file": "05f-ai.js"
 },
@@ -5732,7 +5736,71 @@
 "file": "11-audio-save-boot.js"
 },
 {
+"ru": "☁️ Игры из этого браузера перенесены в облако: {0}",
+"file": "11-audio-save-boot.js"
+},
+{
 "ru": "места нет",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "· почта",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Выйти",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "✈️ Войти через Telegram",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "✉️ Войти по почте",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Сейчас ты гость: игра хранится только в этом браузере. Войди — и сохранения будут в облаке, а с жителями можно будет поговорить.",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Прислать ссылку",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Адрес почты (лучше взрослого)",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Проверь адрес почты",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Письмо отправлено на {0}. Открой его и нажми «Войти».",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Слишком часто. Попробуй чуть позже.",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Не получилось отправить письмо",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Telegram сейчас недоступен",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Открыть Telegram",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "В Telegram нажми «Start», а потом «✅ Да, это я». Мы подождём…",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "Время вышло. Попробуй ещё раз.",
 "file": "11-audio-save-boot.js"
 },
 {
@@ -5768,7 +5836,7 @@
 "file": "11-audio-save-boot.js"
 },
 {
-"ru": "☁️ на сервере",
+"ru": "☁️ в облаке",
 "file": "11-audio-save-boot.js"
 },
 {
@@ -5817,6 +5885,10 @@
 },
 {
 "ru": "Выключить",
+"file": "11-audio-save-boot.js"
+},
+{
+"ru": "👤 Вход",
 "file": "11-audio-save-boot.js"
 },
 {

@@ -102,11 +102,31 @@ document.getElementById('bPause').onclick = () => setPause(!paused);
 pauseTag.onclick = () => setPause(false);
 window.addEventListener('keydown', e => { if (e.code === 'Space' || e.key === 'p' || e.key === 'з') { e.preventDefault(); setPause(!paused); } });
 
-// ---------- storage: server (with password) or this browser ----------
+// ---------- storage: the server for a logged-in account, otherwise this browser ----------
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
 const Store = {
-  api: false,
-  async init() { try { const r = await fetch('api/ping', { cache: 'no-store' }); this.api = r.ok && (await r.json()).ok; } catch (e) { this.api = false; } },
+  api: false, acc: null, login: null,   // login: which ways in the server offers ({tg, email}), null without a server
+  async init() {
+    try { const r = await fetch('api/ping', { cache: 'no-store' }); const j = r.ok ? await r.json() : {}; this.acc = j.acc || null; this.login = j.ok ? (j.login || {}) : null; }
+    catch (e) { this.acc = null; this.login = null; }
+    this.api = !!this.acc;
+    if (this.api) await this.moveGuest();
+  },
+  // after the first login, what a guest played in this browser moves into the account
+  async moveGuest() {
+    const local = LS.get('npg3_players', []); if (!local.length) return;
+    let moved = 0;
+    for (const lp of local) {
+      let np; try { np = await this.req('POST', 'players', { name: lp.name, emoji: lp.emoji }); } catch (e) { break; }   // e.g. the account is full
+      const pre = `npg3_s_${lp.id}_`, keys = [];
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(pre)) keys.push(k); } } catch (e) { }
+      for (const k of keys) { const d = LS.get(k); if (d) await this.req('PUT', `save?player=${np.id}&slot=${k.slice(pre.length)}`, d).catch(() => { }); LS.del(k); }
+      LS.set('npg3_players', LS.get('npg3_players', []).filter(p => p.id !== lp.id));
+      if (LS.get('npg3_player', null) === lp.id) LS.set('npg3_player', np.id);
+      moved++;
+    }
+    if (moved) setTimeout(() => toast(`☁️ Игры из этого браузера перенесены в облако: ${moved}`, 4), 800);
+  },
   async req(method, path, body) {
     const r = await fetch('api/' + path, { method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r.json();
@@ -129,6 +149,59 @@ const Store = {
   async put(pid, slot, obj) { if (this.api) return this.req('PUT', `save?player=${pid}&slot=${slot}`, obj); if (!LS.set(`npg3_s_${pid}_${slot}`, obj)) throw new Error('места нет'); },
   async del(pid, slot) { if (this.api) return this.req('DELETE', `save?player=${pid}&slot=${slot}`); LS.del(`npg3_s_${pid}_${slot}`); },
 };
+
+// ---------- logging in (Telegram or a link sent by e-mail) ----------
+// Guests play without it; logging in keeps saves on the server and lets the animals talk (AI).
+function accHTML() {
+  const a = Store.acc, L = Store.login;
+  if (a) return `<div class="acc"><span>👤 <b>${esc(a.name)}</b> <small>${a.how === 'telegram' ? '· Telegram' : a.how === 'email' ? '· почта' : ''}</small></span><button class="act" data-acc="out">Выйти</button></div>`;
+  if (!L || !(L.tg || L.email)) return '';
+  return `<div class="acc guest"><div class="note">Сейчас ты гость: игра хранится только в этом браузере. Войди — и сохранения будут в облаке, а с жителями можно будет поговорить.</div>
+    <div class="acts">${L.tg ? '<button class="act main" data-acc="tg">✈️ Войти через Telegram</button>' : ''}${L.email ? '<button class="act" data-acc="mail">✉️ Войти по почте</button>' : ''}</div>
+    <div class="mailf" style="display:none"><input type="email" maxlength="200" placeholder="Адрес почты (лучше взрослого)" autocomplete="email"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="act main" data-acc="send">Прислать ссылку</button></div>
+    <div class="msg"></div></div>`;
+}
+let tgWait = null;
+function wireAcc(root) {
+  const box = root.querySelector('.acc'); if (!box) return;
+  const msg = t => { const m = box.querySelector('.msg'); if (m) m.textContent = t; };
+  box.querySelectorAll('[data-acc]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.acc;
+    if (k === 'out') {
+      if (started) await saveGame(false);
+      await fetch('api/logout', { method: 'POST' }).catch(() => { }); LS.del('npg3_player'); location.reload(); return;
+    }
+    if (k === 'mail') { box.querySelector('.mailf').style.display = 'flex'; box.querySelector('.mailf input').focus(); return; }
+    if (k === 'send') {
+      const email = box.querySelector('.mailf input[type=email]').value.trim(), website = box.querySelector('.hp').value;
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg('Проверь адрес почты'); return; }
+      b.disabled = true;
+      const r = await fetch('api/auth/email/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, website, lang: LANG }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      b.disabled = false;
+      if (r && r.ok) msg(`Письмо отправлено на ${email}. Открой его и нажми «Войти».`);
+      else msg(j.error === 'bad_email' ? 'Проверь адрес почты' : j.error === 'too_often' || j.error === 'busy' ? 'Слишком часто. Попробуй чуть позже.' : 'Не получилось отправить письмо');
+      return;
+    }
+    if (k === 'tg') {
+      const w = window.open('', '_blank');   // opened right on the click, or the browser blocks it
+      const r = await fetch('api/auth/tg/start', { method: 'POST' }).catch(() => null);
+      const j = r && r.ok ? await r.json() : null;
+      if (!j) { if (w) w.close(); msg(r && r.status === 429 ? 'Слишком часто. Попробуй чуть позже.' : 'Telegram сейчас недоступен'); return; }
+      if (w) w.location = j.url; else { box.querySelector('.msg').innerHTML = `<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc('Открыть Telegram')}</a>`; }
+      if (w) msg('В Telegram нажми «Start», а потом «✅ Да, это я». Мы подождём…');
+      clearInterval(tgWait); const t0 = Date.now();
+      tgWait = setInterval(async () => {
+        if (Date.now() - t0 > 5 * 60000) { clearInterval(tgWait); msg('Время вышло. Попробуй ещё раз.'); return; }
+        const p = await fetch('api/auth/tg/poll?code=' + encodeURIComponent(j.code), { cache: 'no-store' }).catch(() => null);
+        if (!p) return;
+        if (p.status === 410) { clearInterval(tgWait); msg('Время вышло. Попробуй ещё раз.'); return; }
+        const pj = await p.json().catch(() => ({}));
+        if (pj.ok) { clearInterval(tgWait); if (started) await saveGame(false); location.reload(); }
+      }, 2000);
+    }
+  });
+}
 
 // ---------- save / load ----------
 const noSave = Q.has('auto') && !Q.has('save');
@@ -231,16 +304,18 @@ async function renderMenu() {
   const saves = player ? await Store.list(player.id).catch(() => []) : [];
   gm.innerHTML = `<div class="phead" style="font-size:20px">☰ Меню<button class="x" id="gmX">✕</button></div>
     <div class="grp">Кто играет</div>${playerPicker(players)}
-    <div class="grp">Сохранения ${player ? '— ' + esc(player.emoji || '') + ' ' + esc(player.name) : ''} ${Store.api ? '<span class="cloud">☁️ на сервере</span>' : '<span class="cloud">💻 в этом браузере</span>'}</div>
+    <div class="grp">Сохранения ${player ? '— ' + esc(player.emoji || '') + ' ' + esc(player.name) : ''} ${Store.api ? '<span class="cloud">☁️ в облаке</span>' : '<span class="cloud">💻 в этом браузере</span>'}</div>
     ${player ? `<div class="newsave"><input maxlength="30" placeholder="Название, например «Мой город»"><button class="act main" id="gmNew">💾 Сохранить</button></div>
     ${saves.length ? saves.map(m => `<div class="slot"><div><b>${esc(m.name || m.slot)}</b><br><small>${fmtTime(m.time)} · в игре ${esc(m.clock || '')} · 🏆 ${m.ach || 0}</small></div>
       <div class="sb"><button class="act" data-load="${m.slot}">▶ Играть</button>${started ? `<button class="act" data-over="${m.slot}" title="Записать сюда">💾</button>` : ''}<button class="act" data-del="${m.slot}" title="Удалить">🗑</button></div></div>`).join('') : '<div class="empty">Пока нет сохранений</div>'}` : '<div class="empty">Сначала выбери или создай игрока 👆</div>'}
     <div class="grp">🧮 Примеры для ребёнка</div><div class="acts">${[['often', 'Часто'], ['some', 'Иногда'], ['off', 'Выключить']].map(([k, l]) => `<button class="act${mathMode === k ? ' main' : ''}" data-math="${k}">${l}</button>`).join('')}<button class="act" id="gmMathNow">🧮 Решить сейчас</button></div>
+    ${accHTML() ? '<div class="grp">👤 Вход</div>' + accHTML() : ''}
     <div class="grp">🌐 Язык · Language</div>${langPicker()}
     <div class="grp">Игра</div><div class="acts">
       ${started ? '<button class="act main" id="gmCont">▶ Продолжить</button>' : ''}<button class="act" id="gmFresh">✨ Новая игра${player ? ' для ' + esc(player.name) : ''}</button>
       ${player && players.length > 0 ? '<button class="act" id="gmDelP">🗑 Удалить игрока</button>' : ''}</div>`;
   document.getElementById('gmX').onclick = closeMenu;
+  wireAcc(gm);
   wirePicker(gm, players, async (p, isNew) => {
     if (started && player && p.id !== player.id) { await saveGame(false); setPlayer(p); const L = await Store.list(p.id).catch(() => []); reboot(L.length ? { action: 'load', player: p.id, slot: L[0].slot } : { action: 'new', player: p.id }); return; }
     setPlayer(p); if (isNew) toast(`Привет, ${p.name}! ${p.emoji || ''}`, 2.5); renderMenu();
@@ -281,6 +356,8 @@ async function renderStart() {
   if (!box.querySelector('.langs')) box.insertAdjacentHTML('afterbegin', langPicker());
   box.querySelector('.who').innerHTML = `<div class="grp" style="text-align:center">Кто играет?</div>${playerPicker(players)}`;
   wirePicker(box.querySelector('.who'), players, p => { setPlayer(p); renderStart(); });
+  let ab = box.querySelector('.accw'); if (!ab) { box.insertAdjacentHTML('beforeend', '<div class="accw"></div>'); ab = box.querySelector('.accw'); }
+  ab.innerHTML = accHTML(); wireAcc(ab);
   const go = document.getElementById('go'), ng = document.getElementById('newg'), ls = document.getElementById('lsave');
   go.style.display = ng.style.display = ls.style.display = player ? 'inline-block' : 'none';
   go.textContent = saves.length ? '▶ Продолжить' : '▶ Начать'; ls.style.display = player && saves.length > 1 ? 'inline-block' : 'none';

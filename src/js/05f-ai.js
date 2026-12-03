@@ -3,9 +3,9 @@
 // =====================================================================
 // Works only when the game runs from server.py with AI turned on (see ai.py).
 // Otherwise nothing here shows up and the game is exactly the same.
-const AI = { on: false, busy: false, lastDay: 0 };
+const AI = { on: false, busy: false, lastDay: 0, why: '' };
 async function aiInit() {
-  try { const r = await fetch('api/ai/status', { cache: 'no-store' }); if (r.ok) { const s = await r.json(); AI.on = !!s.on; } } catch (e) { AI.on = false; }
+  try { const r = await fetch('api/ai/status', { cache: 'no-store' }); if (r.ok) { const s = await r.json(); AI.on = !!s.on; AI.why = s.why || ''; } } catch (e) { AI.on = false; }
   AI.lastDay = gameDay();
 }
 async function aiAsk(kind, data) {
@@ -39,6 +39,9 @@ function aiTick() {
 // "ask the animal" box inside its card
 function setupTalk(box, c) {
   if (!box) return;
+  if (!AI.on && AI.why === 'login') {   // a guest: AI is there, but only for players who logged in
+    box.style.display = ''; box.innerHTML = `<div class="empty" style="margin:6px 0">💬 Чтобы поговорить с жителями, войди в меню ☰</div>`; return;
+  }
   if (!AI.on) { box.style.display = 'none'; return; }
   box.innerHTML = `<div style="display:flex;gap:6px;margin:6px 0"><input maxlength="200" placeholder="Спроси у ${c.name}…" style="flex:1;font:inherit;padding:6px 10px;border-radius:12px;border:2px solid #cfe0ee">
     <button class="act main">💬</button></div><div class="ans" style="font-weight:700;white-space:pre-line"></div>`;
