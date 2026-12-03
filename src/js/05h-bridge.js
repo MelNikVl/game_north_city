@@ -87,6 +87,11 @@ function drawRiver() {
   ctx.strokeStyle = 'rgba(160,220,250,.9)'; ctx.lineWidth = 14; ctx.beginPath(); L.forEach(([x, y], i) => i ? ctx.lineTo(riverX(y) - 6, y) : ctx.moveTo(riverX(y) - 6, y)); ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3;
   for (let k = 0; k < 40; k++) { const y = RIV.y0 + ((k * 83 + T * 70) % (RIV.y1 - RIV.y0)), x = riverX(y) + Math.sin(k * 2.3) * riverW(y) * .5; ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.quadraticCurveTo(x, y + 6, x + 10, y); ctx.stroke(); }
+  for (let k = 0; k < 18; k++) {   // sun glints on the water
+    const y = RIV.y0 + ((k * 211 + T * 40) % (RIV.y1 - RIV.y0)), x = riverX(y) + Math.sin(k * 1.7) * riverW(y) * .6, tw = Math.sin(T * 4 + k * 2.3);
+    if (tw < .45 || SUN.dark > .6) continue; const z = (tw - .45) * 14;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - z, y); ctx.lineTo(x + z, y); ctx.moveTo(x, y - z * .7); ctx.lineTo(x, y + z * .7); ctx.stroke();
+  }
   ctx.restore();
   // the spring: a small pond with stones
   const sx = riverX(RIV.y0);

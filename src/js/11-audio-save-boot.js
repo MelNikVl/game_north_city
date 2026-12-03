@@ -210,7 +210,7 @@ function snapshot() {
     v: 3, clockT, wx: WX.key, wxT: WX.t, wxS: SWX.key, wxM: MWX.key, town: { fish: town.fish, mush: town.mush, mail: town.mail, fixed: town.fixed, built: town.built }, stats: STATS, ach: [...ACHS],
     chars: chars.map(c => { let x = c.x, y = c.y; if (c.trip) { const g = c.trip.veh.gate(c.hidden ? c.trip.to : c.trip.from); x = g[0]; y = g[1] + 12; } else if (c.inside) { x = c.inside.door.x; y = c.inside.door.y + 14; } if (x > NX1 - 50 && x < SX0 + 50) { const g = TRAIN.gate(c.homeReg); x = g[0]; y = g[1] + 12; } return [Math.round(x), Math.round(y)]; }),
     igloos: igloos.map(g => [g.state === 'melting' ? 'built' : g.state, g.blocks, g.pile]), huts: huts.map(h => [h.state, h.sticks, h.branches]),
-    logs: LOGHOUSES.map(l => [l.state, l.logs, l.boards]), bridges: BRIDGES.map(b => [b.state, b.planks]), fix: FIX.map(f => [f.id, f.state === 'fixing' ? 'broken' : f.state, f.stage]), roofs: houses.map(h => h.roof),
+    logs: LOGHOUSES.map(l => [l.state, l.logs, l.boards]), bridges: BRIDGES.map(b => [b.state, b.planks]), paths: pathSave(), fix: FIX.map(f => [f.id, f.state === 'fixing' ? 'broken' : f.state, f.stage]), roofs: houses.map(h => h.roof),
     mail: houses.map(h => h.mail ? 1 : 0), cars: cars.slice(7).map(k => [k.color, k.region]), v4: 1, display: DISPLAY,
     snowmen: snowmen.filter(s => !s.builder && s.stage >= 3).map(s => [s.x, s.y, s.scarf, s.by]), castles: castles.filter(s => !s.builder && s.stage >= 3).map(s => [s.x, s.y, s.flag, s.by]),
     beds: BEDS.map(b => b.f.map(f => [f.dx, f.col, f.kind, Math.round(f.life)])),
@@ -259,6 +259,7 @@ function loadGame(s) {
     (s.igloos || []).forEach(([st, b, p], i) => { const g = igloos[i]; if (g) { g.state = st; g.blocks = b; g.pile = p; } });
     (s.huts || []).forEach(([st, a, b], i) => { const h = huts[i]; if (h) { h.state = st; h.sticks = a; h.branches = b; } });
     (s.logs || []).forEach(([st, a, b], i) => { const l = LOGHOUSES[i]; if (l) { l.state = st; l.logs = a; l.boards = b; } });
+    pathLoad(s.paths);
     (s.bridges || []).forEach(([st, n], i) => { const b = BRIDGES[i]; if (b && ['none', 'site', 'built'].includes(st)) { b.state = st; b.planks = clamp(+n || 0, 0, BRIDGE_N); if (st === 'built') bridgeCross(b); } });
     for (const e of s.fix || []) { if (e.length !== 3) continue; const f = FIX.find(q => q.id === e[0]); if (f) { f.state = e[1]; f.stage = e[2]; } }
     (s.mail || []).forEach((m, i) => { if (houses[i]) houses[i].mail = !!m; });

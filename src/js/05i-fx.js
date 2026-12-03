@@ -8,6 +8,7 @@ const PRINTS = [], PRINT_MAX = 500, PRINT_LIFE = 40;
 const PUFFS = [];
 const snowyAt = x => regionOf(x) === 'N';
 function fxTick() {
+  pathTick();
   for (const c of chars) {
     if (c.hidden || c.inside || c.pose === 'para' || c.pose === 'swim' || c.pose === 'ride') continue;
     // footprints: two little paws every few steps while walking in the north
@@ -76,3 +77,100 @@ function drawStoryOverlay() {
   g.addColorStop(0, 'rgba(40,50,90,0)'); g.addColorStop(1, `rgba(40,50,90,${.16 + SUN.dark * .14})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
 }
+
+// ---------- colour mood: every town has its own light (soft-light grade over its part of the world) ----------
+const GRADE = {
+  N: { morning: [255, 170, 200, .16], day: [150, 195, 255, .12], evening: [255, 150, 185, .17], night: [110, 200, 255, .16] },
+  S: { morning: [255, 190, 140, .16], day: [255, 205, 100, .14], evening: [255, 120, 50, .22], night: [170, 110, 255, .16] },
+  M: { morning: [255, 200, 150, .14], day: [140, 230, 170, .10], evening: [255, 165, 80, .18], night: [80, 200, 190, .14] },
+};
+const REG_X = { N: [0, 10000], S: [10000, 23000], M: [23000, 32000] };
+function drawGrade(v) {
+  const tn = SUN.t.name;
+  ctx.globalCompositeOperation = 'soft-light';
+  for (const R of REGS) {
+    const x0 = Math.max(REG_X[R][0], v.x0), x1 = Math.min(REG_X[R][1], v.x1); if (x1 <= x0) continue;
+    const [r, g, b, a] = GRADE[R][tn] || GRADE[R].day; ctx.fillStyle = `rgba(${r},${g},${b},${a * 2.2})`; ctx.fillRect(x0, v.y0, x1 - x0, v.y1 - v.y0);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------- chimney smoke for the cold towns (bear houses have their own) ----------
+const HOUSE_SMOKE = { penguin: [60, -197, 1], deer: [60, -139, 1], fox: [60, -150, 1], hedgehog: [60, -124, 1], beaver: [0, -126, 0], seal: [0, -160, 0] };
+function chimneySmoke(x, y, ph) {
+  for (let i = 0; i < 4; i++) { const p = (T * .25 + i / 4 + ph) % 1; el(x + Math.sin(p * 6 + i) * 8 + WIND * p * 70, y - p * 90, 9 + p * 14, 7 + p * 10, `rgba(240,245,250,${.75 * (1 - p)})`, `rgba(150,165,190,${.35 * (1 - p)})`, 1); }
+}
+function houseChimney(h, home) {
+  const S = HOUSE_SMOKE[h.sp]; if (!S) return;
+  const [x, y, pipe] = S;
+  if (pipe) { rr(x - 9, y - 34, 18, 40, 3, '#9b8b80', INK, 1.5); rr(x - 12, y - 40, 24, 8, 3, '#b0a296', INK, 1.5); }
+  if (home || SUN.t.name === 'morning') chimneySmoke(x, y - (pipe ? 42 : 4), h.ph || 0);
+}
+
+// ---------- holiday decorations along the streets (they appear bit by bit while the town gets ready) ----------
+const DECOR_COLS = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff8fab', '#b983ff'];
+const anchorsOf = R => R === 'N' ? LAMPS.map(l => [l.x + 16, l.y - 96]) : R === 'S' ? TORCHES.map(t => [t.x, t.y - 96])
+  : Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return [PLACES.M.fest[0] + Math.cos(a) * 600, PLACES.M.fest[1] + Math.sin(a) * 280 - 110, true]; });
+function decorLinks(R) {   // pairs of neighbouring posts on one row
+  const A = anchorsOf(R), L = [];
+  if (R === 'M') { for (let i = 0; i < A.length; i++) L.push([A[i], A[(i + 1) % A.length]]); return L; }
+  for (const a of A) { let best = null, bd = 950; for (const b of A) if (b !== a && b[0] > a[0] && Math.abs(b[1] - a[1]) < 30 && b[0] - a[0] < bd) { bd = b[0] - a[0]; best = b; } if (best) L.push([a, best]); }
+  return L;
+}
+const DECOR_LINKS = {};
+function drawEventDecor(v) {
+  const type = ev.prep ? ev.prep.type : ev.type; if (!type) return;
+  const R = ev.prep ? (ev.prep.region || 'N') : evRegion(), f = ev.prep ? ev.prep.n / ev.prep.need : 1;
+  const kind = type === 'newyear' || type === 'fair' ? 'lights' : type === 'fest' ? 'ribbons' : type === 'sports' || type === 'volleycup' ? 'flags'
+    : ['carnival', 'surfcup', 'snorkel'].includes(type) ? 'lanterns' : null;
+  if (!kind) return;
+  const links = DECOR_LINKS[R] || (DECOR_LINKS[R] = decorLinks(R)), n = Math.ceil(links.length * f);
+  const night = SUN.dark > .2;
+  for (let i = 0; i < n; i++) {
+    const [a, b] = links[i];
+    if (Math.max(a[0], b[0]) < v.x0 - 100 || Math.min(a[0], b[0]) > v.x1 + 100 || a[1] < v.y0 - 300 || a[1] > v.y1) continue;
+    if (a[2]) { line(a[0], a[1] + 4, a[0], a[1] + 110, '#8a5a3c', 4); el(a[0], a[1] + 112, 10, 4, 'rgba(60,90,130,.2)', null); }   // little posts round the square
+    const sag = 40 + Math.abs(b[0] - a[0]) * .05, pt = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * sag + Math.sin(T * 1.5 + i) * WIND * 6 * Math.sin(t * Math.PI)];
+    if (kind !== 'ribbons') { ctx.beginPath(); for (let k = 0; k <= 12; k++) { const [x, y] = pt(k / 12); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.strokeStyle = 'rgba(43,58,85,.7)'; ctx.lineWidth = 1.6; ctx.stroke(); }
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (kind === 'lights') {
+      const m = Math.max(4, Math.floor(len / 34));
+      for (let k = 1; k < m; k++) { const [x, y] = pt(k / m), col = DECOR_COLS[(k + i) % DECOR_COLS.length], on = .55 + .45 * Math.sin(T * 3 + k * 1.7 + i);
+        if (night) el(x, y + 6, 13, 13, col + '33', null); el(x, y + 5, 4.5, 6, night ? col : col, INK, 1); if (night && on > .7) el(x, y + 4, 2, 2.5, '#fff', null); }
+    } else if (kind === 'flags') {
+      const m = Math.max(4, Math.floor(len / 46));
+      for (let k = 1; k < m; k++) { const [x, y] = pt(k / m), sw = Math.sin(T * 4 + k) * 3 * (1 + Math.abs(WIND)); poly([[x - 11, y], [x + 11, y], [x + sw, y + 24]], DECOR_COLS[(k + i) % DECOR_COLS.length], INK, 1); }
+    } else if (kind === 'lanterns') {
+      const m = Math.max(3, Math.floor(len / 80));
+      for (let k = 1; k < m; k++) { const [x, y] = pt(k / m), col = DECOR_COLS[(k * 2 + i) % DECOR_COLS.length], sw = Math.sin(T * 1.8 + k + i) * .12;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(sw); line(0, 0, 0, 10, INK, 1.2); if (night) el(0, 26, 26, 26, col + '40', null); el(0, 26, 13, 16, col, INK, 1.5); rr(-7, 9, 14, 4, 2, '#ffd93d', INK, 1); rr(-6, 40, 12, 4, 2, '#ffd93d', INK, 1); line(-8, 26, 8, 26, 'rgba(43,58,85,.35)', 1); ctx.restore(); }
+    }
+    if (kind === 'ribbons') for (const [px, py] of [a, b]) for (let k = 0; k < 3; k++) {   // ribbons tied to the posts, fluttering in the wind
+      const col = DECOR_COLS[(k * 2 + i) % DECOR_COLS.length]; ctx.beginPath(); ctx.moveTo(px, py + 8);
+      for (let s = 1; s <= 6; s++) ctx.lineTo(px + (WIND * 14 + 6 + k * 4) * s * .9 * (k % 2 ? 1 : -1) * .6 + Math.sin(T * 5 + s + k) * 4, py + 8 + s * 11);
+      ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.stroke();
+    }
+  }
+}
+
+// ---------- worn paths: where animals walk a lot, the grass gets trodden into a path ----------
+const PATH_G = 100, PATH_W = Math.ceil(W / PATH_G), PATH = new Float32Array(PATH_W * Math.ceil(H / PATH_G));
+let pathDecay = 0;
+function pathTick() {
+  for (const c of chars) if (c.pose === 'walk' && !c.inside && !c.hidden && c.x > 10000) { const i = Math.floor(c.y / PATH_G) * PATH_W + Math.floor(c.x / PATH_G); if (i >= 0 && i < PATH.length) PATH[i] = Math.min(240, PATH[i] + DT); }
+  pathDecay += DT; if (pathDecay > 5) { pathDecay = 0; for (let i = 0; i < PATH.length; i++) if (PATH[i]) PATH[i] *= .995; }
+}
+function drawPaths(v) {
+  if (v.x1 < 10000) return;
+  const i0 = Math.max(100, Math.floor(v.x0 / PATH_G)), i1 = Math.min(PATH_W - 1, Math.floor(v.x1 / PATH_G)), j0 = Math.max(0, Math.floor(v.y0 / PATH_G)), j1 = Math.min(Math.floor(H / PATH_G) - 1, Math.floor(v.y1 / PATH_G));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const p = PATH[j * PATH_W + i]; if (p < 4) continue;
+    const x = i * PATH_G + 50, y = j * PATH_G + 50;
+    if (Math.abs(y - ROAD_M) < 80 && x > 23000 || Math.abs(y - ROAD_S) < 80 && x < 23000 || (x > 23000 && inRiver(x, y, 30))) continue;
+    const a = Math.min(.28, (p - 4) / 50);
+    ctx.fillStyle = x > 23000 ? `rgba(170,140,95,${a})` : `rgba(190,150,100,${a * .8})`;
+    ctx.beginPath(); ctx.ellipse(x + Math.sin(i * 3.1 + j) * 12, y + Math.cos(i + j * 2.3) * 10, 62, 34, 0, 0, 7); ctx.fill();
+  }
+}
+const pathSave = () => { const o = []; for (let i = 0; i < PATH.length; i++) if (PATH[i] >= 4) o.push(i, Math.round(PATH[i])); return o; };
+const pathLoad = a => { if (!Array.isArray(a)) return; for (let k = 0; k + 1 < a.length; k += 2) { const i = a[k] | 0; if (i >= 0 && i < PATH.length) PATH[i] = clamp(+a[k + 1] || 0, 0, 240); } };

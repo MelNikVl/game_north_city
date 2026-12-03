@@ -422,6 +422,7 @@ function drawHouse(h) {
     ctx.save(); ctx.translate(165, -10); rr(-40, -4, 80, 14, 7, '#e05a47', INK, 2); line(0, -4, 0, -50, INK, 2); poly([[2, -50], [30 + WIND * 6, -14], [2, -14]], '#fff', INK, 1.5); ctx.restore();
   }
   if (h.sp !== 'monkey' && h.sp !== 'turtle') { rr(-22, -76, 44, 76, 8, c.scarf, INK, 2); el(12, -38, 3.5, 3.5, '#ffd93d', INK, 1); }
+  houseChimney(h, home);
   ctx.font = '900 15px Nunito, sans-serif'; const nw = ctx.measureText(c.name).width + 18;
   const ny = h.sp === 'turtle' ? -214 : h.sp === 'owl' ? -150 : -106;
   rr(-nw / 2, ny - 12, nw, 24, 8, '#fff', INK, 1.5); text(c.name, 0, ny, 15, INK);

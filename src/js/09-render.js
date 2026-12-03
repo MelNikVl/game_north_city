@@ -312,7 +312,7 @@ function render() {
   const v = { x0: cam.x - 200, y0: cam.y - 60, x1: cam.x + VW / cam.s + 200, y1: cam.y + VH / cam.s + 460 };
   const vis = (x, y, wpad = 250) => x > v.x0 - wpad && x < v.x1 + wpad && y > v.y0 && y < v.y1;
   if (cam.y < HOR + 10) drawSky(v);
-  drawGround(v); drawSnowFx(v);
+  drawGround(v); drawSnowFx(v); drawPaths(v);
   const objs = []; const add = (x, y, f, pad) => { if (vis(x, y, pad)) objs.push({ y, f }); };
   for (const b of SCHOOLS) add(b.x, b.y, () => drawSchool(b), 300); for (const b of OFFICES) add(b.x, b.y, () => drawOffice(b), 300); for (const b of CAFES) add(b.x, b.y, () => drawCafe(b), 400);
   add(LIFT.x0, LIFT.y0 + 1, drawLift, 1600);
@@ -377,7 +377,7 @@ function render() {
   for (const c of chars) { if (c.hidden || c.inside) continue; if (c.pose === 'para') air.push(c); else add(c.x, c.y, () => drawChar(c)); }
   objs.sort((a, b) => a.y - b.y);
   for (const o of objs) o.f();
-  drawPuffs(v);
+  drawEventDecor(v); drawPuffs(v);
   for (const b of snowballs) { const x = lerp(b.x0, b.x1, b.t), y = lerp(b.y0, b.y1, b.t) - Math.sin(b.t * Math.PI) * 80; el(x, y, 6, 6, '#fff', '#9cc3de', 1.5); }
   for (const K of COURTS) drawVBall(K);
   drawBBall();
@@ -391,6 +391,7 @@ function render() {
   const t = SUN.t, VR = [v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0];
   if (t.name === 'morning') { ctx.fillStyle = `rgba(255,170,140,${.16 * (1 - t.f)})`; ctx.fillRect(...VR); }
   if (t.name === 'evening') { ctx.fillStyle = `rgba(255,140,60,${.18 * Math.sin(t.f * Math.PI)})`; ctx.fillRect(...VR); }
+  drawGrade(v);
   const WV = wxView(), dark = SUN.dark * .75 + WV.cloud * .18;
   if (dark > 0) { ctx.fillStyle = `rgba(25,35,95,${dark})`; ctx.fillRect(...VR); }
   // lights
