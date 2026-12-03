@@ -243,8 +243,10 @@ function drawRail(v) {
 function drawGround(v) {
   const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#eaf4fb'); g.addColorStop(1, '#f8fbfe');
   ctx.fillStyle = g; ctx.fillRect(Math.max(0, v.x0), HOR, Math.min(9150, v.x1) - Math.max(0, v.x0), H - HOR);
-  ctx.fillStyle = 'rgba(190,215,235,.35)';
-  for (const m of MOUNDS) if (m.x > v.x0 - 300 && m.x < v.x1 + 300 && m.y > v.y0 - 100 && m.y < v.y1 + 100) { ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r * 2, m.r * .4, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const m of MOUNDS) if (m.x > v.x0 - 300 && m.x < v.x1 + 300 && m.y > v.y0 - 100 && m.y < v.y1 + 100) {
+    ctx.fillStyle = 'rgba(160,195,228,.42)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + m.r * .08, m.r * 2, m.r * .42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(m.x - m.r * .25, m.y - m.r * .06, m.r * 1.55, m.r * .26, 0, 0, Math.PI * 2); ctx.fill();
+  }
   // hill
   ctx.beginPath(); ctx.moveTo(-10, 1270);
   for (let x = -10; x <= 2800; x += 20) ctx.lineTo(x, hillY(x) + 18);
@@ -310,7 +312,7 @@ function render() {
   const v = { x0: cam.x - 200, y0: cam.y - 60, x1: cam.x + VW / cam.s + 200, y1: cam.y + VH / cam.s + 460 };
   const vis = (x, y, wpad = 250) => x > v.x0 - wpad && x < v.x1 + wpad && y > v.y0 && y < v.y1;
   if (cam.y < HOR + 10) drawSky(v);
-  drawGround(v);
+  drawGround(v); drawSnowFx(v);
   const objs = []; const add = (x, y, f, pad) => { if (vis(x, y, pad)) objs.push({ y, f }); };
   for (const b of SCHOOLS) add(b.x, b.y, () => drawSchool(b), 300); for (const b of OFFICES) add(b.x, b.y, () => drawOffice(b), 300); for (const b of CAFES) add(b.x, b.y, () => drawCafe(b), 400);
   add(LIFT.x0, LIFT.y0 + 1, drawLift, 1600);
@@ -375,6 +377,7 @@ function render() {
   for (const c of chars) { if (c.hidden || c.inside) continue; if (c.pose === 'para') air.push(c); else add(c.x, c.y, () => drawChar(c)); }
   objs.sort((a, b) => a.y - b.y);
   for (const o of objs) o.f();
+  drawPuffs(v);
   for (const b of snowballs) { const x = lerp(b.x0, b.x1, b.t), y = lerp(b.y0, b.y1, b.t) - Math.sin(b.t * Math.PI) * 80; el(x, y, 6, 6, '#fff', '#9cc3de', 1.5); }
   for (const K of COURTS) drawVBall(K);
   drawBBall();
@@ -409,6 +412,7 @@ function render() {
     if (ev.type === 'fair' && ev.fair) { glow(FEST.x, FEST.y - 200, 380, `rgba(255,230,160,${.45 * a})`); for (const st of ev.fair.stalls) glow(st.x, st.y - 130, 170, `rgba(255,210,140,${.4 * a})`); }
     if (ev.type === 'movie') glow(SCREEN.x, SCREEN.y - 140, 340, `rgba(180,220,255,${.4 * a})`);
     for (const g of igloos) if (g.state === 'built') glow(g.x + 46, g.y - 10, 70, `rgba(255,210,120,${.4 * a})`);
+    drawFireflies(v, a);
     ctx.globalCompositeOperation = 'source-over';
   }
   // fireworks
@@ -446,7 +450,7 @@ function render() {
   for (const s of snowmen) if (s.builder && s.stage < 3) bar(s.x, s.y - 110, s.stage / 3, 'Снеговик', '#9cc3de');
   for (const c of chars) {
     const s = c.inside ? .5 : 1;
-    let top = c.y - c.spec.h * s - 12;
+    let top = c.y - c.spec.h * s * (c.inside ? 1 : CHAR_K) - 12;
     if (c.hidden) top = c.y - 80;
     if (!vis(c.x, c.y)) continue;
     if ((cam.s > .55 || c === selObj()) && !c.inside && !c.hidden) {
@@ -484,6 +488,7 @@ function render() {
     }
     ctx.stroke();
   }
+  drawStoryOverlay();
   if (WV.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${WV.flash * .55})`; ctx.fillRect(0, 0, VW, VH); }
   if (cinemaView) drawCinemaView();
 }

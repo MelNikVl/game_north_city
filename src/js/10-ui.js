@@ -153,7 +153,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clie
 function charAt(wx, wy) {
   let best = null, bd = 70 / Math.min(1, cam.s);
   for (const c of chars) {
-    const s = c.inside ? .5 : 1, cy = c.hidden ? c.y - 30 : c.y - c.spec.h * s / 2;
+    const s = c.inside ? .5 : CHAR_K, cy = c.hidden ? c.y - 30 : c.y - c.spec.h * s / 2;
     const d = Math.hypot(c.x - wx, cy - wy); if (d < bd) { bd = d; best = c; }
   }
   return best;

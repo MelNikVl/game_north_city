@@ -189,13 +189,14 @@ function drawChar(c, x = c.x, y = c.y, s = 1) {
   if (c.pose === 'surf' && s === 1) { el(0, 4, 40, 9, 'rgba(255,255,255,.3)', 'rgba(255,255,255,.9)', 2); ctx.save(); ctx.rotate(Math.sin(T * 2 + c.seed) * .08); el(0, 0, 44, 7, c.jersey || '#ff8a65', INK, 2); line(-36, 0, 36, 0, '#fff', 2); ctx.restore(); ctx.translate(0, -6); }
   const swim = c.pose === 'swim' && s === 1;
   if (swim) { const r = 26 + Math.sin(T * 4 + c.seed) * 3; el(0, 2, r, 8, 'rgba(255,255,255,.25)', 'rgba(255,255,255,.85)', 2); el(0, 2, r + 14, 11, null, 'rgba(255,255,255,.4)', 1.5); }
-  else if (c.pose !== 'para' && c.pose !== 'ride' && c.pose !== 'lie') shadow(0, 0, 24 * s, 6 * s);
+  else if (c.pose !== 'para' && c.pose !== 'ride' && c.pose !== 'lie') shadow(0, 0, 24 * s * (s === 1 ? CHAR_K : 1), 6 * s);
   if (c === selObj()) el(0, 0, 32 * s, 10 * s, null, '#ff8a65', 3.5);
   if (c.climb) ctx.translate(0, -c.climb * s);
   if (c.ordered) star5(0, -c.spec.h * s - 8, 7, '#ffd93d');
   if (c.grade && s === 1) { const gy = -c.spec.h - 34 - Math.sin(Math.min(1, (4 - c.grade.t)) * Math.PI) * 6; el(0, gy, 15, 15, '#fff', '#e05a47', 3); text(String(c.grade.v), 0, gy + 1, 20, '#e05a47'); }
   if (has(c, 'pretty') && c.pose === 'stand' && s === 1 && Math.sin(T * 1.3 + c.seed * 5) > .85) star5(c.spec.head[0] * c.dir + 16, c.spec.head[1] - 14, 4, '#fff7a0', null);
-  ctx.scale(s, s);
+  { const k = s === 1 ? CHAR_K : 1, st = c.pose === 'walk' ? Math.abs(Math.cos(ph)) * .05 : c.pose === 'stand' || c.pose === 'sit' ? Math.sin(T * 2.2 + c.seed * 7) * .018 : 0;
+    ctx.scale(s * k * (1 - st * .6), s * k * (1 + st)); }
   if (swim) { ctx.beginPath(); ctx.rect(-80, -200, 160, 200); ctx.clip(); ctx.translate(0, c.spec.h * .55 + Math.sin(T * 3 + c.seed) * 2); }
   if (c.pose === 'lie') { ctx.translate(0, -18); ctx.rotate(-Math.PI / 2 * .94); ctx.translate(0, c.spec.h * .5); }
   if (c.pose === 'ride') {

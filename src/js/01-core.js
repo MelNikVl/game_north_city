@@ -62,7 +62,7 @@ function star5(x, y, r, fill, stroke = INK) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r2 = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); }
   ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
 }
-function shadow(x, y, rx, ry) { el(x + SUN.sx * rx * .25, y, rx, ry, 'rgba(60,90,130,.16)', null); }
+function shadow(x, y, rx, ry) { el(x + SUN.sx * rx * .25, y, rx, ry, 'rgba(60,90,130,.2)', null); el(x + SUN.sx * rx * .12, y, rx * .62, ry * .62, 'rgba(50,70,110,.1)', null); }
 
 // =====================================================================
 // camera

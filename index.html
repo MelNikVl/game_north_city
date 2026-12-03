@@ -380,7 +380,7 @@ function star5(x, y, r, fill, stroke = INK) {
   for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r2 = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); }
   ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
 }
-function shadow(x, y, rx, ry) { el(x + SUN.sx * rx * .25, y, rx, ry, 'rgba(60,90,130,.16)', null); }
+function shadow(x, y, rx, ry) { el(x + SUN.sx * rx * .25, y, rx, ry, 'rgba(60,90,130,.2)', null); el(x + SUN.sx * rx * .12, y, rx * .62, ry * .62, 'rgba(50,70,110,.1)', null); }
 
 // =====================================================================
 // camera
@@ -3122,6 +3122,84 @@ function drawBridges() {
   }
 }
 // =====================================================================
+// little things that make the world feel alive (visual only, no game logic):
+// footprints in the snow, snow sparkles, breath puffs in the cold,
+// fireflies on warm nights, a soft vignette and paper grain over the picture.
+// =====================================================================
+const CHAR_K = 1.18;                 // animals are drawn a bit bigger than their "body" in the world
+const PRINTS = [], PRINT_MAX = 500, PRINT_LIFE = 40;
+const PUFFS = [];
+const snowyAt = x => regionOf(x) === 'N';
+function fxTick() {
+  for (const c of chars) {
+    if (c.hidden || c.inside || c.pose === 'para' || c.pose === 'swim' || c.pose === 'ride') continue;
+    // footprints: two little paws every few steps while walking in the north
+    if (c.pose === 'walk' && snowyAt(c.x)) {
+      c.fxStep = (c.fxStep || 0) + DT;
+      if (c.fxStep > .32) { c.fxStep = 0; c.fxSide = !c.fxSide; PRINTS.push({ x: c.x - c.dir * 6, y: c.y + (c.fxSide ? -4 : 4), d: c.dir, t: T, s: c.spec.h > 90 ? 1.3 : 1 }); if (PRINTS.length > PRINT_MAX) PRINTS.shift(); }
+    }
+    // breath puffs in the cold, from the muzzle
+    if (snowyAt(c.x) && !c.sleeping && Math.random() < DT * .35) PUFFS.push({ x: c.x + c.dir * (c.spec.head[0] + 14) * CHAR_K, y: c.y + (c.spec.head[1] + 6) * CHAR_K, vx: c.dir * 14 + WIND * 30, t: 0 });
+  }
+  for (let i = PUFFS.length - 1; i >= 0; i--) { const p = PUFFS[i]; p.t += DT; p.x += p.vx * DT; p.y -= 9 * DT; if (p.t > 1.4) PUFFS.splice(i, 1); }
+  while (PRINTS.length && T - PRINTS[0].t > PRINT_LIFE) PRINTS.shift();
+}
+// ground pass: footprints and sparkles on the snow
+function drawSnowFx(v) {
+  if (v.x0 > 9200) return;
+  for (const p of PRINTS) {
+    if (p.x < v.x0 || p.x > v.x1 || p.y < v.y0 || p.y > v.y1) continue;
+    const a = .28 * (1 - (T - p.t) / PRINT_LIFE);
+    ctx.fillStyle = `rgba(120,160,200,${a})`;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, 5 * p.s, 3 * p.s, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x + p.d * 6 * p.s, p.y - 1, 2 * p.s, 1.6 * p.s, 0, 0, 7); ctx.fill();
+  }
+  if (SUN.dark > .5) return;
+  // sparkles: fixed spots on a grid, each one twinkles now and then
+  const G = 150, x0 = Math.floor(Math.max(0, v.x0) / G), x1 = Math.floor(Math.min(9100, v.x1) / G), y0 = Math.floor(Math.max(HOR + 40, v.y0) / G), y1 = Math.floor(Math.min(H, v.y1) / G);
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, r = h - Math.floor(h);
+    const tw = Math.sin(T * (1.5 + r * 2) + r * 40); if (tw < .7) continue;
+    const x = i * G + r * G, y = j * G + ((r * 7.3) % 1) * G, s = (tw - .7) / .3 * 7 + 1.5;
+    if (y < HOR + 40 || (y > ROAD1 - 60 && y < ROAD1 + 60) || (y > ROAD2 - 60 && y < ROAD2 + 60)) continue;
+    ctx.strokeStyle = `rgba(255,255,255,${.95 * (1 - SUN.dark * 2)})`; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x - s, y); ctx.lineTo(x + s, y); ctx.moveTo(x, y - s); ctx.lineTo(x, y + s); ctx.stroke();
+    el(x, y, 1.6, 1.6, '#e8f6ff', null);
+  }
+}
+function drawPuffs(v) {
+  for (const p of PUFFS) {
+    if (p.x < v.x0 || p.x > v.x1) continue;
+    const k = p.t / 1.4; el(p.x, p.y, 4 + k * 9, 3 + k * 6, `rgba(255,255,255,${.75 * (1 - k)})`, null);
+  }
+}
+// lights pass ('lighter'): fireflies over the grass and palms on warm nights
+function drawFireflies(v, a) {
+  if (v.x1 < 10000 || a < .35) return;
+  for (let i = 0; i < 640; i++) {
+    const bx = 10200 + ((i * 2671.3) % 21600), by = 1300 + ((i * 1597.7) % 2900);
+    if (bx > 23000 && inRiver(bx, by, 40)) continue;
+    const x = bx + Math.sin(T * .37 + i) * 60 + Math.sin(T * .9 + i * 3) * 18, y = by + Math.cos(T * .29 + i * 2) * 40;
+    if (x < v.x0 || x > v.x1 || y < v.y0 || y > v.y1) continue;
+    const on = Math.max(0, Math.sin(T * 1.7 + i * 5.1)); if (on < .1) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 26); g.addColorStop(0, `rgba(230,255,140,${.75 * on * a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 26, y - 26, 52, 52); el(x, y, 2.2, 2.2, `rgba(255,255,200,${on})`, null);
+  }
+}
+// screen pass: soft vignette and a whisper of paper grain (storybook feel)
+let GRAIN = null;
+function drawStoryOverlay() {
+  if (!GRAIN) {
+    const g = document.createElement('canvas'); g.width = g.height = 160; const q = g.getContext('2d'), im = q.createImageData(160, 160);
+    for (let i = 0; i < im.data.length; i += 4) { const n = 110 + Math.random() * 145; im.data[i] = n; im.data[i + 1] = n * .97; im.data[i + 2] = n * .9; im.data[i + 3] = 255; }
+    q.putImageData(im, 0, 0); GRAIN = ctx.createPattern(g, 'repeat');
+  }
+  ctx.save(); ctx.globalAlpha = .05; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = GRAIN; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+  const r = Math.hypot(VW, VH) / 2, g = ctx.createRadialGradient(VW / 2, VH / 2, r * .55, VW / 2, VH / 2, r);
+  g.addColorStop(0, 'rgba(40,50,90,0)'); g.addColorStop(1, `rgba(40,50,90,${.16 + SUN.dark * .14})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+}
+// =====================================================================
 // update
 // =====================================================================
 const clouds = Array.from({ length: 30 }, () => ({ x: rnd(0, W), y: rnd(40, 420), s: rnd(.8, 1.8), v: rnd(6, 14) }));
@@ -3234,7 +3312,7 @@ function update() {
     if (c.grade) { c.grade.t -= DT; if (c.grade.t <= 0) c.grade = null; }
     if (!c.trip) { if (rg(c) !== c.homeReg) c.awayT += DT; else c.awayT = 0; }
   }
-  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick();
+  socialTick(); growthTick(); storyTick(); tradeTick(); settleTick(); aiTick(); brainTick(); projectTick(); fxTick();
   for (const g of igloos) if (g.state === 'melting') { g.fade -= DT / 6; if (g.fade <= 0) { g.state = 'site'; g.blocks = 0; g.pile = 0; g.fade = 1; } }
   breakT -= DT;
   if (breakT <= 0) {
@@ -3481,13 +3559,14 @@ function drawChar(c, x = c.x, y = c.y, s = 1) {
   if (c.pose === 'surf' && s === 1) { el(0, 4, 40, 9, 'rgba(255,255,255,.3)', 'rgba(255,255,255,.9)', 2); ctx.save(); ctx.rotate(Math.sin(T * 2 + c.seed) * .08); el(0, 0, 44, 7, c.jersey || '#ff8a65', INK, 2); line(-36, 0, 36, 0, '#fff', 2); ctx.restore(); ctx.translate(0, -6); }
   const swim = c.pose === 'swim' && s === 1;
   if (swim) { const r = 26 + Math.sin(T * 4 + c.seed) * 3; el(0, 2, r, 8, 'rgba(255,255,255,.25)', 'rgba(255,255,255,.85)', 2); el(0, 2, r + 14, 11, null, 'rgba(255,255,255,.4)', 1.5); }
-  else if (c.pose !== 'para' && c.pose !== 'ride' && c.pose !== 'lie') shadow(0, 0, 24 * s, 6 * s);
+  else if (c.pose !== 'para' && c.pose !== 'ride' && c.pose !== 'lie') shadow(0, 0, 24 * s * (s === 1 ? CHAR_K : 1), 6 * s);
   if (c === selObj()) el(0, 0, 32 * s, 10 * s, null, '#ff8a65', 3.5);
   if (c.climb) ctx.translate(0, -c.climb * s);
   if (c.ordered) star5(0, -c.spec.h * s - 8, 7, '#ffd93d');
   if (c.grade && s === 1) { const gy = -c.spec.h - 34 - Math.sin(Math.min(1, (4 - c.grade.t)) * Math.PI) * 6; el(0, gy, 15, 15, '#fff', '#e05a47', 3); text(String(c.grade.v), 0, gy + 1, 20, '#e05a47'); }
   if (has(c, 'pretty') && c.pose === 'stand' && s === 1 && Math.sin(T * 1.3 + c.seed * 5) > .85) star5(c.spec.head[0] * c.dir + 16, c.spec.head[1] - 14, 4, '#fff7a0', null);
-  ctx.scale(s, s);
+  { const k = s === 1 ? CHAR_K : 1, st = c.pose === 'walk' ? Math.abs(Math.cos(ph)) * .05 : c.pose === 'stand' || c.pose === 'sit' ? Math.sin(T * 2.2 + c.seed * 7) * .018 : 0;
+    ctx.scale(s * k * (1 - st * .6), s * k * (1 + st)); }
   if (swim) { ctx.beginPath(); ctx.rect(-80, -200, 160, 200); ctx.clip(); ctx.translate(0, c.spec.h * .55 + Math.sin(T * 3 + c.seed) * 2); }
   if (c.pose === 'lie') { ctx.translate(0, -18); ctx.rotate(-Math.PI / 2 * .94); ctx.translate(0, c.spec.h * .5); }
   if (c.pose === 'ride') {
@@ -4836,8 +4915,10 @@ function drawRail(v) {
 function drawGround(v) {
   const g = ctx.createLinearGradient(0, HOR, 0, H); g.addColorStop(0, '#eaf4fb'); g.addColorStop(1, '#f8fbfe');
   ctx.fillStyle = g; ctx.fillRect(Math.max(0, v.x0), HOR, Math.min(9150, v.x1) - Math.max(0, v.x0), H - HOR);
-  ctx.fillStyle = 'rgba(190,215,235,.35)';
-  for (const m of MOUNDS) if (m.x > v.x0 - 300 && m.x < v.x1 + 300 && m.y > v.y0 - 100 && m.y < v.y1 + 100) { ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r * 2, m.r * .4, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const m of MOUNDS) if (m.x > v.x0 - 300 && m.x < v.x1 + 300 && m.y > v.y0 - 100 && m.y < v.y1 + 100) {
+    ctx.fillStyle = 'rgba(160,195,228,.42)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + m.r * .08, m.r * 2, m.r * .42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(m.x - m.r * .25, m.y - m.r * .06, m.r * 1.55, m.r * .26, 0, 0, Math.PI * 2); ctx.fill();
+  }
   // hill
   ctx.beginPath(); ctx.moveTo(-10, 1270);
   for (let x = -10; x <= 2800; x += 20) ctx.lineTo(x, hillY(x) + 18);
@@ -4903,7 +4984,7 @@ function render() {
   const v = { x0: cam.x - 200, y0: cam.y - 60, x1: cam.x + VW / cam.s + 200, y1: cam.y + VH / cam.s + 460 };
   const vis = (x, y, wpad = 250) => x > v.x0 - wpad && x < v.x1 + wpad && y > v.y0 && y < v.y1;
   if (cam.y < HOR + 10) drawSky(v);
-  drawGround(v);
+  drawGround(v); drawSnowFx(v);
   const objs = []; const add = (x, y, f, pad) => { if (vis(x, y, pad)) objs.push({ y, f }); };
   for (const b of SCHOOLS) add(b.x, b.y, () => drawSchool(b), 300); for (const b of OFFICES) add(b.x, b.y, () => drawOffice(b), 300); for (const b of CAFES) add(b.x, b.y, () => drawCafe(b), 400);
   add(LIFT.x0, LIFT.y0 + 1, drawLift, 1600);
@@ -4968,6 +5049,7 @@ function render() {
   for (const c of chars) { if (c.hidden || c.inside) continue; if (c.pose === 'para') air.push(c); else add(c.x, c.y, () => drawChar(c)); }
   objs.sort((a, b) => a.y - b.y);
   for (const o of objs) o.f();
+  drawPuffs(v);
   for (const b of snowballs) { const x = lerp(b.x0, b.x1, b.t), y = lerp(b.y0, b.y1, b.t) - Math.sin(b.t * Math.PI) * 80; el(x, y, 6, 6, '#fff', '#9cc3de', 1.5); }
   for (const K of COURTS) drawVBall(K);
   drawBBall();
@@ -5002,6 +5084,7 @@ function render() {
     if (ev.type === 'fair' && ev.fair) { glow(FEST.x, FEST.y - 200, 380, `rgba(255,230,160,${.45 * a})`); for (const st of ev.fair.stalls) glow(st.x, st.y - 130, 170, `rgba(255,210,140,${.4 * a})`); }
     if (ev.type === 'movie') glow(SCREEN.x, SCREEN.y - 140, 340, `rgba(180,220,255,${.4 * a})`);
     for (const g of igloos) if (g.state === 'built') glow(g.x + 46, g.y - 10, 70, `rgba(255,210,120,${.4 * a})`);
+    drawFireflies(v, a);
     ctx.globalCompositeOperation = 'source-over';
   }
   // fireworks
@@ -5039,7 +5122,7 @@ function render() {
   for (const s of snowmen) if (s.builder && s.stage < 3) bar(s.x, s.y - 110, s.stage / 3, 'Снеговик', '#9cc3de');
   for (const c of chars) {
     const s = c.inside ? .5 : 1;
-    let top = c.y - c.spec.h * s - 12;
+    let top = c.y - c.spec.h * s * (c.inside ? 1 : CHAR_K) - 12;
     if (c.hidden) top = c.y - 80;
     if (!vis(c.x, c.y)) continue;
     if ((cam.s > .55 || c === selObj()) && !c.inside && !c.hidden) {
@@ -5077,6 +5160,7 @@ function render() {
     }
     ctx.stroke();
   }
+  drawStoryOverlay();
   if (WV.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${WV.flash * .55})`; ctx.fillRect(0, 0, VW, VH); }
   if (cinemaView) drawCinemaView();
 }
@@ -5244,7 +5328,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clie
 function charAt(wx, wy) {
   let best = null, bd = 70 / Math.min(1, cam.s);
   for (const c of chars) {
-    const s = c.inside ? .5 : 1, cy = c.hidden ? c.y - 30 : c.y - c.spec.h * s / 2;
+    const s = c.inside ? .5 : CHAR_K, cy = c.hidden ? c.y - 30 : c.y - c.spec.h * s / 2;
     const d = Math.hypot(c.x - wx, cy - wy); if (d < bd) { bd = d; best = c; }
   }
   return best;
